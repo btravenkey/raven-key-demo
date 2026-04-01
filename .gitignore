@@ -1,0 +1,31 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+service-account*.json
+
+# macOS
+.DS_Store
+
+# logs / temp
+*.log
+tmp/
+temp/
+
+# editor
+.vscode/
+.idea/
+
+# app data
+uploads/
+backups/
+db-dumps/
+
+# docker overrides
+docker-compose.override.yml
