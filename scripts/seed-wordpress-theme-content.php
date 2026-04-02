@@ -256,6 +256,52 @@ HTML,
 <p>Email <a href="mailto:info@ravenkey.org">info@ravenkey.org</a> to start a conversation.</p>
 HTML,
     ],
+    [
+        'title' => 'Privacy Notice',
+        'slug' => 'privacy',
+        'excerpt' => 'Privacy notice for the Ravenkey public portal.',
+        'content' => <<<HTML
+<p>Ravenkey respects the privacy of visitors, contributors, and partner communities using this public portal.</p>
+<h2>Information Ravenkey may receive</h2>
+<p>Ravenkey may receive information you voluntarily share through email, contact forms, or partnership inquiries. Basic technical information such as browser type, referring page, and general traffic statistics may also be collected through standard website hosting and analytics tools.</p>
+<h2>How information is used</h2>
+<p>Information is used to respond to inquiries, improve the portal, maintain site security, and support archival stewardship and community collaboration. Ravenkey does not sell personal information.</p>
+<h2>Archival and cultural sensitivity</h2>
+<p>Some public records may reference communities, families, or cultural materials that carry additional stewardship expectations. Privacy, permissions, and cultural-use review may differ across collections and communities.</p>
+<h2>Contact</h2>
+<p>Questions about privacy can be directed to <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+HTML,
+    ],
+    [
+        'title' => 'Terms of Use',
+        'slug' => 'terms',
+        'excerpt' => 'Terms of use for the Ravenkey public portal.',
+        'content' => <<<HTML
+<p>Ravenkey provides public access to village history, descriptive information, and approved archival materials for educational, cultural, and research use.</p>
+<h2>Use of site content</h2>
+<p>Visitors may browse, read, and share links to public portal pages. Reuse of images, documents, audio, or other archival materials may be subject to separate rights statements, community expectations, or collection-specific restrictions.</p>
+<h2>No warranty</h2>
+<p>Ravenkey works to provide accurate and respectful public information, but content may change as records are reviewed, corrected, or expanded over time.</p>
+<h2>Respectful use</h2>
+<p>Users should not misuse the site, attempt unauthorized access, or ignore rights and cultural-use guidance attached to records and collections.</p>
+<h2>Questions</h2>
+<p>Questions about use of content or permissions can be sent to <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+HTML,
+    ],
+    [
+        'title' => 'Accessibility',
+        'slug' => 'accessibility',
+        'excerpt' => 'Accessibility statement for the Ravenkey public portal.',
+        'content' => <<<HTML
+<p>Ravenkey aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>
+<h2>Ongoing improvements</h2>
+<p>Accessibility work is ongoing and includes attention to readable typography, responsive layouts, keyboard access, alt text, and clearer navigation patterns as the platform grows.</p>
+<h2>Known limits</h2>
+<p>Some archival records, scanned documents, legacy media, or externally sourced materials may have accessibility limitations that Ravenkey will continue working to improve over time.</p>
+<h2>Feedback</h2>
+<p>If you encounter an accessibility issue, please contact <a href="mailto:info@ravenkey.org">info@ravenkey.org</a> with the page URL and a short description of the problem.</p>
+HTML,
+    ],
 ];
 
 $pageIds = [];

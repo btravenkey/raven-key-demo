@@ -52,6 +52,21 @@ $pages = [
             . '[ravenkey_omeka_items village_key="unalakleet" record_type="Audio" limit="3" heading="Language and Audio"]' . "\n\n"
             . '[ravenkey_omeka_items village_key="unalakleet" record_type="Newsletter" limit="3" heading="Newsletters and School Records"]',
     ],
+    [
+        'title' => 'Privacy Notice',
+        'slug' => 'privacy',
+        'content' => '<p>Ravenkey respects the privacy of visitors, contributors, and partner communities using this public portal.</p>',
+    ],
+    [
+        'title' => 'Terms of Use',
+        'slug' => 'terms',
+        'content' => '<p>Ravenkey provides public access to village history, descriptive information, and approved archival materials for educational, cultural, and research use.</p>',
+    ],
+    [
+        'title' => 'Accessibility',
+        'slug' => 'accessibility',
+        'content' => '<p>Ravenkey aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>',
+    ],
 ];
 
 foreach ($pages as $page) {
