@@ -26,17 +26,13 @@ $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'b
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], ['query' => $query], true);
 $currentSearch = trim((string) ($query['fulltext_search'] ?? ''));
 $propertyFilters = isset($query['property']) && is_array($query['property']) ? $query['property'] : [];
-$currentVillageKey = '';
-$currentRecordType = '';
+$currentVillage = '';
 foreach ($propertyFilters as $propertyFilter) {
     if (!is_array($propertyFilter)) {
         continue;
     }
-    if (($propertyFilter['property'] ?? '') === 'dcterms:identifier') {
-        $currentVillageKey = trim((string) ($propertyFilter['text'] ?? ''));
-    }
-    if (($propertyFilter['property'] ?? '') === 'dcterms:type') {
-        $currentRecordType = trim((string) ($propertyFilter['text'] ?? ''));
+    if (($propertyFilter['property'] ?? '') === 'dcterms:spatial') {
+        $currentVillage = trim((string) ($propertyFilter['text'] ?? ''));
     }
 }
 $baseBrowseQuery = [];
@@ -44,18 +40,7 @@ if ($itemSetShow):
     $baseBrowseQuery['item_set_id'] = $itemSet->id();
 endif;
 $clearFilterUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => $baseBrowseQuery], true);
-$villageOptions = [
-    'nulato' => 'Nulato',
-    'unalakleet' => 'Unalakleet',
-];
-$recordTypeOptions = [
-    'Photograph' => 'Photograph',
-    'Oral History' => 'Oral History',
-    'Document' => 'Document',
-    'Poster' => 'Poster',
-    'Audio' => 'Audio',
-    'Newsletter' => 'Newsletter',
-];
+$villageOptions = ['Nulato', 'Unalakleet'];
 $placeholderImages = [
     8 => 'img/placeholders/newsletter.svg',
     7 => 'img/placeholders/audio-index.svg',
@@ -97,57 +82,18 @@ $placeholderImages = [
             <div class="archive-filter-chip-group">
                 <span class="archive-filter-chip-label"><?php echo $translate('Village'); ?></span>
                 <div class="archive-filter-chip-list">
-                    <a class="archive-filter-chip<?php echo $currentVillageKey === '' ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => array_merge($baseBrowseQuery, ['fulltext_search' => $currentSearch])], true)); ?>"><?php echo $translate('All villages'); ?></a>
-                    <?php foreach ($villageOptions as $villageKey => $villageLabel): ?>
+                    <a class="archive-filter-chip<?php echo $currentVillage === '' ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => array_merge($baseBrowseQuery, ['fulltext_search' => $currentSearch])], true)); ?>"><?php echo $translate('All villages'); ?></a>
+                    <?php foreach ($villageOptions as $villageLabel): ?>
                     <?php
                     $villageQuery = array_merge($baseBrowseQuery, ['fulltext_search' => $currentSearch]);
                     $villageQuery['property'][0] = [
                         'joiner' => 'and',
-                        'property' => 'dcterms:identifier',
+                        'property' => 'dcterms:spatial',
                         'type' => 'eq',
-                        'text' => $villageKey,
-                    ];
-                    if ($currentRecordType !== '') {
-                        $villageQuery['property'][1] = [
-                            'joiner' => 'and',
-                            'property' => 'dcterms:type',
-                            'type' => 'eq',
-                            'text' => $currentRecordType,
-                        ];
-                    }
-                    ?>
-                    <a class="archive-filter-chip<?php echo $currentVillageKey === $villageKey ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => $villageQuery], true)); ?>"><?php echo $escape($villageLabel); ?></a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <div class="archive-filter-chip-group">
-                <span class="archive-filter-chip-label"><?php echo $translate('Record type'); ?></span>
-                <div class="archive-filter-chip-list">
-                    <a class="archive-filter-chip<?php echo $currentRecordType === '' ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => array_merge($baseBrowseQuery, ['fulltext_search' => $currentSearch], $currentVillageKey !== '' ? ['property' => [[
-                        'joiner' => 'and',
-                        'property' => 'dcterms:identifier',
-                        'type' => 'eq',
-                        'text' => $currentVillageKey,
-                    ]]] : [])], true)); ?>"><?php echo $translate('All record types'); ?></a>
-                    <?php foreach ($recordTypeOptions as $recordTypeValue => $recordTypeLabel): ?>
-                    <?php
-                    $recordTypeQuery = array_merge($baseBrowseQuery, ['fulltext_search' => $currentSearch]);
-                    if ($currentVillageKey !== '') {
-                        $recordTypeQuery['property'][0] = [
-                            'joiner' => 'and',
-                            'property' => 'dcterms:identifier',
-                            'type' => 'eq',
-                            'text' => $currentVillageKey,
-                        ];
-                    }
-                    $recordTypeQuery['property'][$currentVillageKey !== '' ? 1 : 0] = [
-                        'joiner' => 'and',
-                        'property' => 'dcterms:type',
-                        'type' => 'eq',
-                        'text' => $recordTypeValue,
+                        'text' => $villageLabel,
                     ];
                     ?>
-                    <a class="archive-filter-chip<?php echo $currentRecordType === $recordTypeValue ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => $recordTypeQuery], true)); ?>"><?php echo $escape($recordTypeLabel); ?></a>
+                    <a class="archive-filter-chip<?php echo $currentVillage === $villageLabel ? ' is-active' : ''; ?>" href="<?php echo $escape($this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], ['query' => $villageQuery], true)); ?>"><?php echo $escape($villageLabel); ?></a>
                     <?php endforeach; ?>
                 </div>
             </div>
