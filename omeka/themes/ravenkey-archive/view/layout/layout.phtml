@@ -1,18 +1,28 @@
 <?php
 $escape = $this->plugin('escapeHtml');
+$siteTitle = $site->title();
+$siteUrl = $site->url();
+$archiveBrowseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
+$portalHomeUrl = 'https://www.ravenkey.org/';
+$portalArchiveUrl = 'https://www.ravenkey.org/archive/';
+
 $this->htmlElement('html')->setAttribute('lang', $this->lang());
 $this->htmlElement('body')->appendAttribute('class', 'ravenkey-archive-theme');
 $this->headMeta()->setCharset('utf-8');
 $this->headMeta()->appendName('viewport', 'width=device-width, initial-scale=1');
-$this->headTitle($this->setting('installation_title', 'Omeka S'))->setSeparator(' · ');
+$this->headTitle($siteTitle)->setSeparator(' · ');
+$this->headTitle()->append('Ravenkey');
 $this->headLink()->prependStylesheet($this->assetUrl('css/style.css'));
 $this->headLink()->prependStylesheet($this->assetUrl('css/iconfonts.css', 'Omeka'));
+$this->headLink()->prependStylesheet('//fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
 $this->headScript()->prependFile($this->assetUrl('js/global.js', 'Omeka'));
 $this->headScript()->prependFile($this->assetUrl('vendor/jquery/jquery.min.js', 'Omeka'));
-$site = $this->vars()->offsetGet('site');
+
 $userBar = $this->userBar();
 $navDepth = (int) $this->themeSetting('nav_depth', 0);
 $footer = $this->themeSetting('footer');
+$logo = $this->themeSetting('logo') ? $this->themeSettingAssetUrl('logo') : null;
+
 $this->trigger('view.layout');
 ?>
 <?php echo $this->doctype(); ?>
@@ -29,40 +39,60 @@ $this->trigger('view.layout');
 <div class="page-shell">
     <header class="site-header">
         <div class="wrap header-inner">
-            <a class="brand" href="<?php echo $site ? $escape($site->url()) : '/'; ?>">
-                <?php if ($this->themeSettingAssetUrl('logo')): ?>
-                <img src="<?php echo $this->escapeHtmlAttr($this->themeSettingAssetUrl('logo')); ?>" alt="<?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?>">
+            <a class="brand" href="<?php echo $escape($siteUrl); ?>">
+                <?php if ($logo): ?>
+                <img src="<?php echo $this->escapeHtmlAttr($logo); ?>" alt="<?php echo $escape($siteTitle); ?>">
                 <?php else: ?>
                 <span class="brand-mark">R</span>
                 <span class="brand-copy">
-                    <strong><?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?></strong>
+                    <strong><?php echo $escape($siteTitle); ?></strong>
                     <small>Archive</small>
                 </span>
                 <?php endif; ?>
             </a>
-            <?php if ($site): ?>
-            <nav class="site-nav" aria-label="<?php echo $escape($this->translate('Primary')); ?>">
-                <?php echo $this->publicNav()->menu()->renderMenu(null, ['maxDepth' => $navDepth ? $navDepth - 1 : null]); ?>
-            </nav>
-            <?php endif; ?>
+            <div class="site-header-actions">
+                <nav class="site-nav" aria-label="<?php echo $escape($this->translate('Primary')); ?>">
+                    <?php echo $site->publicNav()->menu()->renderMenu(null, ['maxDepth' => $navDepth ? $navDepth - 1 : null]); ?>
+                </nav>
+                <a class="portal-link" href="<?php echo $escape($portalArchiveUrl); ?>">
+                    <?php echo $escape($this->translate('Portal Archive')); ?>
+                </a>
+            </div>
         </div>
     </header>
     <main class="site-main">
         <div class="wrap content-shell">
-            <?php echo $this->content; ?>
+            <section class="archive-shell">
+                <div class="archive-shell-header">
+                    <div>
+                        <span class="archive-section-label">Ravenkey archive</span>
+                        <h2>Research and browse</h2>
+                        <p>Archive records, community collections, and item-level discovery in the same visual system as the main Ravenkey portal.</p>
+                    </div>
+                    <div class="archive-actions">
+                        <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($portalHomeUrl); ?>">
+                            <?php echo $escape($this->translate('Back to Portal')); ?>
+                        </a>
+                        <a class="archive-btn archive-btn-primary" href="<?php echo $escape($archiveBrowseUrl); ?>">
+                            <?php echo $escape($this->translate('Browse items')); ?>
+                        </a>
+                    </div>
+                </div>
+                <?php echo $this->content; ?>
+            </section>
         </div>
     </main>
     <footer class="site-footer">
         <div class="wrap footer-inner">
             <div>
-                <strong><?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?></strong>
-                <p>Community-held archive access with a lighter visual system aligned to the main RavenKey portal.</p>
+                <strong><?php echo $escape($siteTitle); ?></strong>
+                <p>Community-held archive access aligned with the main Ravenkey portal and built for clearer movement between village context and records.</p>
             </div>
             <div class="footer-meta">
                 <?php if ($footer): ?>
                 <?php echo $footer; ?>
                 <?php else: ?>
-                <p><?php echo $escape($this->translate('Powered by Omeka S')); ?></p>
+                <p><?php echo $escape($this->translate('Ravenkey archive interface')); ?></p>
                 <?php endif; ?>
             </div>
         </div>

@@ -1,0 +1,112 @@
+<?php
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$thumbnail = $this->plugin('thumbnail');
+$this->htmlElement('body')->appendAttribute('class', 'item resource browse');
+
+$filterLocale = (bool) $this->siteSetting('filter_locale_values');
+$lang = $this->lang();
+$valueLang = $filterLocale ? [$lang, ''] : null;
+$site = $this->vars()->offsetGet('site');
+
+$query = $this->params()->fromQuery();
+$itemSetShow = isset($itemSet);
+$searchFilters = trim((string) $this->searchFilters());
+if ($itemSetShow):
+    $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
+    $this->htmlElement('body')->appendAttribute('class', 'item-set');
+    $query['item_set_id'] = $itemSet->id();
+    $pageTitle = $itemSet->displayTitle(null, $valueLang);
+    $pageEyebrow = $translate('Item set');
+else:
+    $pageTitle = $translate('Archive items');
+    $pageEyebrow = $translate('Browse');
+endif;
+$browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
+$searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], ['query' => $query], true);
+?>
+
+<section class="archive-hero archive-hero-browse">
+    <div class="archive-hero-copy">
+        <span class="archive-kicker"><?php echo $escape($pageEyebrow); ?></span>
+        <h1><?php echo $escape($pageTitle); ?></h1>
+        <p><?php echo $itemSetShow ? $translate('Materials connected to this collection, arranged for faster scanning and direct movement into individual records.') : $translate('Explore archive records in a card-based browse view that follows the same visual language as the main Ravenkey portal.'); ?></p>
+        <div class="archive-actions">
+            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($searchUrl); ?>"><?php echo $translate('Advanced search'); ?></a>
+            <?php if ($itemSetShow): ?>
+            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($browseUrl); ?>"><?php echo $translate('View all items'); ?></a>
+            <?php endif; ?>
+        </div>
+    </div>
+    <aside class="archive-hero-panel archive-hero-panel-compact">
+        <?php if ($searchFilters !== ''): ?>
+        <?php echo $searchFilters; ?>
+        <?php else: ?>
+        <div class="archive-panel-card">
+            <span class="archive-panel-label"><?php echo $translate('Browse mode'); ?></span>
+            <h2><?php echo $translate('Scan first, narrow later'); ?></h2>
+            <p><?php echo $translate('Use the sort controls and advanced search to tighten the record set when you need a more specific view.'); ?></p>
+        </div>
+        <?php endif; ?>
+    </aside>
+</section>
+
+<?php if ($itemSetShow): ?>
+<section class="archive-section">
+    <div class="archive-section-header">
+        <h2><?php echo $translate('Collection context'); ?></h2>
+    </div>
+    <div class="archive-metadata-panel">
+        <?php echo $this->resourcePageBlocks($itemSet)->getBlocks(); ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<section class="archive-section">
+    <div class="archive-section-header">
+        <span class="archive-section-label"><?php echo $translate('Records'); ?></span>
+        <h2><?php echo $translate('Browse the archive'); ?></h2>
+        <p><?php echo $itemSetShow ? $translate('This view narrows the archive to records attached to the current collection.') : $translate('Use the browse grid for fast scanning, then open a record for media, metadata, and related resources.'); ?></p>
+    </div>
+    <div class="archive-toolbar">
+        <div class="archive-toolbar-group">
+            <?php echo $this->pagination(); ?>
+        </div>
+        <div class="archive-toolbar-group archive-toolbar-actions">
+            <?php echo $this->hyperlink($translate('Advanced search'), $searchUrl, ['class' => 'archive-btn archive-btn-secondary']); ?>
+            <div class="archive-sorter"><?php echo $this->browse()->renderSortSelector('items'); ?></div>
+        </div>
+    </div>
+
+    <?php $this->trigger('view.browse.before'); ?>
+    <ul class="archive-card-grid">
+    <?php
+    $headingTerm = $this->siteSetting('browse_heading_property_term');
+    $bodyTerm = $this->siteSetting('browse_body_property_term');
+    foreach ($items as $item):
+        $heading = $headingTerm ? $item->value($headingTerm, ['default' => $translate('[Untitled]'), 'lang' => $valueLang]) : $item->displayTitle(null, $valueLang);
+        $body = $bodyTerm ? $item->value($bodyTerm, ['lang' => $valueLang]) : $item->displayDescription(null, $valueLang);
+        $thumbnailHtml = $thumbnail($item, 'medium');
+        $itemUrl = $item->siteUrl($site->slug());
+    ?>
+        <li class="archive-card">
+            <a class="archive-card-media" href="<?php echo $escape($itemUrl); ?>">
+                <?php echo $thumbnailHtml; ?>
+            </a>
+            <div class="archive-card-body">
+                <span class="archive-card-label"><?php echo $translate('Item'); ?></span>
+                <h2><a href="<?php echo $escape($itemUrl); ?>"><?php echo $escape($heading); ?></a></h2>
+                <?php if ($body): ?>
+                <p><?php echo $escape($body); ?></p>
+                <?php endif; ?>
+                <a class="archive-inline-link" href="<?php echo $escape($itemUrl); ?>"><?php echo $translate('Open record'); ?></a>
+            </div>
+        </li>
+    <?php endforeach; ?>
+    </ul>
+    <?php $this->trigger('view.browse.after'); ?>
+
+    <div class="archive-toolbar archive-toolbar-bottom">
+        <?php echo $this->pagination(); ?>
+    </div>
+</section>

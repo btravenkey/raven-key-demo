@@ -1,0 +1,44 @@
+<?php
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
+$this->htmlElement('body')->appendAttribute('class', 'item resource show');
+$filterLocale = (bool) $this->siteSetting('filter_locale_values');
+$lang = $this->lang();
+$valueLang = $filterLocale ? [$lang, ''] : null;
+$title = $item->displayTitle(null, $valueLang);
+$browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
+$searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
+?>
+
+<section class="archive-hero archive-hero-item">
+    <div class="archive-hero-copy">
+        <span class="archive-kicker"><?php echo $translate('Archive record'); ?></span>
+        <h1><?php echo $escape($title); ?></h1>
+        <p><?php echo $translate('Item-level description, media, and linked resources in a reading layout that stays visually aligned with the rest of Ravenkey.'); ?></p>
+        <div class="archive-actions">
+            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($browseUrl); ?>"><?php echo $translate('Back to browse'); ?></a>
+            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($searchUrl); ?>"><?php echo $translate('Search archive'); ?></a>
+        </div>
+    </div>
+    <aside class="archive-hero-panel archive-hero-panel-compact">
+        <div class="archive-panel-card">
+            <span class="archive-panel-label"><?php echo $translate('Record type'); ?></span>
+            <h2><?php echo $translate('Item'); ?></h2>
+            <p><?php echo $translate('Use this page for media, metadata, linked resources, and collection context without dropping into a default system view.'); ?></p>
+        </div>
+    </aside>
+</section>
+
+<section class="archive-section">
+    <div class="archive-section-header">
+        <span class="archive-section-label"><?php echo $translate('Details'); ?></span>
+        <h2><?php echo $translate('Item details'); ?></h2>
+        <p><?php echo $translate('Metadata, media, and linked resources for this archive record appear below.'); ?></p>
+    </div>
+    <div class="archive-resource-shell">
+        <?php $this->trigger('view.show.before'); ?>
+        <?php echo $this->resourcePageBlocks($item)->getBlocks(); ?>
+        <?php $this->trigger('view.show.after'); ?>
+    </div>
+</section>

@@ -1,0 +1,53 @@
+<?php
+$translate = $this->plugin('translate');
+$site = $this->vars()->offsetGet('site');
+$siteTitle = $site ? $site->title() : $translate('Archive');
+$browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
+$searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
+?>
+<section class="archive-hero archive-hero-home">
+    <div class="archive-hero-copy">
+        <span class="archive-kicker"><?php echo $translate('Ravenkey Digital Archive'); ?></span>
+        <h1><?php echo $this->escapeHtml($siteTitle); ?></h1>
+        <p>Move from broad discovery into individual records without leaving the visual system of the main Ravenkey portal. This archive is tuned for browsing, search, and collection-level context.</p>
+        <div class="archive-actions">
+            <a class="archive-btn archive-btn-primary" href="<?php echo $this->escapeHtmlAttr($browseUrl); ?>">
+                <?php echo $translate('Browse items'); ?>
+            </a>
+            <a class="archive-btn archive-btn-secondary" href="<?php echo $this->escapeHtmlAttr($searchUrl); ?>">
+                <?php echo $translate('Search the archive'); ?>
+            </a>
+        </div>
+    </div>
+    <aside class="archive-hero-panel">
+        <div class="archive-panel-card">
+            <span class="archive-panel-label"><?php echo $translate('Archive focus'); ?></span>
+            <h2><?php echo $translate('Records first, context close by'); ?></h2>
+            <p><?php echo $translate('Use the archive for direct record access while the main portal continues to carry village-level context, storytelling, and public-facing interpretation.'); ?></p>
+        </div>
+    </aside>
+</section>
+
+<section class="archive-overview-grid">
+    <article class="archive-info-card">
+        <span class="archive-card-label"><?php echo $translate('Browse'); ?></span>
+        <h2><?php echo $translate('Start with the full item stream'); ?></h2>
+        <p><?php echo $translate('Scan records visually, move into individual descriptions, and work backward into collections when you need more structure.'); ?></p>
+        <a class="archive-inline-link" href="<?php echo $this->escapeHtmlAttr($browseUrl); ?>">
+            <?php echo $translate('Open item browse'); ?>
+        </a>
+    </article>
+    <article class="archive-info-card">
+        <span class="archive-card-label"><?php echo $translate('Search'); ?></span>
+        <h2><?php echo $translate('Jump directly to names, places, and topics'); ?></h2>
+        <p><?php echo $translate('When you already know the community, family, place name, or material type, move straight into targeted archive search.'); ?></p>
+        <a class="archive-inline-link" href="<?php echo $this->escapeHtmlAttr($searchUrl); ?>">
+            <?php echo $translate('Open archive search'); ?>
+        </a>
+    </article>
+    <article class="archive-info-card archive-info-card-accent">
+        <span class="archive-card-label"><?php echo $translate('Connection'); ?></span>
+        <h2><?php echo $translate('Built to stay aligned with the portal'); ?></h2>
+        <p><?php echo $translate('The archive keeps a tighter, record-focused interface while preserving the same atmosphere, palette, and pacing as Ravenkey overall.'); ?></p>
+    </article>
+</section>
