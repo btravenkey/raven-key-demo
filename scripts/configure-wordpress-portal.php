@@ -23,6 +23,8 @@ update_option('ravenkey_archive_bridge_options', [
     'api_base_url' => $options['api-base-url'],
     'site_slug' => 'archive',
     'community_property_term' => 'dcterms:spatial',
+    'village_key_property_term' => 'dcterms:identifier',
+    'record_type_property_term' => 'dcterms:type',
     'search_path' => '/s/archive/item',
     'cache_ttl' => 300,
     'api_key_identity' => $options['key-identity'],
@@ -39,12 +41,12 @@ $pages = [
     [
         'title' => 'Nulato',
         'slug' => 'nulato',
-        'content' => '[ravenkey_omeka_community_showcase community="Nulato" limit="4" heading="Nulato"]',
+        'content' => '[ravenkey_omeka_village_showcase village_key="nulato" community="Nulato" limit="4" heading="Nulato"]',
     ],
     [
         'title' => 'Unalakleet',
         'slug' => 'unalakleet',
-        'content' => '[ravenkey_omeka_community_showcase community="Unalakleet" limit="4" heading="Unalakleet"]',
+        'content' => '[ravenkey_omeka_village_showcase village_key="unalakleet" community="Unalakleet" limit="4" heading="Unalakleet"]',
     ],
 ];
 
