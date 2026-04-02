@@ -1,0 +1,39 @@
+FROM php:8.2-apache
+
+ARG OMEKA_VERSION=4.1.1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       git \
+       curl \
+       unzip \
+       libzip-dev \
+       libicu-dev \
+       libonig-dev \
+       libxml2-dev \
+       libfreetype6-dev \
+       libjpeg62-turbo-dev \
+       libpng-dev \
+       imagemagick \
+       default-mysql-client \
+       ca-certificates \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_mysql intl mbstring xml zip gd \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL -o /tmp/omeka-s.zip \
+      "https://github.com/omeka/omeka-s/releases/download/v${OMEKA_VERSION}/omeka-s-${OMEKA_VERSION}.zip" \
+    && unzip /tmp/omeka-s.zip -d /tmp \
+    && rm -rf /var/www/html/* \
+    && cp -a /tmp/omeka-s/. /var/www/html/ \
+    && mkdir -p /var/www/html/files \
+    && chown -R www-data:www-data /var/www/html \
+    && rm -rf /tmp/omeka-s /tmp/omeka-s.zip
+
+COPY docker/omeka/entrypoint.sh /usr/local/bin/omeka-entrypoint.sh
+
+WORKDIR /var/www/html
+
+ENTRYPOINT ["omeka-entrypoint.sh"]
+CMD ["apache2-foreground"]
