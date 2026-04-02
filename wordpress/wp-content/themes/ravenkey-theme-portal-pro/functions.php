@@ -31,6 +31,18 @@ function ravenkey_logo_url() {
     return get_template_directory_uri() . '/assets/ravenkey-logo-header.png';
 }
 
+function ravenkey_favicon_url() {
+    return get_template_directory_uri() . '/assets/favicon.svg';
+}
+
+function ravenkey_print_favicon_tags() {
+    $favicon = esc_url(ravenkey_favicon_url());
+    echo '<link rel="icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="shortcut icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
+    echo '<meta name="theme-color" content="#000000">' . "\n";
+}
+add_action('wp_head', 'ravenkey_print_favicon_tags', 1);
+
 function ravenkey_register_village_cpt() {
     $labels = array(
         'name' => 'Villages',
