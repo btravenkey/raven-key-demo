@@ -24,6 +24,15 @@ function ravenkey_assets() {
         '1.0',
         true
     );
+    if (is_page()) {
+        wp_enqueue_script(
+            'ravenkey-on-this-page',
+            get_template_directory_uri() . '/assets/on-this-page.js',
+            array(),
+            '1.0',
+            true
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 

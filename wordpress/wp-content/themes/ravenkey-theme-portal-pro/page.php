@@ -11,10 +11,16 @@
     </section>
 
     <section class="section page-content-section">
-      <div class="wrap">
-        <article class="page-content-shell content-prose">
+      <div class="wrap page-layout">
+        <article id="page-content" class="page-content-shell content-prose">
           <?php the_content(); ?>
         </article>
+        <aside class="card on-this-page" aria-label="On this page">
+          <p class="on-this-page-title">On this page</p>
+          <nav>
+            <ol class="on-this-page-list" data-toc></ol>
+          </nav>
+        </aside>
       </div>
     </section>
   <?php endwhile; ?>
