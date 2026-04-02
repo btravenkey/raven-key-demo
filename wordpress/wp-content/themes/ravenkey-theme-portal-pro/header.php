@@ -37,7 +37,6 @@
         ));
         ?>
       </nav>
-      <a class="nav-cta" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a>
     </div>
   </div>
 </header>
