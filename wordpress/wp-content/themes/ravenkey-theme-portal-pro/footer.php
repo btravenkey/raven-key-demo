@@ -27,6 +27,8 @@
       <div class="footer-contact">
         <p class="footer-heading">Contact</p>
         <p class="small"><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
+        <p class="small"><a href="tel:+19074447150">907-444-7150</a></p>
+        <p class="small"><a href="tel:+19072901400">907-290-1400</a></p>
         <p class="small">For partnerships, archival stewardship, metadata review, and public history collaboration.</p>
       </div>
     </div>
