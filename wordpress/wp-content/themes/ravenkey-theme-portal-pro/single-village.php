@@ -6,6 +6,7 @@
         $region = ravenkey_get_meta(get_the_ID(), 'ravenkey_region', 'Alaska');
         $status = ravenkey_get_meta(get_the_ID(), 'ravenkey_status', 'Featured Village');
         $omeka = ravenkey_get_meta(get_the_ID(), 'ravenkey_omeka_url', '');
+        $village_key = ravenkey_get_village_key(get_the_ID());
       ?>
       <span class="kicker"><?php echo esc_html($status); ?></span>
       <h1><?php the_title(); ?></h1>
@@ -50,7 +51,8 @@
       <?php
         echo do_shortcode(
             sprintf(
-                '[ravenkey_omeka_community_showcase community="%s" limit="4" heading="%s"]',
+                '[ravenkey_omeka_village_showcase village_key="%s" community="%s" limit="4" heading="%s"]',
+                esc_attr($village_key),
                 esc_attr(get_the_title()),
                 esc_attr(get_the_title())
             )

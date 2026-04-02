@@ -7,9 +7,15 @@ For the Ravenkey platform, use:
 - WordPress as the public-facing portal
 - Omeka S as the archival system of record
 - Omeka item sets for community-level collections
-- `dcterms:spatial` on items to represent the village/community name
+- `dcterms:spatial` for the public-facing village/community label
+- `dcterms:identifier` for the canonical village key used in integrations
+- `dcterms:type` for record-type filtering and display
 
 This keeps archival authority in Omeka while letting the portal surface curated community content by API.
+
+The shared metadata model is documented in:
+
+- `docs/metadata-model.md`
 
 ## WordPress plugin
 
@@ -21,13 +27,13 @@ It provides:
 
 - a settings page under `Settings > Ravenkey Archive Bridge`
 - Omeka API configuration
-- shortcodes for archive items, item sets, community showcases, and search handoff
+- shortcodes for archive items, item sets, village showcases, and search handoff
 
 ### Shortcodes
 
-- `[ravenkey_omeka_items community="Nulato" limit="6"]`
+- `[ravenkey_omeka_items village_key="nulato" limit="6"]`
 - `[ravenkey_omeka_item_sets limit="6"]`
-- `[ravenkey_omeka_community_showcase community="Unalakleet" limit="4"]`
+- `[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]`
 - `[ravenkey_omeka_search_form]`
 
 ## Demo data

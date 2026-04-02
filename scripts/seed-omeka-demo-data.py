@@ -51,6 +51,7 @@ def build_item_set_payload(village: dict[str, Any], property_ids: dict[str, int]
         "dcterms:title": [literal_value(property_ids["title"], title)],
         "dcterms:description": [literal_value(property_ids["description"], village["description"])],
         "dcterms:spatial": [literal_value(property_ids["spatial"], village["name"])],
+        "dcterms:identifier": [literal_value(property_ids["identifier"], village["village_key"])],
         "dcterms:subject": [literal_value(property_ids["subject"], village["region"])],
     }
 
@@ -62,11 +63,18 @@ def build_item_payload(item: dict[str, Any], village_name: str, item_set_id: int
         "dcterms:title": [literal_value(property_ids["title"], item["title"])],
         "dcterms:description": [literal_value(property_ids["description"], item["description"])],
         "dcterms:spatial": [literal_value(property_ids["spatial"], village_name)],
+        "dcterms:identifier": [literal_value(property_ids["identifier"], item["village_key"])],
         "dcterms:subject": [literal_value(property_ids["subject"], item["subject"])],
+        "dcterms:type": [literal_value(property_ids["type"], item["record_type"])],
+        "dcterms:rights": [literal_value(property_ids["rights"], item["rights"])],
+        "dcterms:date": [literal_value(property_ids["date"], item["date"])],
     }
     creator = item.get("creator", "")
     if creator:
         payload["dcterms:creator"] = [literal_value(property_ids["creator"], creator)]
+    contributor = item.get("contributor", "")
+    if contributor:
+        payload["dcterms:contributor"] = [literal_value(property_ids["contributor"], contributor)]
     return payload
 
 
@@ -76,8 +84,13 @@ def seed(base_url: str, fixture_path: Path, auth: dict[str, str]) -> None:
         "title": lookup_term(base_url, "properties", "dcterms:title", auth)["o:id"],
         "description": lookup_term(base_url, "properties", "dcterms:description", auth)["o:id"],
         "spatial": lookup_term(base_url, "properties", "dcterms:spatial", auth)["o:id"],
+        "identifier": lookup_term(base_url, "properties", "dcterms:identifier", auth)["o:id"],
+        "type": lookup_term(base_url, "properties", "dcterms:type", auth)["o:id"],
+        "date": lookup_term(base_url, "properties", "dcterms:date", auth)["o:id"],
+        "rights": lookup_term(base_url, "properties", "dcterms:rights", auth)["o:id"],
         "subject": lookup_term(base_url, "properties", "dcterms:subject", auth)["o:id"],
         "creator": lookup_term(base_url, "properties", "dcterms:creator", auth)["o:id"],
+        "contributor": lookup_term(base_url, "properties", "dcterms:contributor", auth)["o:id"],
     }
 
     for village in fixture["villages"]:
@@ -87,6 +100,7 @@ def seed(base_url: str, fixture_path: Path, auth: dict[str, str]) -> None:
         print(f"Created item set {item_set_id}: {item_set['o:title']}")
 
         for item in village["items"]:
+            item = {**item, "village_key": village["village_key"]}
             payload = build_item_payload(item, village["name"], item_set_id, property_ids)
             created = api_request(base_url, "items", params=auth, method="POST", payload=payload)
             print(f"  Created item {created['o:id']}: {created['o:title']}")

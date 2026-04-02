@@ -100,6 +100,25 @@ function ravenkey_get_meta($post_id, $key, $default = '') {
     return $value ? $value : $default;
 }
 
+function ravenkey_get_village_key($post_id = 0) {
+    $post_id = $post_id ? (int) $post_id : get_the_ID();
+    if ($post_id < 1) {
+        return '';
+    }
+
+    $configured = trim((string) get_post_meta($post_id, 'ravenkey_village_key', true));
+    if ($configured !== '') {
+        return sanitize_title($configured);
+    }
+
+    $post = get_post($post_id);
+    if (!$post instanceof WP_Post) {
+        return '';
+    }
+
+    return sanitize_title($post->post_name);
+}
+
 function ravenkey_seed_notice() {
     if (current_user_can('manage_options')) {
         echo '<div class="notice"><strong>Theme note:</strong> Create pages with these slugs to unlock templates and navigation targets: <code>about</code>, <code>archive</code>, <code>oral-histories</code>, <code>photographs</code>, <code>language</code>, <code>documents</code>, and <code>contact</code>. Add villages under the custom post type <strong>Villages</strong>.</div>';

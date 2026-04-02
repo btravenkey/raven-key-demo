@@ -22,6 +22,7 @@ final class Ravenkey_Archive_Bridge {
         add_shortcode('ravenkey_omeka_item_sets', [$this, 'render_item_sets_shortcode']);
         add_shortcode('ravenkey_omeka_search_form', [$this, 'render_search_form_shortcode']);
         add_shortcode('ravenkey_omeka_community_showcase', [$this, 'render_community_showcase_shortcode']);
+        add_shortcode('ravenkey_omeka_village_showcase', [$this, 'render_village_showcase_shortcode']);
     }
 
     public static function activate(): void {
@@ -63,6 +64,8 @@ final class Ravenkey_Archive_Bridge {
             'api_base_url' => 'API Base URL',
             'site_slug' => 'Site Slug',
             'community_property_term' => 'Community Property Term',
+            'village_key_property_term' => 'Village Key Property Term',
+            'record_type_property_term' => 'Record Type Property Term',
             'search_path' => 'Search Path',
             'cache_ttl' => 'Cache TTL (seconds)',
             'api_key_identity' => 'API Key Identity',
@@ -115,6 +118,12 @@ final class Ravenkey_Archive_Bridge {
         if ($key === 'community_property_term') {
             echo '<p class="description">Default is <code>dcterms:spatial</code>.</p>';
         }
+        if ($key === 'village_key_property_term') {
+            echo '<p class="description">Default is <code>dcterms:identifier</code>.</p>';
+        }
+        if ($key === 'record_type_property_term') {
+            echo '<p class="description">Default is <code>dcterms:type</code>.</p>';
+        }
     }
 
     public function render_settings_page(): void {
@@ -129,8 +138,9 @@ final class Ravenkey_Archive_Bridge {
                 ?>
             </form>
             <h2>Shortcodes</h2>
-            <p><code>[ravenkey_omeka_items community="Nulato" limit="6"]</code></p>
+            <p><code>[ravenkey_omeka_items village_key="nulato" limit="6"]</code></p>
             <p><code>[ravenkey_omeka_item_sets limit="6"]</code></p>
+            <p><code>[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]</code></p>
             <p><code>[ravenkey_omeka_community_showcase community="Unalakleet" limit="4"]</code></p>
             <p><code>[ravenkey_omeka_search_form]</code></p>
         </div>
@@ -151,32 +161,18 @@ final class Ravenkey_Archive_Bridge {
         $atts = shortcode_atts(
             [
                 'community' => '',
+                'village_key' => '',
                 'item_set_id' => '',
                 'limit' => 6,
                 'heading' => '',
                 'search' => '',
+                'record_type' => '',
             ],
             $atts,
             'ravenkey_omeka_items'
         );
 
-        $params = [
-            'limit' => max(1, (int) $atts['limit']),
-            'sort_by' => 'created',
-            'sort_order' => 'desc',
-        ];
-
-        if ($atts['item_set_id'] !== '') {
-            $params['item_set_id'] = (int) $atts['item_set_id'];
-        }
-        if ($atts['search'] !== '') {
-            $params['fulltext_search'] = $atts['search'];
-        }
-        if ($atts['community'] !== '') {
-            $this->append_property_filter($params, $this->get_options()['community_property_term'], $atts['community']);
-        }
-
-        $items = $this->request('items', $params);
+        $items = $this->query_items($atts);
         if (is_wp_error($items)) {
             return $this->render_error($items);
         }
@@ -192,6 +188,7 @@ final class Ravenkey_Archive_Bridge {
         $atts = shortcode_atts(
             [
                 'community' => '',
+                'village_key' => '',
                 'limit' => 6,
                 'heading' => '',
             ],
@@ -199,17 +196,7 @@ final class Ravenkey_Archive_Bridge {
             'ravenkey_omeka_item_sets'
         );
 
-        $params = [
-            'limit' => max(1, (int) $atts['limit']),
-            'sort_by' => 'created',
-            'sort_order' => 'desc',
-        ];
-
-        if ($atts['community'] !== '') {
-            $this->append_property_filter($params, $this->get_options()['community_property_term'], $atts['community']);
-        }
-
-        $item_sets = $this->request('item_sets', $params);
+        $item_sets = $this->query_item_sets($atts);
         if (is_wp_error($item_sets)) {
             return $this->render_error($item_sets);
         }
@@ -219,6 +206,67 @@ final class Ravenkey_Archive_Bridge {
             'empty_message' => 'No community collections are available yet.',
             'class_name' => 'rab-item-sets',
         ]);
+    }
+
+    private function query_items(array $atts) {
+        $params = [
+            'limit' => max(1, (int) $atts['limit']),
+            'sort_by' => 'created',
+            'sort_order' => 'desc',
+        ];
+
+        if ($atts['item_set_id'] !== '') {
+            $params['item_set_id'] = (int) $atts['item_set_id'];
+        }
+        if ($atts['search'] !== '') {
+            $params['fulltext_search'] = $atts['search'];
+        }
+        if ($atts['village_key'] !== '') {
+            $this->append_property_filter($params, $this->get_options()['village_key_property_term'], $atts['village_key']);
+        }
+        if ($atts['record_type'] !== '') {
+            $this->append_property_filter($params, $this->get_options()['record_type_property_term'], $atts['record_type']);
+        }
+
+        $items = $this->request('items', $params);
+        if (is_wp_error($items)) {
+            return $items;
+        }
+
+        if ($items !== [] || $atts['community'] === '' || $atts['village_key'] === '') {
+            return $items;
+        }
+
+        $fallbackParams = $params;
+        unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
+        $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
+        return $this->request('items', $fallbackParams);
+    }
+
+    private function query_item_sets(array $atts) {
+        $params = [
+            'limit' => max(1, (int) $atts['limit']),
+            'sort_by' => 'created',
+            'sort_order' => 'desc',
+        ];
+
+        if ($atts['village_key'] !== '') {
+            $this->append_property_filter($params, $this->get_options()['village_key_property_term'], $atts['village_key']);
+        }
+
+        $item_sets = $this->request('item_sets', $params);
+        if (is_wp_error($item_sets)) {
+            return $item_sets;
+        }
+
+        if ($item_sets !== [] || $atts['community'] === '' || $atts['village_key'] === '') {
+            return $item_sets;
+        }
+
+        $fallbackParams = $params;
+        unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
+        $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
+        return $this->request('item_sets', $fallbackParams);
     }
 
     public function render_search_form_shortcode(array $atts): string {
@@ -274,6 +322,39 @@ final class Ravenkey_Archive_Bridge {
             'heading' => $heading . ' Collection',
         ]);
         $items = $this->render_items_shortcode([
+            'community' => $atts['community'],
+            'limit' => $atts['limit'],
+            'heading' => $heading . ' Highlights',
+        ]);
+
+        return '<div class="rab-community-showcase">' . $item_sets . $items . '</div>';
+    }
+
+    public function render_village_showcase_shortcode(array $atts): string {
+        $atts = shortcode_atts(
+            [
+                'village_key' => '',
+                'community' => '',
+                'limit' => 4,
+                'heading' => '',
+            ],
+            $atts,
+            'ravenkey_omeka_village_showcase'
+        );
+
+        if ($atts['village_key'] === '') {
+            return '<div class="rab-error">Village showcase requires a <code>village_key</code> attribute.</div>';
+        }
+
+        $heading = $atts['heading'] !== '' ? $atts['heading'] : ucfirst(str_replace('-', ' ', $atts['village_key'])) . ' Archive';
+        $item_sets = $this->render_item_sets_shortcode([
+            'village_key' => $atts['village_key'],
+            'community' => $atts['community'],
+            'limit' => 1,
+            'heading' => $heading . ' Collection',
+        ]);
+        $items = $this->render_items_shortcode([
+            'village_key' => $atts['village_key'],
             'community' => $atts['community'],
             'limit' => $atts['limit'],
             'heading' => $heading . ' Highlights',
@@ -355,6 +436,8 @@ final class Ravenkey_Archive_Bridge {
             $url = $this->get_resource_url($resource);
             $summary = $this->extract_value($resource, 'dcterms:description');
             $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
+            $record_type = $this->extract_value($resource, $this->get_options()['record_type_property_term']);
+            $date = $this->extract_value($resource, 'dcterms:date');
             $thumbnail = $resource['thumbnail_display_urls']['medium'] ?? $resource['thumbnail_display_urls']['large'] ?? '';
 
             echo '<article class="rab-card">';
@@ -364,8 +447,20 @@ final class Ravenkey_Archive_Bridge {
                 echo '</a>';
             }
             echo '<div class="rab-card-body">';
+            if ($community !== '' || $record_type !== '' || $date !== '') {
+                echo '<div class="rab-card-meta">';
+            }
             if ($community !== '') {
                 echo '<p class="rab-card-community">' . esc_html($community) . '</p>';
+            }
+            if ($record_type !== '') {
+                echo '<p class="rab-card-record-type">' . esc_html($record_type) . '</p>';
+            }
+            if ($date !== '') {
+                echo '<p class="rab-card-date">' . esc_html($date) . '</p>';
+            }
+            if ($community !== '' || $record_type !== '' || $date !== '') {
+                echo '</div>';
             }
             echo '<h3 class="rab-card-title"><a href="' . esc_url($url) . '">' . esc_html($title) . '</a></h3>';
             if ($summary !== '') {
@@ -429,6 +524,8 @@ final class Ravenkey_Archive_Bridge {
             'api_base_url' => '',
             'site_slug' => 'archive',
             'community_property_term' => 'dcterms:spatial',
+            'village_key_property_term' => 'dcterms:identifier',
+            'record_type_property_term' => 'dcterms:type',
             'search_path' => '/s/archive/item',
             'cache_ttl' => 300,
             'api_key_identity' => '',

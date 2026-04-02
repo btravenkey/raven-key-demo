@@ -42,6 +42,13 @@
   padding: 1rem;
 }
 
+.rab-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
 .rab-card::before,
 .rab-card::after,
 .rab-card-body::before,
@@ -56,6 +63,14 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.rab-card-record-type,
+.rab-card-date {
+  margin: 0;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .rab-card-title {
