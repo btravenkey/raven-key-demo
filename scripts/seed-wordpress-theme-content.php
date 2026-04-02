@@ -175,7 +175,13 @@ HTML,
         'excerpt' => 'Portal page for Nulato history, collections, and archive materials.',
         'content' => <<<HTML
 <p>Nulato is the first fully connected village page in Ravenkey, linking public interpretation with published archive records.</p>
+
 [ravenkey_omeka_village_showcase village_key="nulato" community="Nulato" limit="4" heading="Nulato"]
+
+[ravenkey_omeka_items village_key="nulato" record_type="Oral History" limit="3" heading="Oral Histories"]
+
+[ravenkey_omeka_items village_key="nulato" record_type="Document" limit="3" heading="Documents"]
+
 <p><a href="{$archiveBase}/s/archive/item">Search the archive</a></p>
 HTML,
     ],
@@ -185,7 +191,13 @@ HTML,
         'excerpt' => 'Portal page for Unalakleet history, collections, and archive materials.',
         'content' => <<<HTML
 <p>Unalakleet highlights language, education, and coastal community records published through the archive.</p>
+
 [ravenkey_omeka_village_showcase village_key="unalakleet" community="Unalakleet" limit="4" heading="Unalakleet"]
+
+[ravenkey_omeka_items village_key="unalakleet" record_type="Audio" limit="3" heading="Language and Audio"]
+
+[ravenkey_omeka_items village_key="unalakleet" record_type="Newsletter" limit="3" heading="Newsletters and School Records"]
+
 <p><a href="{$archiveBase}/s/archive/item">Search the archive</a></p>
 HTML,
     ],
