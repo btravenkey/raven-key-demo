@@ -76,16 +76,25 @@ $this->trigger('view.layout');
     </main>
     <footer class="site-footer">
         <div class="wrap footer-inner">
-            <div>
-                <strong><?php echo $escape($siteTitle); ?></strong>
-                <p>Community-held archive access aligned with the main Ravenkey portal and built for clearer movement between village context and records.</p>
+            <div class="footer-grid footer-grid-compact">
+                <div class="footer-contact">
+                    <p class="footer-heading">Contact</p>
+                    <p class="small"><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
+                    <p class="small"><a href="tel:+19074447150">907-444-7150</a></p>
+                    <p class="small"><a href="tel:+19072901400">907-290-1400</a></p>
+                </div>
+                <div class="footer-links">
+                    <p class="footer-heading">Legal</p>
+                    <ul class="footer-list">
+                        <li><a href="<?php echo $escape($portalHomeUrl . 'privacy/'); ?>">Privacy Notice</a></li>
+                        <li><a href="<?php echo $escape($portalHomeUrl . 'terms/'); ?>">Terms of Use</a></li>
+                        <li><a href="<?php echo $escape($portalHomeUrl . 'accessibility/'); ?>">Accessibility</a></li>
+                    </ul>
+                </div>
             </div>
             <div class="footer-meta">
-                <?php if ($footer): ?>
-                <?php echo $footer; ?>
-                <?php else: ?>
-                <p><?php echo $escape($this->translate('Ravenkey archive interface')); ?></p>
-                <?php endif; ?>
+                <p class="small">© <?php echo date('Y'); ?> Ravenkey. All rights reserved.</p>
+                <p class="small">Public portal content and archival materials may carry community-specific rights, permissions, and cultural use considerations.</p>
             </div>
         </div>
     </footer>
