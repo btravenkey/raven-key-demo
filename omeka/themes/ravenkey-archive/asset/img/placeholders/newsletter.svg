@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Newsletter placeholder</title>
+  <desc id="desc">A stylized newsletter layout with text columns and a river horizon.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1822"/>
+      <stop offset="100%" stop-color="#17384b"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#39c8da"/>
+      <stop offset="100%" stop-color="#8af0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect x="82" y="86" width="1036" height="728" rx="28" fill="#f3f1ea"/>
+  <rect x="82" y="86" width="1036" height="110" rx="28" fill="#cfd5d8"/>
+  <rect x="140" y="134" width="300" height="20" rx="10" fill="#17384b"/>
+  <rect x="140" y="250" width="256" height="332" rx="22" fill="#dde3e5"/>
+  <rect x="428" y="250" width="256" height="332" rx="22" fill="#dde3e5"/>
+  <rect x="716" y="250" width="256" height="332" rx="22" fill="#dde3e5"/>
+  <rect x="140" y="640" width="832" height="86" rx="22" fill="#17384b"/>
+  <path d="M82 742c146-48 273-72 382-72 127 0 240 26 340 78 82 42 187 64 314 66v88H82z" fill="url(#water)"/>
+  <rect x="164" y="286" width="206" height="14" rx="7" fill="#80939b"/>
+  <rect x="164" y="324" width="182" height="14" rx="7" fill="#93a4aa"/>
+  <rect x="164" y="362" width="194" height="14" rx="7" fill="#93a4aa"/>
+  <rect x="452" y="286" width="206" height="14" rx="7" fill="#80939b"/>
+  <rect x="452" y="324" width="182" height="14" rx="7" fill="#93a4aa"/>
+  <rect x="452" y="362" width="194" height="14" rx="7" fill="#93a4aa"/>
+  <rect x="740" y="286" width="206" height="14" rx="7" fill="#80939b"/>
+  <rect x="740" y="324" width="182" height="14" rx="7" fill="#93a4aa"/>
+  <rect x="740" y="362" width="194" height="14" rx="7" fill="#93a4aa"/>
+</svg>

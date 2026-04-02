@@ -24,6 +24,14 @@ else:
 endif;
 $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], ['query' => $query], true);
+$placeholderImages = [
+    8 => 'img/placeholders/newsletter.svg',
+    7 => 'img/placeholders/audio-index.svg',
+    6 => 'img/placeholders/event-poster.svg',
+    4 => 'img/placeholders/place-names.svg',
+    3 => 'img/placeholders/oral-history.svg',
+    2 => 'img/placeholders/fish-camp.svg',
+];
 ?>
 
 <section class="archive-hero archive-hero-browse">
@@ -87,6 +95,14 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
         $heading = $headingTerm ? $item->value($headingTerm, ['default' => $translate('[Untitled]'), 'lang' => $valueLang]) : $item->displayTitle(null, $valueLang);
         $body = $bodyTerm ? $item->value($bodyTerm, ['lang' => $valueLang]) : $item->displayDescription(null, $valueLang);
         $thumbnailHtml = $thumbnail($item, 'medium');
+        $placeholderAsset = $placeholderImages[$item->id()] ?? null;
+        if (!$thumbnailHtml && $placeholderAsset) {
+            $thumbnailHtml = sprintf(
+                '<img src="%s" alt="%s">',
+                $escape($this->assetUrl($placeholderAsset)),
+                $escape(sprintf($translate('Placeholder image for %s'), $heading))
+            );
+        }
         $itemUrl = $item->siteUrl($site->slug());
     ?>
         <li class="archive-card">

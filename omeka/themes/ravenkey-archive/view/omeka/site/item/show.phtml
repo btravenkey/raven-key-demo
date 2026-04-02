@@ -1,6 +1,7 @@
 <?php
 $translate = $this->plugin('translate');
 $escape = $this->plugin('escapeHtml');
+$thumbnail = $this->plugin('thumbnail');
 $this->headLink()->appendStylesheet($this->assetUrl('css/resource-page-blocks.css', 'Omeka'));
 $this->htmlElement('body')->appendAttribute('class', 'item resource show');
 $filterLocale = (bool) $this->siteSetting('filter_locale_values');
@@ -9,6 +10,22 @@ $valueLang = $filterLocale ? [$lang, ''] : null;
 $title = $item->displayTitle(null, $valueLang);
 $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
+$placeholderImages = [
+    8 => 'img/placeholders/newsletter.svg',
+    7 => 'img/placeholders/audio-index.svg',
+    6 => 'img/placeholders/event-poster.svg',
+    4 => 'img/placeholders/place-names.svg',
+    3 => 'img/placeholders/oral-history.svg',
+    2 => 'img/placeholders/fish-camp.svg',
+];
+$heroMedia = $thumbnail($item, 'large');
+if (!$heroMedia && isset($placeholderImages[$item->id()])) {
+    $heroMedia = sprintf(
+        '<img src="%s" alt="%s">',
+        $escape($this->assetUrl($placeholderImages[$item->id()])),
+        $escape(sprintf($translate('Placeholder image for %s'), $title))
+    );
+}
 ?>
 
 <section class="archive-hero archive-hero-item">
@@ -22,11 +39,17 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
         </div>
     </div>
     <aside class="archive-hero-panel archive-hero-panel-compact">
+        <?php if ($heroMedia): ?>
+        <div class="archive-item-visual">
+            <?php echo $heroMedia; ?>
+        </div>
+        <?php else: ?>
         <div class="archive-panel-card">
             <span class="archive-panel-label"><?php echo $translate('Record type'); ?></span>
             <h2><?php echo $translate('Item'); ?></h2>
             <p><?php echo $translate('Use this page for media, metadata, linked resources, and collection context without dropping into a default system view.'); ?></p>
         </div>
+        <?php endif; ?>
     </aside>
 </section>
 

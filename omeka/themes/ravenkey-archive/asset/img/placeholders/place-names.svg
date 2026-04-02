@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Place names placeholder</title>
+  <desc id="desc">A stylized topographic map with route lines and place markers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e1712"/>
+      <stop offset="100%" stop-color="#23372f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect x="86" y="82" width="1028" height="736" rx="34" fill="#efe8d6"/>
+  <path d="M120 684c124-72 254-108 390-108 122 0 236 24 340 72 86 40 174 58 264 54" fill="none" stroke="#88d8ea" stroke-width="28" stroke-linecap="round"/>
+  <path d="M170 216c118 42 228 56 330 42 132-18 242-82 368-92 84-6 166 10 244 48" fill="none" stroke="#c3b18a" stroke-width="16" stroke-linecap="round"/>
+  <path d="M162 308c110 24 208 26 296 6 110-24 210-82 334-76 98 4 198 50 292 128" fill="none" stroke="#d2c2a0" stroke-width="12" stroke-linecap="round"/>
+  <path d="M152 430c136-24 252-18 348 18 90 34 176 88 296 102 104 12 196-8 274-60" fill="none" stroke="#d2c2a0" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="342" cy="298" r="24" fill="#164457"/>
+  <circle cx="672" cy="402" r="24" fill="#164457"/>
+  <circle cx="888" cy="580" r="24" fill="#164457"/>
+  <path d="M342 298l86-74" stroke="#164457" stroke-width="8" stroke-linecap="round"/>
+  <path d="M672 402l112-88" stroke="#164457" stroke-width="8" stroke-linecap="round"/>
+  <path d="M888 580l104-24" stroke="#164457" stroke-width="8" stroke-linecap="round"/>
+  <rect x="442" y="188" width="180" height="42" rx="18" fill="#164457"/>
+  <rect x="790" y="286" width="164" height="42" rx="18" fill="#164457"/>
+  <rect x="974" y="536" width="116" height="42" rx="18" fill="#164457"/>
+</svg>
