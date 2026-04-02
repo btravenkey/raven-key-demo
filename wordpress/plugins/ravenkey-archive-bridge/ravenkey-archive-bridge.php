@@ -236,13 +236,20 @@ final class Ravenkey_Archive_Bridge {
         if ($atts['village_key'] !== '') {
             $items = $this->filter_resources_by_term_value($items, $this->get_options()['village_key_property_term'], $atts['village_key']);
         }
+        if ($atts['record_type'] !== '') {
+            $items = $this->filter_resources_by_term_value($items, $this->get_options()['record_type_property_term'], $atts['record_type']);
+        }
 
         if ($items !== [] || $atts['community'] === '' || $atts['village_key'] === '') {
             return $items;
         }
 
         $fallbackParams = $params;
-        unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
+        foreach (array_keys($fallbackParams) as $key) {
+            if (str_starts_with($key, 'property[')) {
+                unset($fallbackParams[$key]);
+            }
+        }
         $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
         $fallbackItems = $this->request('items', $fallbackParams);
         if (is_wp_error($fallbackItems)) {
@@ -276,7 +283,11 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $fallbackParams = $params;
-        unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
+        foreach (array_keys($fallbackParams) as $key) {
+            if (str_starts_with($key, 'property[')) {
+                unset($fallbackParams[$key]);
+            }
+        }
         $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
         $fallbackItemSets = $this->request('item_sets', $fallbackParams);
         if (is_wp_error($fallbackItemSets)) {
@@ -380,10 +391,14 @@ final class Ravenkey_Archive_Bridge {
     }
 
     private function append_property_filter(array &$params, string $term, string $value): void {
-        $params['property[0][joiner]'] = 'and';
-        $params['property[0][property]'] = $term;
-        $params['property[0][type]'] = 'eq';
-        $params['property[0][text]'] = $value;
+        $index = 0;
+        while (isset($params["property[{$index}][property]"])) {
+            $index++;
+        }
+        $params["property[{$index}][joiner]"] = 'and';
+        $params["property[{$index}][property]"] = $term;
+        $params["property[{$index}][type]"] = 'eq';
+        $params["property[{$index}][text]"] = $value;
     }
 
     private function request(string $resource, array $params = []) {

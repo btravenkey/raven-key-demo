@@ -7,6 +7,17 @@
         $status = ravenkey_get_meta(get_the_ID(), 'ravenkey_status', 'Featured Village');
         $omeka = ravenkey_get_meta(get_the_ID(), 'ravenkey_omeka_url', '');
         $village_key = ravenkey_get_village_key(get_the_ID());
+        $record_type_sections = [
+            'nulato' => [
+                ['type' => 'Oral History', 'heading' => 'Oral Histories'],
+                ['type' => 'Document', 'heading' => 'Documents'],
+            ],
+            'unalakleet' => [
+                ['type' => 'Audio', 'heading' => 'Language and Audio'],
+                ['type' => 'Newsletter', 'heading' => 'Newsletters and School Records'],
+            ],
+        ];
+        $active_sections = $record_type_sections[$village_key] ?? [];
       ?>
       <span class="kicker"><?php echo esc_html($status); ?></span>
       <h1><?php the_title(); ?></h1>
@@ -60,6 +71,27 @@
       ?>
     </div>
   </section>
+
+  <?php if (!empty($active_sections)) : ?>
+  <section class="section">
+    <div class="wrap archive-grid">
+      <?php foreach ($active_sections as $section) : ?>
+        <div class="card">
+          <?php
+            echo do_shortcode(
+                sprintf(
+                    '[ravenkey_omeka_items village_key="%s" record_type="%s" limit="3" heading="%s"]',
+                    esc_attr($village_key),
+                    esc_attr($section['type']),
+                    esc_attr($section['heading'])
+                )
+            );
+          ?>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
 
   <section class="section feature-band">
     <div class="wrap">

@@ -23,6 +23,12 @@ Next implementation target after the metadata foundation:
 - stronger item page emphasis on key metadata
 - collection-level landing patterns
 
+Current implementation status:
+
+- village browse filtering is live
+- record-type filtering is now part of the archive browse UI
+- village pages in WordPress can surface multiple archive sections by record type
+
 ## Phase 3: Portal Integration
 
 After search and browse structure are stable:
@@ -38,6 +44,10 @@ Operational improvements:
 - short admin runbooks
 - required field guidance
 - import tooling for repeatable item creation
+
+Current internal docs:
+
+- `docs/omeka-admin-runbook.md`
 
 ## Phase 5: Governance and Verification
 

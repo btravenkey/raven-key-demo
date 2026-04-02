@@ -28,13 +28,19 @@ It provides:
 - a settings page under `Settings > Ravenkey Archive Bridge`
 - Omeka API configuration
 - shortcodes for archive items, item sets, village showcases, and search handoff
+- item queries by canonical village key and record type
 
 ### Shortcodes
 
 - `[ravenkey_omeka_items village_key="nulato" limit="6"]`
+- `[ravenkey_omeka_items village_key="nulato" record_type="Oral History" limit="3"]`
 - `[ravenkey_omeka_item_sets limit="6"]`
 - `[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]`
 - `[ravenkey_omeka_search_form]`
+
+Editorial reference:
+
+- `docs/omeka-admin-runbook.md`
 
 ## Demo data
 
