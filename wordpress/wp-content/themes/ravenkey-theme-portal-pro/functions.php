@@ -76,8 +76,7 @@ function ravenkey_fallback_menu() {
     echo '<li><a href="' . esc_url(home_url('/about/')) . '">About</a></li>';
     echo '<li><a href="' . esc_url(home_url('/villages/')) . '">Villages</a></li>';
     echo '<li><a href="' . esc_url(home_url('/archive/')) . '">Archive</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/language/')) . '">Language</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/documents/')) . '">Documents</a></li>';
+    echo '<li><a href="' . esc_url(home_url('/contact/')) . '">Contact</a></li>';
     echo '</ul>';
 }
 
@@ -86,15 +85,16 @@ function ravenkey_filter_primary_menu_items($items, $args) {
         return $items;
     }
 
-    $contact_url = trailingslashit(home_url('/contact/'));
     $hidden_urls = [
         trailingslashit(home_url('/oral-histories/')),
         trailingslashit(home_url('/photographs/')),
+        trailingslashit(home_url('/language/')),
+        trailingslashit(home_url('/documents/')),
     ];
 
-    return array_values(array_filter($items, function ($item) use ($contact_url, $hidden_urls) {
+    return array_values(array_filter($items, function ($item) use ($hidden_urls) {
         $item_url = isset($item->url) ? trailingslashit($item->url) : '';
-        return $item_url !== $contact_url && !in_array($item_url, $hidden_urls, true);
+        return !in_array($item_url, $hidden_urls, true);
     }));
 }
 add_filter('wp_nav_menu_objects', 'ravenkey_filter_primary_menu_items', 10, 2);
