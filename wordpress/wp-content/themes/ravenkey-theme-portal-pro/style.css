@@ -34,8 +34,8 @@ a:hover{color:var(--accent-2)}
 img{max-width:100%; height:auto}
 .site-header{
   position:sticky; top:0; z-index:50;
-  backdrop-filter: blur(12px);
-  background:rgba(5,8,13,.72);
+  backdrop-filter:none;
+  background:#000;
   border-bottom:1px solid var(--line);
 }
 .site-header .wrap{padding-left:16px; padding-right:16px}
@@ -171,6 +171,11 @@ h1,h2,h3,h4{line-height:1.08}
 .page-hero{padding:64px 0 26px}
 .page-hero h1{font-size:clamp(1.8rem,3vw,2.65rem); margin:0 0 12px}
 .page-hero p{max-width:780px; color:var(--muted)}
+.page-content-section{padding-top:12px}
+.page-content-shell{
+  padding:0;
+  max-width:1000px;
+}
 .archive-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
 .archive-card{border-color:rgba(78,220,243,.18)}
 .meta-row{display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:.95rem; margin:10px 0 0}
@@ -262,6 +267,7 @@ h1,h2,h3,h4{line-height:1.08}
 .content-prose h2,
 .content-prose h3{margin:24px 0 12px}
 .content-prose strong{color:var(--text)}
+.content-prose a{color:var(--accent-2)}
 .contact-shell{display:grid; gap:24px}
 .contact-intro{max-width:760px}
 .contact-form{display:grid; gap:18px}
