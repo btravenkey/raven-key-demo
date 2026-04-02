@@ -233,6 +233,10 @@ final class Ravenkey_Archive_Bridge {
             return $items;
         }
 
+        if ($atts['village_key'] !== '') {
+            $items = $this->filter_resources_by_term_value($items, $this->get_options()['village_key_property_term'], $atts['village_key']);
+        }
+
         if ($items !== [] || $atts['community'] === '' || $atts['village_key'] === '') {
             return $items;
         }
@@ -240,7 +244,11 @@ final class Ravenkey_Archive_Bridge {
         $fallbackParams = $params;
         unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
         $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
-        return $this->request('items', $fallbackParams);
+        $fallbackItems = $this->request('items', $fallbackParams);
+        if (is_wp_error($fallbackItems)) {
+            return $fallbackItems;
+        }
+        return $this->filter_resources_by_term_value($fallbackItems, $this->get_options()['community_property_term'], $atts['community']);
     }
 
     private function query_item_sets(array $atts) {
@@ -259,6 +267,10 @@ final class Ravenkey_Archive_Bridge {
             return $item_sets;
         }
 
+        if ($atts['village_key'] !== '') {
+            $item_sets = $this->filter_resources_by_term_value($item_sets, $this->get_options()['village_key_property_term'], $atts['village_key']);
+        }
+
         if ($item_sets !== [] || $atts['community'] === '' || $atts['village_key'] === '') {
             return $item_sets;
         }
@@ -266,7 +278,11 @@ final class Ravenkey_Archive_Bridge {
         $fallbackParams = $params;
         unset($fallbackParams['property[0][joiner]'], $fallbackParams['property[0][property]'], $fallbackParams['property[0][type]'], $fallbackParams['property[0][text]']);
         $this->append_property_filter($fallbackParams, $this->get_options()['community_property_term'], $atts['community']);
-        return $this->request('item_sets', $fallbackParams);
+        $fallbackItemSets = $this->request('item_sets', $fallbackParams);
+        if (is_wp_error($fallbackItemSets)) {
+            return $fallbackItemSets;
+        }
+        return $this->filter_resources_by_term_value($fallbackItemSets, $this->get_options()['community_property_term'], $atts['community']);
     }
 
     public function render_search_form_shortcode(array $atts): string {
@@ -512,6 +528,17 @@ final class Ravenkey_Archive_Bridge {
         }
 
         return '';
+    }
+
+    private function filter_resources_by_term_value(array $resources, string $term, string $expected): array {
+        $expected = trim((string) $expected);
+        if ($expected === '') {
+            return $resources;
+        }
+
+        return array_values(array_filter($resources, function (array $resource) use ($term, $expected): bool {
+            return trim((string) $this->extract_value($resource, $term)) === $expected;
+        }));
     }
 
     private function get_options(): array {
