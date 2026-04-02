@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 
 final class Ravenkey_Archive_Bridge {
     private const OPTION_NAME = 'ravenkey_archive_bridge_options';
-    private const CACHE_GROUP = 'ravenkey_archive_bridge';
+    private const CACHE_GROUP = 'ravenkey_archive_bridge_v2';
 
     public function __construct() {
         add_action('admin_menu', [$this, 'register_settings_page']);
