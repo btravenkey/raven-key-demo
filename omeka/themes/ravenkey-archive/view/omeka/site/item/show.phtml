@@ -33,10 +33,6 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
         <span class="archive-kicker"><?php echo $translate('Archive record'); ?></span>
         <h1><?php echo $escape($title); ?></h1>
         <p><?php echo $translate('Item-level description, media, and linked resources in a reading layout that stays visually aligned with the rest of Ravenkey.'); ?></p>
-        <div class="archive-actions">
-            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($browseUrl); ?>"><?php echo $translate('Back to browse'); ?></a>
-            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($searchUrl); ?>"><?php echo $translate('Search archive'); ?></a>
-        </div>
     </div>
     <aside class="archive-hero-panel archive-hero-panel-compact">
         <?php if ($heroMedia): ?>

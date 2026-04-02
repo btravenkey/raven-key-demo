@@ -10,14 +10,6 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
         <span class="archive-kicker"><?php echo $translate('Ravenkey Digital Archive'); ?></span>
         <h1><?php echo $this->escapeHtml($siteTitle); ?></h1>
         <p>Move from broad discovery into individual records without leaving the visual system of the main Ravenkey portal. This archive is tuned for browsing, search, and collection-level context.</p>
-        <div class="archive-actions">
-            <a class="archive-btn archive-btn-primary" href="<?php echo $this->escapeHtmlAttr($browseUrl); ?>">
-                <?php echo $translate('Browse items'); ?>
-            </a>
-            <a class="archive-btn archive-btn-secondary" href="<?php echo $this->escapeHtmlAttr($searchUrl); ?>">
-                <?php echo $translate('Search the archive'); ?>
-            </a>
-        </div>
     </div>
     <aside class="archive-hero-panel">
         <div class="archive-panel-card">

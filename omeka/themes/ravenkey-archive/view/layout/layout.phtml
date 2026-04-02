@@ -69,14 +69,6 @@ $this->trigger('view.layout');
                         <h2>Research and browse</h2>
                         <p>Archive records, community collections, and item-level discovery in the same visual system as the main Ravenkey portal.</p>
                     </div>
-                    <div class="archive-actions">
-                        <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($portalHomeUrl); ?>">
-                            <?php echo $escape($this->translate('Back to Portal')); ?>
-                        </a>
-                        <a class="archive-btn archive-btn-primary" href="<?php echo $escape($archiveBrowseUrl); ?>">
-                            <?php echo $escape($this->translate('Browse items')); ?>
-                        </a>
-                    </div>
                 </div>
                 <?php echo $this->content; ?>
             </section>

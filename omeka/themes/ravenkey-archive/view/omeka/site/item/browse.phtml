@@ -56,12 +56,6 @@ $placeholderImages = [
         <span class="archive-kicker"><?php echo $escape($pageEyebrow); ?></span>
         <h1><?php echo $escape($pageTitle); ?></h1>
         <p><?php echo $itemSetShow ? $translate('Materials connected to this collection, arranged for faster scanning and direct movement into individual records.') : $translate('Explore archive records in a card-based browse view that follows the same visual language as the main Ravenkey portal.'); ?></p>
-        <div class="archive-actions">
-            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($searchUrl); ?>"><?php echo $translate('Advanced search'); ?></a>
-            <?php if ($itemSetShow): ?>
-            <a class="archive-btn archive-btn-secondary" href="<?php echo $escape($browseUrl); ?>"><?php echo $translate('View all items'); ?></a>
-            <?php endif; ?>
-        </div>
     </div>
     <aside class="archive-hero-panel archive-hero-panel-compact">
         <div class="archive-panel-card">
