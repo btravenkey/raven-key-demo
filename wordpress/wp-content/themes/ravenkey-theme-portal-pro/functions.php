@@ -28,7 +28,7 @@ function ravenkey_assets() {
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
 function ravenkey_logo_url() {
-    return get_template_directory_uri() . '/assets/ravenkey-logo.png';
+    return get_template_directory_uri() . '/assets/ravenkey-logo-header.png';
 }
 
 function ravenkey_register_village_cpt() {
