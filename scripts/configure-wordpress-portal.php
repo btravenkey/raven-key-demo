@@ -67,6 +67,11 @@ $pages = [
         'slug' => 'accessibility',
         'content' => '<p>Ravenkey aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>',
     ],
+    [
+        'title' => 'Funding & Partnerships',
+        'slug' => 'funding-partnerships',
+        'content' => '<p>Ravenkey is designed as a community-centered public history and archival access platform for sustainable village-by-village growth.</p>',
+    ],
 ];
 
 foreach ($pages as $page) {

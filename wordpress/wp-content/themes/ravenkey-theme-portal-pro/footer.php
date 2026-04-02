@@ -13,6 +13,7 @@
           <li><a href="<?php echo esc_url(home_url('/villages/')); ?>">Villages</a></li>
           <li><a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive</a></li>
           <li><a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a></li>
+          <li><a href="<?php echo esc_url(home_url('/funding-partnerships/')); ?>">Funding & Partnerships</a></li>
         </ul>
       </div>
       <div class="footer-links">
@@ -27,6 +28,23 @@
         <p class="footer-heading">Contact</p>
         <p class="small"><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
         <p class="small">For partnerships, archival stewardship, metadata review, and public history collaboration.</p>
+      </div>
+    </div>
+    <div class="footer-support">
+      <p class="footer-heading">Why Support Ravenkey</p>
+      <div class="footer-support-grid">
+        <div class="footer-support-card">
+          <p class="footer-support-title">Community Stewardship</p>
+          <p class="small">Support village-centered archival access, local interpretation, and respectful public history workflows.</p>
+        </div>
+        <div class="footer-support-card">
+          <p class="footer-support-title">Sustainable Infrastructure</p>
+          <p class="small">Help build durable metadata, permissions, and publishing systems that can grow community by community.</p>
+        </div>
+        <div class="footer-support-card">
+          <p class="footer-support-title">Partnership Ready</p>
+          <p class="small">Ravenkey is designed for collaboration with tribal organizations, archivists, funders, and cultural partners.</p>
+        </div>
       </div>
     </div>
     <div class="footer-meta">

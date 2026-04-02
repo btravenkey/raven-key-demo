@@ -302,6 +302,31 @@ HTML,
 <p>If you encounter an accessibility issue, please contact <a href="mailto:info@ravenkey.org">info@ravenkey.org</a> with the page URL and a short description of the problem.</p>
 HTML,
     ],
+    [
+        'title' => 'Funding & Partnerships',
+        'slug' => 'funding-partnerships',
+        'excerpt' => 'Information for foundations, grantmakers, and institutional partners interested in Ravenkey.',
+        'content' => <<<HTML
+<p>Ravenkey is designed as a nonprofit-minded, community-centered public history and archival access platform that can support phased village onboarding, responsible stewardship, and durable long-term infrastructure.</p>
+<h2>What support helps make possible</h2>
+<ul>
+  <li>Village-centered public history pages that connect narrative context to archival discovery.</li>
+  <li>Metadata, permissions, and review workflows that help communities steward materials responsibly.</li>
+  <li>Technical infrastructure for scalable growth across multiple villages and collections.</li>
+  <li>Improved access to oral histories, photographs, language materials, newsletters, and community records.</li>
+</ul>
+<h2>Who Ravenkey can work with</h2>
+<p>Ravenkey is prepared to collaborate with foundations, tribal organizations, archives, libraries, museums, researchers, and public-sector partners who share an interest in long-term cultural stewardship and community visibility.</p>
+<h2>Priority conversations</h2>
+<ul>
+  <li>Planning support for village onboarding and collection preparation.</li>
+  <li>Funding partnerships for platform development, stewardship workflows, and public access tools.</li>
+  <li>Technical collaboration around metadata standards, rights review, and archival publishing.</li>
+  <li>Institutional coordination for public history, preservation, and access initiatives.</li>
+</ul>
+<p>To discuss funding, partnership, or grant alignment, email <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+HTML,
+    ],
 ];
 
 $pageIds = [];
