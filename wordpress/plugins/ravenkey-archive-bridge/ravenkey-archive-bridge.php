@@ -1,0 +1,420 @@
+<?php
+/**
+ * Plugin Name: Ravenkey Archive Bridge
+ * Description: Read-only bridge between the Ravenkey WordPress portal and the Omeka S archive API.
+ * Version: 0.1.0
+ * Author: Ravenkey
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class Ravenkey_Archive_Bridge {
+    private const OPTION_NAME = 'ravenkey_archive_bridge_options';
+    private const CACHE_GROUP = 'ravenkey_archive_bridge';
+
+    public function __construct() {
+        add_action('admin_menu', [$this, 'register_settings_page']);
+        add_action('admin_init', [$this, 'register_settings']);
+        add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
+        add_shortcode('ravenkey_omeka_items', [$this, 'render_items_shortcode']);
+        add_shortcode('ravenkey_omeka_item_sets', [$this, 'render_item_sets_shortcode']);
+        add_shortcode('ravenkey_omeka_search_form', [$this, 'render_search_form_shortcode']);
+        add_shortcode('ravenkey_omeka_community_showcase', [$this, 'render_community_showcase_shortcode']);
+    }
+
+    public static function activate(): void {
+        if (!get_option(self::OPTION_NAME)) {
+            add_option(self::OPTION_NAME, self::default_options());
+        }
+    }
+
+    public function register_settings_page(): void {
+        add_options_page(
+            'Ravenkey Archive Bridge',
+            'Ravenkey Archive Bridge',
+            'manage_options',
+            'ravenkey-archive-bridge',
+            [$this, 'render_settings_page']
+        );
+    }
+
+    public function register_settings(): void {
+        register_setting(
+            'ravenkey_archive_bridge',
+            self::OPTION_NAME,
+            [
+                'sanitize_callback' => [$this, 'sanitize_options'],
+                'default' => self::default_options(),
+            ]
+        );
+
+        add_settings_section(
+            'ravenkey_archive_bridge_main',
+            'Omeka API Settings',
+            function (): void {
+                echo '<p>Configure the Omeka S archive connection used by the Ravenkey portal.</p>';
+            },
+            'ravenkey-archive-bridge'
+        );
+
+        $fields = [
+            'api_base_url' => 'API Base URL',
+            'site_slug' => 'Site Slug',
+            'community_property_term' => 'Community Property Term',
+            'search_path' => 'Search Path',
+            'cache_ttl' => 'Cache TTL (seconds)',
+            'api_key_identity' => 'API Key Identity',
+            'api_key_credential' => 'API Key Credential',
+        ];
+
+        foreach ($fields as $key => $label) {
+            add_settings_field(
+                $key,
+                $label,
+                [$this, 'render_text_field'],
+                'ravenkey-archive-bridge',
+                'ravenkey_archive_bridge_main',
+                ['key' => $key, 'label' => $label]
+            );
+        }
+    }
+
+    public function sanitize_options(array $input): array {
+        $defaults = self::default_options();
+        $output = [];
+
+        foreach ($defaults as $key => $default) {
+            $value = $input[$key] ?? $default;
+            if ($key === 'cache_ttl') {
+                $output[$key] = max(60, (int) $value);
+                continue;
+            }
+            $output[$key] = is_string($value) ? trim($value) : $default;
+        }
+
+        $output['api_base_url'] = untrailingslashit($output['api_base_url']);
+        $output['search_path'] = '/' . ltrim($output['search_path'], '/');
+
+        return $output;
+    }
+
+    public function render_text_field(array $args): void {
+        $options = $this->get_options();
+        $key = $args['key'];
+        $type = $key === 'api_key_credential' ? 'password' : 'text';
+        printf(
+            '<input type="%s" class="regular-text" name="%s[%s]" value="%s" autocomplete="off" />',
+            esc_attr($type),
+            esc_attr(self::OPTION_NAME),
+            esc_attr($key),
+            esc_attr((string) $options[$key])
+        );
+
+        if ($key === 'community_property_term') {
+            echo '<p class="description">Default is <code>dcterms:spatial</code>.</p>';
+        }
+    }
+
+    public function render_settings_page(): void {
+        ?>
+        <div class="wrap">
+            <h1>Ravenkey Archive Bridge</h1>
+            <form method="post" action="options.php">
+                <?php
+                settings_fields('ravenkey_archive_bridge');
+                do_settings_sections('ravenkey-archive-bridge');
+                submit_button();
+                ?>
+            </form>
+            <h2>Shortcodes</h2>
+            <p><code>[ravenkey_omeka_items community="Nulato" limit="6"]</code></p>
+            <p><code>[ravenkey_omeka_item_sets limit="6"]</code></p>
+            <p><code>[ravenkey_omeka_community_showcase community="Unalakleet" limit="4"]</code></p>
+            <p><code>[ravenkey_omeka_search_form]</code></p>
+        </div>
+        <?php
+    }
+
+    public function enqueue_assets(): void {
+        wp_register_style(
+            'ravenkey-archive-bridge',
+            plugins_url('styles.css', __FILE__),
+            [],
+            '0.1.0'
+        );
+        wp_enqueue_style('ravenkey-archive-bridge');
+    }
+
+    public function render_items_shortcode(array $atts): string {
+        $atts = shortcode_atts(
+            [
+                'community' => '',
+                'item_set_id' => '',
+                'limit' => 6,
+                'heading' => '',
+                'search' => '',
+            ],
+            $atts,
+            'ravenkey_omeka_items'
+        );
+
+        $params = [
+            'limit' => max(1, (int) $atts['limit']),
+            'sort_by' => 'created',
+            'sort_order' => 'desc',
+        ];
+
+        if ($atts['item_set_id'] !== '') {
+            $params['item_set_id'] = (int) $atts['item_set_id'];
+        }
+        if ($atts['search'] !== '') {
+            $params['fulltext_search'] = $atts['search'];
+        }
+        if ($atts['community'] !== '') {
+            $this->append_property_filter($params, $this->get_options()['community_property_term'], $atts['community']);
+        }
+
+        $items = $this->request('items', $params);
+        if (is_wp_error($items)) {
+            return $this->render_error($items);
+        }
+
+        return $this->render_cards($items, [
+            'heading' => $atts['heading'],
+            'empty_message' => 'No archive items are available yet for this view.',
+            'class_name' => 'rab-items',
+        ]);
+    }
+
+    public function render_item_sets_shortcode(array $atts): string {
+        $atts = shortcode_atts(
+            [
+                'community' => '',
+                'limit' => 6,
+                'heading' => '',
+            ],
+            $atts,
+            'ravenkey_omeka_item_sets'
+        );
+
+        $params = [
+            'limit' => max(1, (int) $atts['limit']),
+            'sort_by' => 'created',
+            'sort_order' => 'desc',
+        ];
+
+        if ($atts['community'] !== '') {
+            $this->append_property_filter($params, $this->get_options()['community_property_term'], $atts['community']);
+        }
+
+        $item_sets = $this->request('item_sets', $params);
+        if (is_wp_error($item_sets)) {
+            return $this->render_error($item_sets);
+        }
+
+        return $this->render_cards($item_sets, [
+            'heading' => $atts['heading'],
+            'empty_message' => 'No community collections are available yet.',
+            'class_name' => 'rab-item-sets',
+        ]);
+    }
+
+    public function render_search_form_shortcode(array $atts): string {
+        $atts = shortcode_atts(
+            [
+                'placeholder' => 'Search the digital archive',
+                'button' => 'Search Archive',
+            ],
+            $atts,
+            'ravenkey_omeka_search_form'
+        );
+
+        $options = $this->get_options();
+        $action = esc_url($options['api_base_url'] . $options['search_path']);
+        $query = isset($_GET['fulltext_search']) ? sanitize_text_field(wp_unslash($_GET['fulltext_search'])) : '';
+
+        ob_start();
+        ?>
+        <form class="rab-search-form" method="get" action="<?php echo $action; ?>">
+            <label class="screen-reader-text" for="rab-fulltext-search">Search the archive</label>
+            <input
+                id="rab-fulltext-search"
+                type="search"
+                name="fulltext_search"
+                value="<?php echo esc_attr($query); ?>"
+                placeholder="<?php echo esc_attr($atts['placeholder']); ?>"
+            />
+            <button type="submit"><?php echo esc_html($atts['button']); ?></button>
+        </form>
+        <?php
+        return (string) ob_get_clean();
+    }
+
+    public function render_community_showcase_shortcode(array $atts): string {
+        $atts = shortcode_atts(
+            [
+                'community' => '',
+                'limit' => 4,
+                'heading' => '',
+            ],
+            $atts,
+            'ravenkey_omeka_community_showcase'
+        );
+
+        if ($atts['community'] === '') {
+            return '<div class="rab-error">Community showcase requires a <code>community</code> attribute.</div>';
+        }
+
+        $heading = $atts['heading'] !== '' ? $atts['heading'] : $atts['community'] . ' Archive';
+        $item_sets = $this->render_item_sets_shortcode([
+            'community' => $atts['community'],
+            'limit' => 1,
+            'heading' => $heading . ' Collection',
+        ]);
+        $items = $this->render_items_shortcode([
+            'community' => $atts['community'],
+            'limit' => $atts['limit'],
+            'heading' => $heading . ' Highlights',
+        ]);
+
+        return '<div class="rab-community-showcase">' . $item_sets . $items . '</div>';
+    }
+
+    private function append_property_filter(array &$params, string $term, string $value): void {
+        $params['property[0][joiner]'] = 'and';
+        $params['property[0][property]'] = $term;
+        $params['property[0][type]'] = 'eq';
+        $params['property[0][text]'] = $value;
+    }
+
+    private function request(string $resource, array $params = []) {
+        $options = $this->get_options();
+        if ($options['api_base_url'] === '') {
+            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+        }
+
+        if ($options['api_key_identity'] !== '' && $options['api_key_credential'] !== '') {
+            $params['key_identity'] = $options['api_key_identity'];
+            $params['key_credential'] = $options['api_key_credential'];
+        }
+
+        $url = add_query_arg($params, $options['api_base_url'] . '/api/' . ltrim($resource, '/'));
+        $cache_key = md5($url);
+        $cached = get_transient(self::CACHE_GROUP . '_' . $cache_key);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $response = wp_remote_get(
+            $url,
+            [
+                'timeout' => 15,
+                'headers' => [
+                    'Accept' => 'application/json',
+                ],
+            ]
+        );
+
+        if (is_wp_error($response)) {
+            return $response;
+        }
+
+        $status = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+        $decoded = json_decode($body, true);
+
+        if ($status < 200 || $status >= 300 || !is_array($decoded)) {
+            return new WP_Error('rab_api_error', 'Omeka API request failed.', ['status' => $status, 'body' => $body]);
+        }
+
+        set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
+        return $decoded;
+    }
+
+    private function render_cards(array $resources, array $args): string {
+        $heading = $args['heading'] ?? '';
+        $empty_message = $args['empty_message'] ?? 'No content available.';
+        $class_name = $args['class_name'] ?? 'rab-cards';
+
+        ob_start();
+        echo '<section class="rab-section ' . esc_attr($class_name) . '">';
+        if ($heading !== '') {
+            echo '<h2 class="rab-section-title">' . esc_html($heading) . '</h2>';
+        }
+        if ($resources === []) {
+            echo '<p class="rab-empty">' . esc_html($empty_message) . '</p>';
+            echo '</section>';
+            return (string) ob_get_clean();
+        }
+
+        echo '<div class="rab-card-grid">';
+        foreach ($resources as $resource) {
+            $title = $resource['o:title'] ?? 'Untitled';
+            $url = $resource['@id'] ?? '#';
+            $summary = $this->extract_value($resource, 'dcterms:description');
+            $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
+            $thumbnail = $resource['thumbnail_display_urls']['medium'] ?? $resource['thumbnail_display_urls']['large'] ?? '';
+
+            echo '<article class="rab-card">';
+            if ($thumbnail !== '') {
+                echo '<a class="rab-card-image-link" href="' . esc_url($url) . '">';
+                echo '<img class="rab-card-image" src="' . esc_url($thumbnail) . '" alt="' . esc_attr($title) . '" loading="lazy" />';
+                echo '</a>';
+            }
+            echo '<div class="rab-card-body">';
+            if ($community !== '') {
+                echo '<p class="rab-card-community">' . esc_html($community) . '</p>';
+            }
+            echo '<h3 class="rab-card-title"><a href="' . esc_url($url) . '">' . esc_html($title) . '</a></h3>';
+            if ($summary !== '') {
+                echo '<p class="rab-card-summary">' . esc_html(wp_trim_words($summary, 28)) . '</p>';
+            }
+            echo '<a class="rab-card-link" href="' . esc_url($url) . '">View archive record</a>';
+            echo '</div>';
+            echo '</article>';
+        }
+        echo '</div></section>';
+
+        return (string) ob_get_clean();
+    }
+
+    private function render_error(WP_Error $error): string {
+        return '<div class="rab-error">' . esc_html($error->get_error_message()) . '</div>';
+    }
+
+    private function extract_value(array $resource, string $term): string {
+        if (!isset($resource[$term]) || !is_array($resource[$term])) {
+            return '';
+        }
+
+        foreach ($resource[$term] as $value) {
+            if (isset($value['@value']) && is_string($value['@value'])) {
+                return $value['@value'];
+            }
+        }
+
+        return '';
+    }
+
+    private function get_options(): array {
+        $options = get_option(self::OPTION_NAME, []);
+        return wp_parse_args(is_array($options) ? $options : [], self::default_options());
+    }
+
+    private static function default_options(): array {
+        return [
+            'api_base_url' => '',
+            'site_slug' => 'archive',
+            'community_property_term' => 'dcterms:spatial',
+            'search_path' => '/s/archive/item',
+            'cache_ttl' => 300,
+            'api_key_identity' => '',
+            'api_key_credential' => '',
+        ];
+    }
+}
+
+register_activation_hook(__FILE__, ['Ravenkey_Archive_Bridge', 'activate']);
+new Ravenkey_Archive_Bridge();

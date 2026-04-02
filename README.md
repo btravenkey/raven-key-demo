@@ -70,3 +70,12 @@ After deployment, verify:
 
 - `IMAGE_TAG` in `.env` controls which image tag `deploy-to-vms.sh` pulls.
 - The VM startup script is intentionally minimal after recovery; deployment is driven by the repo scripts, not by boot-time image rebuilds.
+
+## Portal Integration
+
+The Ravenkey portal is intended to use WordPress as the public-facing site and Omeka S as the archive backend.
+
+- WordPress plugin: `wordpress/plugins/ravenkey-archive-bridge/`
+- Integration notes: `docs/portal-omeka-integration.md`
+- Demo village data: `docs/alaska-demo-data.json`
+- Omeka seed script: `scripts/seed-omeka-demo-data.py`
