@@ -1,0 +1,76 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require '/var/www/html/wp-load.php';
+require_once '/var/www/html/wp-admin/includes/plugin.php';
+
+$options = getopt('', ['site-url:', 'api-base-url:', 'key-identity:', 'key-credential:']);
+foreach (['site-url', 'api-base-url', 'key-identity', 'key-credential'] as $required) {
+    if (!isset($options[$required]) || $options[$required] === '') {
+        fwrite(STDERR, "Missing required option --{$required}\n");
+        exit(1);
+    }
+}
+
+update_option('siteurl', $options['site-url']);
+update_option('home', $options['site-url']);
+
+activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
+
+update_option('ravenkey_archive_bridge_options', [
+    'api_base_url' => $options['api-base-url'],
+    'site_slug' => 'archive',
+    'community_property_term' => 'dcterms:spatial',
+    'search_path' => '/s/archive/item',
+    'cache_ttl' => 300,
+    'api_key_identity' => $options['key-identity'],
+    'api_key_credential' => $options['key-credential'],
+]);
+
+$pages = [
+    [
+        'title' => 'Archive',
+        'slug' => 'archive',
+        'content' => '[ravenkey_omeka_item_sets limit="6" heading="Community Collections"]' . "\n\n"
+            . '[ravenkey_omeka_items limit="6" heading="Recent Archive Items"]',
+    ],
+    [
+        'title' => 'Nulato',
+        'slug' => 'nulato',
+        'content' => '[ravenkey_omeka_community_showcase community="Nulato" limit="4" heading="Nulato"]',
+    ],
+    [
+        'title' => 'Unalakleet',
+        'slug' => 'unalakleet',
+        'content' => '[ravenkey_omeka_community_showcase community="Unalakleet" limit="4" heading="Unalakleet"]',
+    ],
+];
+
+foreach ($pages as $page) {
+    $existing = get_page_by_path($page['slug'], OBJECT, 'page');
+    $postarr = [
+        'post_title' => $page['title'],
+        'post_name' => $page['slug'],
+        'post_content' => $page['content'],
+        'post_status' => 'publish',
+        'post_type' => 'page',
+    ];
+
+    if ($existing) {
+        $postarr['ID'] = $existing->ID;
+        wp_update_post($postarr);
+        echo "updated {$page['slug']}\n";
+    } else {
+        $id = wp_insert_post($postarr);
+        echo "created {$page['slug']}:{$id}\n";
+    }
+}
+
+echo json_encode([
+    'siteurl' => get_option('siteurl'),
+    'home' => get_option('home'),
+    'active_plugins' => get_option('active_plugins'),
+    'bridge_options' => get_option('ravenkey_archive_bridge_options'),
+], JSON_PRETTY_PRINT) . PHP_EOL;

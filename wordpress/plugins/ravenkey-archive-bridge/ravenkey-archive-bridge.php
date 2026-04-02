@@ -352,7 +352,7 @@ final class Ravenkey_Archive_Bridge {
         echo '<div class="rab-card-grid">';
         foreach ($resources as $resource) {
             $title = $resource['o:title'] ?? 'Untitled';
-            $url = $resource['@id'] ?? '#';
+            $url = $this->get_resource_url($resource);
             $summary = $this->extract_value($resource, 'dcterms:description');
             $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
             $thumbnail = $resource['thumbnail_display_urls']['medium'] ?? $resource['thumbnail_display_urls']['large'] ?? '';
@@ -382,6 +382,27 @@ final class Ravenkey_Archive_Bridge {
 
     private function render_error(WP_Error $error): string {
         return '<div class="rab-error">' . esc_html($error->get_error_message()) . '</div>';
+    }
+
+    private function get_resource_url(array $resource): string {
+        $fallback = isset($resource['@id']) && is_string($resource['@id']) ? $resource['@id'] : '#';
+        $resourceType = $resource['@type'] ?? '';
+        $resourceId = isset($resource['o:id']) ? (int) $resource['o:id'] : 0;
+        $siteSlug = trim((string) $this->get_options()['site_slug'], '/');
+
+        if ($resourceId < 1 || $siteSlug === '') {
+            return $fallback;
+        }
+
+        if ($resourceType === 'o:Item') {
+            return trailingslashit($this->get_options()['api_base_url']) . 's/' . rawurlencode($siteSlug) . '/item/' . $resourceId;
+        }
+
+        if ($resourceType === 'o:ItemSet') {
+            return trailingslashit($this->get_options()['api_base_url']) . 's/' . rawurlencode($siteSlug) . '/item-set/' . $resourceId;
+        }
+
+        return $fallback;
     }
 
     private function extract_value(array $resource, string $term): string {

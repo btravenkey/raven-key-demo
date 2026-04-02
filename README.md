@@ -1,8 +1,8 @@
 # Ravenkey Platform - Phase 1
 
 Phase 1 -first stack for:
-- WordPress portal
-- Omeka-S archive
+- Public portal
+- Archive application
 - Secret Manager
 - Compute Engine deployment
 
@@ -39,6 +39,24 @@ Phase 1 -first stack for:
    ./scripts/deploy-to-vms.sh
    ```
 
+## Backup and restore
+
+Create a full production snapshot:
+
+```bash
+./scripts/backup-live-stack.sh
+```
+
+Restore a snapshot onto the current running stack:
+
+```bash
+./scripts/restore-live-stack.sh <timestamp> --yes
+```
+
+Detailed operator instructions are in:
+
+- `docs/backup-restore-runbook.md`
+
 ## Phase 1 Flow
 
 1. `load-secrets-phase1.sh`
@@ -57,14 +75,20 @@ After deployment, verify:
 
 - WordPress installer:
   `http://WORDPRESS_VM_IP/wp-admin/install.php`
-- Omeka installer:
-  `http://OMEKA_VM_IP/install`
+- Omeka public app:
+  `http://OMEKA_VM_IP/`
+- Omeka admin login:
+  `http://OMEKA_VM_IP/login`
 - SSH access:
   ```bash
   ```
 - Running containers:
   ```bash
   ```
+
+Notes:
+
+- Use `/install` for Omeka only during first-time setup. After Omeka is installed, `/install` can return an authorization error and should not be used for monitoring or load balancer health checks.
 
 ## Notes
 
@@ -73,9 +97,9 @@ After deployment, verify:
 
 ## Portal Integration
 
-The Ravenkey portal is intended to use WordPress as the public-facing site and Omeka S as the archive backend.
+The Ravenkey portal uses a public site plus a separate archive service behind the scenes.
 
-- WordPress plugin: `wordpress/plugins/ravenkey-archive-bridge/`
+- Archive bridge plugin: `wordpress/plugins/ravenkey-archive-bridge/`
 - Integration notes: `docs/portal-omeka-integration.md`
 - Demo village data: `docs/alaska-demo-data.json`
-- Omeka seed script: `scripts/seed-omeka-demo-data.py`
+- Archive seed script: `scripts/seed-omeka-demo-data.py`

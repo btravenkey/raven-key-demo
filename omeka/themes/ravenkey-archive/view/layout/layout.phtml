@@ -1,0 +1,72 @@
+<?php
+$escape = $this->plugin('escapeHtml');
+$this->htmlElement('html')->setAttribute('lang', $this->lang());
+$this->htmlElement('body')->appendAttribute('class', 'ravenkey-archive-theme');
+$this->headMeta()->setCharset('utf-8');
+$this->headMeta()->appendName('viewport', 'width=device-width, initial-scale=1');
+$this->headTitle($this->setting('installation_title', 'Omeka S'))->setSeparator(' · ');
+$this->headLink()->prependStylesheet($this->assetUrl('css/style.css'));
+$this->headLink()->prependStylesheet($this->assetUrl('css/iconfonts.css', 'Omeka'));
+$this->headScript()->prependFile($this->assetUrl('js/global.js', 'Omeka'));
+$this->headScript()->prependFile($this->assetUrl('vendor/jquery/jquery.min.js', 'Omeka'));
+$site = $this->vars()->offsetGet('site');
+$userBar = $this->userBar();
+$navDepth = (int) $this->themeSetting('nav_depth', 0);
+$footer = $this->themeSetting('footer');
+$this->trigger('view.layout');
+?>
+<?php echo $this->doctype(); ?>
+<?php echo $this->htmlElement('html'); ?>
+<head>
+    <?php echo $this->headMeta(); ?>
+    <?php echo $this->headTitle(); ?>
+    <?php echo $this->headLink(); ?>
+    <?php echo $this->headStyle(); ?>
+    <?php echo $this->headScript(); ?>
+</head>
+<?php echo $this->htmlElement('body'); ?>
+<?php echo $userBar; ?>
+<div class="page-shell">
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="<?php echo $site ? $escape($site->url()) : '/'; ?>">
+                <?php if ($this->themeSettingAssetUrl('logo')): ?>
+                <img src="<?php echo $this->escapeHtmlAttr($this->themeSettingAssetUrl('logo')); ?>" alt="<?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?>">
+                <?php else: ?>
+                <span class="brand-mark">R</span>
+                <span class="brand-copy">
+                    <strong><?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?></strong>
+                    <small>Archive</small>
+                </span>
+                <?php endif; ?>
+            </a>
+            <?php if ($site): ?>
+            <nav class="site-nav" aria-label="<?php echo $escape($this->translate('Primary')); ?>">
+                <?php echo $this->publicNav()->menu()->renderMenu(null, ['maxDepth' => $navDepth ? $navDepth - 1 : null]); ?>
+            </nav>
+            <?php endif; ?>
+        </div>
+    </header>
+    <main class="site-main">
+        <div class="wrap content-shell">
+            <?php echo $this->content; ?>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div>
+                <strong><?php echo $site ? $escape($site->title()) : 'RavenKey Archive'; ?></strong>
+                <p>Community-held archive access with a lighter visual system aligned to the main RavenKey portal.</p>
+            </div>
+            <div class="footer-meta">
+                <?php if ($footer): ?>
+                <?php echo $footer; ?>
+                <?php else: ?>
+                <p><?php echo $escape($this->translate('Powered by Omeka S')); ?></p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </footer>
+</div>
+</body>
+</html>

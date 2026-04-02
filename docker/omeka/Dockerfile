@@ -31,7 +31,13 @@ RUN curl -fsSL -o /tmp/omeka-s.zip \
     && chown -R www-data:www-data /var/www/html \
     && rm -rf /tmp/omeka-s /tmp/omeka-s.zip
 
+COPY omeka/themes/ /var/www/html/themes/
+
+RUN chown -R www-data:www-data /var/www/html/themes
+
 COPY docker/omeka/entrypoint.sh /usr/local/bin/omeka-entrypoint.sh
+
+RUN chmod +x /usr/local/bin/omeka-entrypoint.sh
 
 WORKDIR /var/www/html
 

@@ -9,3 +9,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
+
+COPY wordpress/plugins/ravenkey-archive-bridge /usr/src/wordpress/wp-content/plugins/ravenkey-archive-bridge
+COPY wordpress/wp-content/themes/ravenkey-theme-portal-pro /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-pro
