@@ -118,8 +118,8 @@ Detailed operator instructions are in:
 
 After deployment, verify:
 
-- WordPress installer:
-  `http://WORDPRESS_VM_IP/wp-admin/install.php`
+- WordPress public app:
+  `http://WORDPRESS_VM_IP/`
 - Omeka public app:
   `http://OMEKA_VM_IP/`
 - Omeka admin login:
@@ -133,6 +133,7 @@ After deployment, verify:
 
 Notes:
 
+- Use `/` for WordPress health checks and load balancer monitoring.
 - Use `/install` for Omeka only during first-time setup. After Omeka is installed, `/install` can return an authorization error and should not be used for monitoring or load balancer health checks.
 - Validate mobile login, session, review queue, and publish routes in `dev` and `staging` before promoting to production.
 
