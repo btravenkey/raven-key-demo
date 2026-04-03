@@ -17,7 +17,15 @@ COPY wordpress/plugins/ravenkey-archive-bridge /usr/src/wordpress/wp-content/plu
 COPY wordpress/wp-content/themes/ravenkey-theme-portal-pro /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-pro
 COPY docker/wordpress/ravenkey-start.sh /usr/local/bin/ravenkey-start.sh
 
-RUN chmod +x /usr/local/bin/ravenkey-start.sh
+RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
+      ! -name index.php \
+      ! -name ravenkey-archive-bridge \
+      -exec rm -rf {} + \
+    && find /usr/src/wordpress/wp-content/themes -mindepth 1 -maxdepth 1 \
+      ! -name index.php \
+      ! -name ravenkey-theme-portal-pro \
+      -exec rm -rf {} + \
+    && chmod +x /usr/local/bin/ravenkey-start.sh
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["ravenkey-start.sh"]

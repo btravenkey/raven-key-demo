@@ -63,6 +63,14 @@ sync_bundled_themes() {
     rm -rf "$target_root/$theme_name"
     cp -a "$theme_dir" "$target_root/$theme_name"
   done
+
+  echo "Pruning unexpected Omeka themes ..."
+  for theme_dir in "$target_root"/*; do
+    [ -e "$theme_dir" ] || continue
+    theme_name="$(basename "$theme_dir")"
+    [ -d "$bundled_root/$theme_name" ] && continue
+    rm -rf "$theme_dir"
+  done
   chown -R www-data:www-data "$target_root"
 }
 

@@ -27,11 +27,42 @@ restore_wordpress_files() {
     )
   done
 
+  prune_wordpress_content plugins "${WORDPRESS_ALLOWED_PLUGINS:-index.php ravenkey-archive-bridge}"
+  prune_wordpress_content themes "${WORDPRESS_ALLOWED_THEMES:-index.php ravenkey-theme-portal-pro}"
+
   if [[ ! -f /var/www/html/wp-config.php && -f /var/www/html/wp-config-docker.php ]]; then
     cp /var/www/html/wp-config-docker.php /var/www/html/wp-config.php
   fi
 
   chown -R www-data:www-data /var/www/html
+}
+
+prune_wordpress_content() {
+  local content_dir="$1"
+  local allowed_list="$2"
+  local target_dir="/var/www/html/wp-content/${content_dir}"
+  local entry
+  local allowed=false
+
+  [[ -d "${target_dir}" ]] || return 0
+
+  echo "Pruning unexpected WordPress ${content_dir} ..."
+  shopt -s nullglob dotglob
+  for entry in "${target_dir}"/*; do
+    local name
+    name="$(basename "${entry}")"
+    allowed=false
+    for allowed_name in ${allowed_list}; do
+      if [[ "${name}" == "${allowed_name}" ]]; then
+        allowed=true
+        break
+      fi
+    done
+    if [[ "${allowed}" == false ]]; then
+      rm -rf "${entry}"
+    fi
+  done
+  shopt -u nullglob dotglob
 }
 
 restore_wordpress_files
