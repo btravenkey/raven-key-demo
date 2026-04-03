@@ -1015,20 +1015,51 @@ final class Ravenkey_Archive_Bridge {
 
         if (!empty($decoded['errors']) && is_array($decoded['errors'])) {
             foreach ($decoded['errors'] as $field => $messages) {
-                if (is_array($messages)) {
-                    foreach ($messages as $message) {
-                        if (is_string($message) && trim($message) !== '') {
-                            $parts[] = trim($field . ': ' . $message);
-                        }
+                foreach ($this->flatten_archive_error_values($messages) as $message) {
+                    if (trim($message) !== '') {
+                        $parts[] = trim($field . ': ' . $message);
                     }
-                } elseif (is_string($messages) && trim($messages) !== '') {
-                    $parts[] = trim($field . ': ' . $messages);
                 }
             }
         }
 
         $parts = array_values(array_unique(array_filter($parts, static fn ($part): bool => $part !== '')));
         return implode(' | ', $parts);
+    }
+
+    private function flatten_archive_error_values($value): array {
+        if (is_string($value)) {
+            return [trim($value)];
+        }
+
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $messages = [];
+        foreach ($value as $item) {
+            if (is_string($item)) {
+                $messages[] = trim($item);
+                continue;
+            }
+
+            if (is_array($item)) {
+                foreach (['error', 'message', 'detail', 'title'] as $key) {
+                    if (array_key_exists($key, $item)) {
+                        $messages = array_merge($messages, $this->flatten_archive_error_values($item[$key]));
+                    }
+                }
+
+                foreach ($item as $nestedKey => $nestedValue) {
+                    if (in_array($nestedKey, ['error', 'message', 'detail', 'title'], true)) {
+                        continue;
+                    }
+                    $messages = array_merge($messages, $this->flatten_archive_error_values($nestedValue));
+                }
+            }
+        }
+
+        return array_values(array_filter(array_unique($messages), static fn ($message): bool => $message !== ''));
     }
 
     private function authenticate_mobile_request(WP_REST_Request $request) {
