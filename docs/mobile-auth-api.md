@@ -5,6 +5,7 @@ The RavenKey WordPress bridge now exposes mobile endpoints under:
 - `POST /wp-json/ravenkey/v1/mobile-login`
 - `GET /wp-json/ravenkey/v1/mobile-session`
 - `POST /wp-json/ravenkey/v1/mobile-request-access`
+- `POST /wp-json/ravenkey/v1/mobile-publish`
 
 These endpoints live in:
 
@@ -99,13 +100,22 @@ The bridge settings page now also includes:
 - `Mobile Request Email`
 - `Mobile Token TTL (seconds)`
 
-## Next mobile step
+## Mobile publish
 
-Update the Android app to:
+Request:
 
-1. call `POST /wp-json/ravenkey/v1/mobile-login`
-2. store the returned bearer token instead of raw archive credentials
-3. call `GET /wp-json/ravenkey/v1/mobile-session` on app start
-4. replace the current mail intent with `POST /wp-json/ravenkey/v1/mobile-request-access`
+- `Authorization: Bearer <token>`
+- multipart form data
+- `draft`: JSON string
+- `file[0]`, `file[1]`, ...: uploaded media
 
-Archive publishing still needs a follow-up backend step if you want uploads to run entirely through the new bearer-token system instead of direct archive credentials.
+The portal validates the bearer token, checks the user permission model, and then performs the archive write using the server-side archive API credentials already configured in the plugin settings.
+
+## Android status
+
+The Android app now uses these endpoints for:
+
+1. sign in
+2. session restore
+3. account requests
+4. archive publishing

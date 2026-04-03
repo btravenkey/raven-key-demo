@@ -182,6 +182,12 @@ final class Ravenkey_Archive_Bridge {
             'callback' => [$this, 'handle_mobile_request_access'],
             'permission_callback' => '__return_true',
         ]);
+
+        register_rest_route('ravenkey/v1', '/mobile-publish', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_mobile_publish'],
+            'permission_callback' => '__return_true',
+        ]);
     }
 
     public function enqueue_assets(): void {
@@ -480,6 +486,131 @@ final class Ravenkey_Archive_Bridge {
         ]);
     }
 
+    public function handle_mobile_publish(WP_REST_Request $request) {
+        $user = $this->authenticate_mobile_request($request);
+        if (is_wp_error($user)) {
+            return $user;
+        }
+
+        if (!$this->user_can_publish_archive($user)) {
+            return new WP_Error(
+                'rab_mobile_publish_forbidden',
+                'This account is not allowed to publish archive records yet.',
+                ['status' => 403]
+            );
+        }
+
+        $options = $this->get_options();
+        if ($options['api_key_identity'] === '' || $options['api_key_credential'] === '') {
+            return new WP_Error(
+                'rab_mobile_publish_not_configured',
+                'Archive publishing is not configured on the portal yet.',
+                ['status' => 500]
+            );
+        }
+
+        $draftJson = (string) $request->get_param('draft');
+        $draft = json_decode($draftJson, true);
+        if (!is_array($draft) || empty(trim((string) ($draft['title'] ?? '')))) {
+            return new WP_Error(
+                'rab_mobile_publish_invalid_draft',
+                'A valid publish draft with a title is required.',
+                ['status' => 400]
+            );
+        }
+
+        $files = $request->get_file_params();
+        $uploadFiles = isset($files['file']) && is_array($files['file']) ? $files['file'] : null;
+        if (!$this->has_uploaded_files($uploadFiles)) {
+            return new WP_Error(
+                'rab_mobile_publish_missing_files',
+                'At least one uploaded file is required.',
+                ['status' => 400]
+            );
+        }
+
+        $propertyIds = $this->get_archive_property_ids();
+        if (is_wp_error($propertyIds)) {
+            return $propertyIds;
+        }
+
+        $collection = null;
+        $selectedCollectionId = isset($draft['selectedCollectionId']) ? (int) $draft['selectedCollectionId'] : 0;
+        $newCollectionTitle = trim((string) ($draft['newCollectionTitle'] ?? ''));
+        $newCollectionDescription = trim((string) ($draft['newCollectionDescription'] ?? ''));
+
+        if ($newCollectionTitle !== '') {
+            $collectionPayload = [
+                'o:is_public' => !empty($draft['publishPublic']),
+                'dcterms:title' => [$this->literal_value($propertyIds['title'], $newCollectionTitle)],
+            ];
+            if ($newCollectionDescription !== '') {
+                $collectionPayload['dcterms:description'] = [$this->literal_value($propertyIds['description'], $newCollectionDescription)];
+            }
+            $community = trim((string) ($draft['community'] ?? ''));
+            if ($community !== '') {
+                $collectionPayload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
+            }
+            $villageKey = trim((string) ($draft['villageKey'] ?? ''));
+            if ($villageKey !== '') {
+                $collectionPayload['dcterms:identifier'] = [$this->literal_value($propertyIds['identifier'], $villageKey)];
+            }
+
+            $collection = $this->archive_json_request('item_sets', 'POST', $collectionPayload);
+            if (is_wp_error($collection)) {
+                return $collection;
+            }
+            $selectedCollectionId = isset($collection['o:id']) ? (int) $collection['o:id'] : 0;
+        }
+
+        $itemPayload = [
+            'o:is_public' => !empty($draft['publishPublic']),
+            'dcterms:title' => [$this->literal_value($propertyIds['title'], trim((string) $draft['title']))],
+            'o:media' => [],
+        ];
+
+        if ($selectedCollectionId > 0) {
+            $itemPayload['o:item_set'] = [['o:id' => $selectedCollectionId]];
+        }
+
+        $fieldMap = [
+            'description' => 'dcterms:description',
+            'community' => 'dcterms:spatial',
+            'villageKey' => 'dcterms:identifier',
+            'recordType' => 'dcterms:type',
+            'rights' => 'dcterms:rights',
+            'date' => 'dcterms:date',
+            'creator' => 'dcterms:creator',
+            'contributor' => 'dcterms:contributor',
+        ];
+        foreach ($fieldMap as $draftKey => $term) {
+            $value = trim((string) ($draft[$draftKey] ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            $propertyKey = substr($term, strlen('dcterms:'));
+            $itemPayload[$term] = [$this->literal_value($propertyIds[$propertyKey], $value)];
+        }
+
+        $uploadCount = count($uploadFiles['name']);
+        for ($index = 0; $index < $uploadCount; $index++) {
+            $itemPayload['o:media'][] = [
+                'o:ingester' => 'upload',
+                'file_index' => $index,
+            ];
+        }
+
+        $createdItem = $this->archive_multipart_request('items', $itemPayload, $uploadFiles);
+        if (is_wp_error($createdItem)) {
+            return $createdItem;
+        }
+
+        return rest_ensure_response([
+            'item' => $createdItem,
+            'collection' => $collection,
+        ]);
+    }
+
     public function render_community_showcase_shortcode(array $atts): string {
         $atts = shortcode_atts(
             [
@@ -595,6 +726,154 @@ final class Ravenkey_Archive_Bridge {
         }
 
         set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
+        return $decoded;
+    }
+
+    private function has_uploaded_files($uploadFiles): bool {
+        return is_array($uploadFiles)
+            && isset($uploadFiles['name'])
+            && is_array($uploadFiles['name'])
+            && count(array_filter($uploadFiles['name'], static fn ($name): bool => trim((string) $name) !== '')) > 0;
+    }
+
+    private function get_archive_property_ids() {
+        $terms = [
+            'title' => 'dcterms:title',
+            'description' => 'dcterms:description',
+            'spatial' => 'dcterms:spatial',
+            'identifier' => 'dcterms:identifier',
+            'type' => 'dcterms:type',
+            'date' => 'dcterms:date',
+            'rights' => 'dcterms:rights',
+            'creator' => 'dcterms:creator',
+            'contributor' => 'dcterms:contributor',
+        ];
+
+        $ids = [];
+        foreach ($terms as $key => $term) {
+            $result = $this->request('properties', ['term' => $term]);
+            if (is_wp_error($result)) {
+                return $result;
+            }
+            if (!isset($result[0]['o:id'])) {
+                return new WP_Error(
+                    'rab_mobile_missing_property',
+                    sprintf('Could not resolve archive property %s.', $term),
+                    ['status' => 500]
+                );
+            }
+            $ids[$key] = (int) $result[0]['o:id'];
+        }
+
+        return $ids;
+    }
+
+    private function literal_value(int $propertyId, string $value): array {
+        return [
+            'type' => 'literal',
+            'property_id' => $propertyId,
+            '@value' => $value,
+        ];
+    }
+
+    private function archive_json_request(string $resource, string $method, array $payload) {
+        $options = $this->get_options();
+        $url = add_query_arg(
+            [
+                'key_identity' => $options['api_key_identity'],
+                'key_credential' => $options['api_key_credential'],
+            ],
+            $options['api_base_url'] . '/api/' . ltrim($resource, '/')
+        );
+
+        $response = wp_remote_request($url, [
+            'method' => $method,
+            'timeout' => 30,
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            'body' => wp_json_encode($payload),
+        ]);
+
+        return $this->decode_archive_response($response, $resource);
+    }
+
+    private function archive_multipart_request(string $resource, array $payload, array $uploadFiles) {
+        $options = $this->get_options();
+        $url = add_query_arg(
+            [
+                'key_identity' => $options['api_key_identity'],
+                'key_credential' => $options['api_key_credential'],
+            ],
+            $options['api_base_url'] . '/api/' . ltrim($resource, '/')
+        );
+
+        $boundary = 'RavenKeyBoundary' . wp_generate_password(16, false, false);
+        $body = '';
+        $body .= "--{$boundary}\r\n";
+        $body .= "Content-Disposition: form-data; name=\"data\"\r\n";
+        $body .= "Content-Type: application/json; charset=UTF-8\r\n\r\n";
+        $body .= wp_json_encode($payload) . "\r\n";
+
+        $count = count($uploadFiles['name']);
+        for ($index = 0; $index < $count; $index++) {
+            if ((int) ($uploadFiles['error'][$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
+            }
+            $tmpName = (string) ($uploadFiles['tmp_name'][$index] ?? '');
+            $fileName = sanitize_file_name((string) ($uploadFiles['name'][$index] ?? ('upload_' . $index)));
+            $mimeType = (string) ($uploadFiles['type'][$index] ?? 'application/octet-stream');
+            $contents = file_get_contents($tmpName);
+            if ($contents === false) {
+                return new WP_Error(
+                    'rab_mobile_publish_file_read_failed',
+                    sprintf('Could not read uploaded file %s.', $fileName),
+                    ['status' => 500]
+                );
+            }
+
+            $body .= "--{$boundary}\r\n";
+            $body .= sprintf(
+                "Content-Disposition: form-data; name=\"file[%d]\"; filename=\"%s\"\r\n",
+                $index,
+                $fileName
+            );
+            $body .= "Content-Type: {$mimeType}\r\n\r\n";
+            $body .= $contents . "\r\n";
+        }
+        $body .= "--{$boundary}--\r\n";
+
+        $response = wp_remote_request($url, [
+            'method' => 'POST',
+            'timeout' => 60,
+            'headers' => [
+                'Accept' => 'application/json',
+                'Content-Type' => 'multipart/form-data; boundary=' . $boundary,
+            ],
+            'body' => $body,
+        ]);
+
+        return $this->decode_archive_response($response, $resource);
+    }
+
+    private function decode_archive_response($response, string $resource) {
+        if (is_wp_error($response)) {
+            return $response;
+        }
+
+        $status = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+        $decoded = json_decode($body, true);
+
+        if ($status < 200 || $status >= 300 || !is_array($decoded)) {
+            return new WP_Error(
+                'rab_mobile_archive_error',
+                sprintf('Archive %s request failed.', $resource),
+                ['status' => $status, 'body' => $body]
+            );
+        }
+
         return $decoded;
     }
 
