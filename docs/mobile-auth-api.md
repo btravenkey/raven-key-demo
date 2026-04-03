@@ -6,6 +6,8 @@ The RavenKey WordPress bridge now exposes mobile endpoints under:
 - `GET /wp-json/ravenkey/v1/mobile-session`
 - `POST /wp-json/ravenkey/v1/mobile-request-access`
 - `POST /wp-json/ravenkey/v1/mobile-publish`
+- `GET /wp-json/ravenkey/v1/mobile-review-items`
+- `POST /wp-json/ravenkey/v1/mobile-review-items/<id>/approve`
 
 These endpoints live in:
 
@@ -43,7 +45,8 @@ Response:
     "roles": ["editor"]
   },
   "permissions": {
-    "can_publish_archive": true
+    "can_publish_archive": true,
+    "can_review_archive": true
   }
 }
 ```
@@ -71,7 +74,8 @@ Response:
     "roles": ["editor"]
   },
   "permissions": {
-    "can_publish_archive": true
+    "can_publish_archive": true,
+    "can_review_archive": true
   }
 }
 ```
@@ -110,6 +114,18 @@ Request:
 - `file[0]`, `file[1]`, ...: uploaded media
 
 The portal validates the bearer token, checks the user permission model, and then performs the archive write using the server-side archive API credentials already configured in the plugin settings.
+
+By default, the mobile app can stage uploads as private and surface them in a small review queue for staff approval.
+
+## Mobile review queue
+
+Reviewer-capable accounts can request pending private mobile uploads:
+
+- `GET /wp-json/ravenkey/v1/mobile-review-items`
+
+And approve a private item to make it public:
+
+- `POST /wp-json/ravenkey/v1/mobile-review-items/<id>/approve`
 
 Recommended production setup:
 

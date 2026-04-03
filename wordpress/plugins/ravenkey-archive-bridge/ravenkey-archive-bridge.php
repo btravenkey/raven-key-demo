@@ -196,6 +196,18 @@ final class Ravenkey_Archive_Bridge {
             'callback' => [$this, 'handle_mobile_publish'],
             'permission_callback' => '__return_true',
         ]);
+
+        register_rest_route('ravenkey/v1', '/mobile-review-items', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_mobile_review_items'],
+            'permission_callback' => '__return_true',
+        ]);
+
+        register_rest_route('ravenkey/v1', '/mobile-review-items/(?P<id>\d+)/approve', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_mobile_review_approve'],
+            'permission_callback' => '__return_true',
+        ]);
     }
 
     public function enqueue_assets(): void {
@@ -425,6 +437,7 @@ final class Ravenkey_Archive_Bridge {
             'user' => $this->format_mobile_user($user),
             'permissions' => [
                 'can_publish_archive' => $this->user_can_publish_archive($user),
+                'can_review_archive' => $this->user_can_review_archive($user),
             ],
         ]);
     }
@@ -440,6 +453,7 @@ final class Ravenkey_Archive_Bridge {
             'user' => $this->format_mobile_user($user),
             'permissions' => [
                 'can_publish_archive' => $this->user_can_publish_archive($user),
+                'can_review_archive' => $this->user_can_review_archive($user),
             ],
         ]);
     }
@@ -619,6 +633,85 @@ final class Ravenkey_Archive_Bridge {
         ]);
     }
 
+    public function handle_mobile_review_items(WP_REST_Request $request) {
+        $user = $this->authenticate_mobile_request($request);
+        if (is_wp_error($user)) {
+            return $user;
+        }
+
+        if (!$this->user_can_review_archive($user)) {
+            return new WP_Error(
+                'rab_mobile_review_forbidden',
+                'This account is not allowed to review archive items.',
+                ['status' => 403]
+            );
+        }
+
+        $options = $this->get_options();
+        $items = $this->request_with_credentials(
+            'items',
+            [
+                'limit' => 25,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $this->get_publish_api_key_identity($options),
+            $this->get_publish_api_key_credential($options)
+        );
+
+        if (is_wp_error($items)) {
+            return $items;
+        }
+
+        $pending = array_values(array_filter($items, static function ($item): bool {
+            return is_array($item) && array_key_exists('o:is_public', $item) && empty($item['o:is_public']);
+        }));
+
+        return rest_ensure_response([
+            'items' => $pending,
+        ]);
+    }
+
+    public function handle_mobile_review_approve(WP_REST_Request $request) {
+        $user = $this->authenticate_mobile_request($request);
+        if (is_wp_error($user)) {
+            return $user;
+        }
+
+        if (!$this->user_can_review_archive($user)) {
+            return new WP_Error(
+                'rab_mobile_review_forbidden',
+                'This account is not allowed to review archive items.',
+                ['status' => 403]
+            );
+        }
+
+        $itemId = (int) $request->get_param('id');
+        if ($itemId < 1) {
+            return new WP_Error(
+                'rab_mobile_review_invalid_item',
+                'A valid item id is required.',
+                ['status' => 400]
+            );
+        }
+
+        $updated = $this->archive_json_request(
+            'items/' . $itemId,
+            'PATCH',
+            [
+                'o:is_public' => true,
+            ]
+        );
+
+        if (is_wp_error($updated)) {
+            return $updated;
+        }
+
+        return rest_ensure_response([
+            'item' => $updated,
+        ]);
+    }
+
     public function render_community_showcase_shortcode(array $atts): string {
         $atts = shortcode_atts(
             [
@@ -699,9 +792,23 @@ final class Ravenkey_Archive_Bridge {
             return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
         }
 
-        if ($options['api_key_identity'] !== '' && $options['api_key_credential'] !== '') {
-            $params['key_identity'] = $options['api_key_identity'];
-            $params['key_credential'] = $options['api_key_credential'];
+        return $this->request_with_credentials(
+            $resource,
+            $params,
+            (string) $options['api_key_identity'],
+            (string) $options['api_key_credential']
+        );
+    }
+
+    private function request_with_credentials(string $resource, array $params, string $keyIdentity, string $keyCredential) {
+        $options = $this->get_options();
+        if ($options['api_base_url'] === '') {
+            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+        }
+
+        if ($keyIdentity !== '' && $keyCredential !== '') {
+            $params['key_identity'] = $keyIdentity;
+            $params['key_credential'] = $keyCredential;
         }
 
         $url = add_query_arg($params, $options['api_base_url'] . '/api/' . ltrim($resource, '/'));
@@ -1074,6 +1181,10 @@ final class Ravenkey_Archive_Bridge {
 
     private function user_can_publish_archive(WP_User $user): bool {
         return user_can($user, 'upload_files') || user_can($user, 'edit_posts') || user_can($user, 'manage_options');
+    }
+
+    private function user_can_review_archive(WP_User $user): bool {
+        return user_can($user, 'manage_options') || user_can($user, 'edit_others_posts') || user_can($user, 'edit_pages');
     }
 
     private function render_cards(array $resources, array $args): string {
