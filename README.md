@@ -11,7 +11,7 @@ Phase 1 -first stack for:
 - `docker/` Dockerfiles
 - `wordpress/` custom plugins/themes
 - `omeka/` Omeka config/modules/themes
-- `deploy/` production deployment assets
+- `deploy/` environment deployment assets
 - `scripts/` bootstrap, deploy, backup, restore
 - `docs/` architecture and runbooks
 
@@ -38,6 +38,47 @@ Phase 1 -first stack for:
    ```bash
    ./scripts/deploy-to-vms.sh
    ```
+
+## Recommended Pipeline
+
+Use explicit environment overlays and promote in order:
+
+1. `dev`
+2. `staging`
+3. `production`
+
+Create these files from the examples and fill in the matching VM names and URLs:
+
+- `deploy/environments/dev.env`
+- `deploy/environments/staging.env`
+- `deploy/environments/production.env`
+
+
+```bash
+./scripts/deploy-environment.sh dev build
+```
+
+Promote a known image tag into staging:
+
+```bash
+./scripts/deploy-environment.sh staging promote 20260403-095226
+```
+
+Promote only a staging-validated tag into production:
+
+```bash
+./scripts/deploy-environment.sh production promote 20260403-095226
+```
+
+Create a dedicated mobile tester account instead of using the primary administrator:
+
+```bash
+./scripts/ensure-mobile-test-user.sh staging ravenkey_mobile_tester mobile-tester@ravenkey.org ChangeMeNow123! editor
+```
+
+Detailed operator guidance is in:
+
+- `docs/release-pipeline.md`
 
 ## Backup and restore
 
@@ -68,6 +109,10 @@ Detailed operator instructions are in:
    Builds `linux/amd64` WordPress and Omeka images with `docker buildx`.
 4. `deploy-to-vms.sh`
    Pulls the tagged images on the VMs and starts the containers with the current database settings and secrets.
+5. `deploy-environment.sh`
+   Applies an environment overlay and runs `build`, `deploy`, `smoke`, or `promote` for `dev`, `staging`, or `production`.
+6. `smoke-test-mobile-api.sh`
+   Verifies the mobile auth and review routes before promotion.
 
 ## Verification
 
@@ -89,10 +134,12 @@ After deployment, verify:
 Notes:
 
 - Use `/install` for Omeka only during first-time setup. After Omeka is installed, `/install` can return an authorization error and should not be used for monitoring or load balancer health checks.
+- Validate mobile login, session, review queue, and publish routes in `dev` and `staging` before promoting to production.
 
 ## Notes
 
 - `IMAGE_TAG` in `.env` controls which image tag `deploy-to-vms.sh` pulls.
+- `ENV_FILE` can be used to overlay `.env` with environment-specific values.
 - The VM startup script is intentionally minimal after recovery; deployment is driven by the repo scripts, not by boot-time image rebuilds.
 
 ## Portal Integration
