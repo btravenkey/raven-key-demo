@@ -31,9 +31,12 @@ RUN curl -fsSL -o /tmp/omeka-s.zip \
     && chown -R www-data:www-data /var/www/html \
     && rm -rf /tmp/omeka-s /tmp/omeka-s.zip
 
+COPY omeka/themes/ /opt/ravenkey/omeka-bundled-themes/
 COPY omeka/themes/ /var/www/html/themes/
+COPY docker/omeka/reconcile-site.php /usr/local/bin/omeka-reconcile-site.php
 
-RUN chown -R www-data:www-data /var/www/html/themes
+RUN chown -R www-data:www-data /var/www/html/themes /opt/ravenkey/omeka-bundled-themes \
+    && chmod +x /usr/local/bin/omeka-reconcile-site.php
 
 COPY docker/omeka/entrypoint.sh /usr/local/bin/omeka-entrypoint.sh
 

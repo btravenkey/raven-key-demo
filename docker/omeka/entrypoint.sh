@@ -49,4 +49,53 @@ if [ ! -s /var/www/html/config/database.ini ] || ! grep -Eq '^user[[:space:]]*=[
   write_database_ini
 fi
 
+sync_bundled_themes() {
+  bundled_root="/opt/ravenkey/omeka-bundled-themes"
+  target_root="/var/www/html/themes"
+
+  [ -d "$bundled_root" ] || return 0
+
+  mkdir -p "$target_root"
+  echo "Syncing bundled Omeka themes ..."
+  for theme_dir in "$bundled_root"/*; do
+    [ -d "$theme_dir" ] || continue
+    theme_name="$(basename "$theme_dir")"
+    rm -rf "$target_root/$theme_name"
+    cp -a "$theme_dir" "$target_root/$theme_name"
+  done
+  chown -R www-data:www-data "$target_root"
+}
+
+wait_for_database() {
+  if [ -z "${DB_HOST:-}" ] || [ -z "${DB_USER:-}" ] || [ -z "${DB_NAME:-}" ]; then
+    return 0
+  fi
+
+  host_name="${DB_HOST%%:*}"
+  host_port="${DB_HOST##*:}"
+  if [ "$host_name" = "$host_port" ]; then
+    host_port="3306"
+  fi
+
+  attempt=0
+  until mysqladmin ping -h"$host_name" -P"$host_port" -u"${DB_USER}" "-p${DB_PASSWORD:-}" --silent >/dev/null 2>&1; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 30 ]; then
+      echo "Database not ready after $attempt attempts; skipping Omeka site reconciliation." >&2
+      return 0
+    fi
+    sleep 2
+  done
+}
+
+reconcile_primary_site() {
+  [ -x /usr/local/bin/omeka-reconcile-site.php ] || return 0
+  wait_for_database
+  echo "Reconciling primary Omeka site ..."
+  php /usr/local/bin/omeka-reconcile-site.php || true
+}
+
+sync_bundled_themes
+reconcile_primary_site
+
 exec docker-php-entrypoint "$@"

@@ -34,4 +34,13 @@ if [[ -n "${USERNAME}" && -n "${PASSWORD}" ]]; then
     -H "Authorization: Bearer ${TOKEN}" | jq '{authenticated, user: .user.username, can_review: .permissions.can_review_archive}'
 fi
 
+if [[ -n "${OMEKA_URL:-}" ]]; then
+  echo "Checking archive site identity on ${OMEKA_URL} ..."
+  SITES_JSON="$(curl -fsS "${OMEKA_URL%/}/api/sites")"
+  echo "${SITES_JSON}" | jq -e '
+    map(select(."o:slug" == "archive" and ."o:theme" == "ravenkey-archive")) | length >= 1
+  ' >/dev/null
+  curl -fsS -I "${OMEKA_URL%/}/s/archive" >/dev/null
+fi
+
 echo "Smoke test passed."
