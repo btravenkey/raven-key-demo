@@ -1181,6 +1181,16 @@ final class Ravenkey_Archive_Bridge {
 
     private function authenticate_mobile_request(WP_REST_Request $request) {
         $header = trim((string) $request->get_header('authorization'));
+        if ($header === '') {
+            foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION', 'Authorization'] as $serverKey) {
+                if (!empty($_SERVER[$serverKey]) && is_string($_SERVER[$serverKey])) {
+                    $header = trim($_SERVER[$serverKey]);
+                    if ($header !== '') {
+                        break;
+                    }
+                }
+            }
+        }
         if ($header === '' || stripos($header, 'Bearer ') !== 0) {
             return new WP_Error(
                 'rab_mobile_missing_token',
