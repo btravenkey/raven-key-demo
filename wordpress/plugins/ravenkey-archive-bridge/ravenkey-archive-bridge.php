@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Ravenkey Archive Bridge
- * Description: Read-only bridge between the Ravenkey WordPress portal and the Omeka S archive API.
+ * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Omeka S archive API.
  * Version: 0.1.0
  * Author: Ravenkey
  */
@@ -17,6 +17,7 @@ final class Ravenkey_Archive_Bridge {
     public function __construct() {
         add_action('admin_menu', [$this, 'register_settings_page']);
         add_action('admin_init', [$this, 'register_settings']);
+        add_action('rest_api_init', [$this, 'register_rest_routes']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
         add_shortcode('ravenkey_omeka_items', [$this, 'render_items_shortcode']);
         add_shortcode('ravenkey_omeka_item_sets', [$this, 'render_item_sets_shortcode']);
@@ -55,7 +56,7 @@ final class Ravenkey_Archive_Bridge {
             'ravenkey_archive_bridge_main',
             'Omeka API Settings',
             function (): void {
-                echo '<p>Configure the Omeka S archive connection used by the Ravenkey portal.</p>';
+                echo '<p>Configure the Omeka S archive connection and mobile API behavior used by the Ravenkey portal.</p>';
             },
             'ravenkey-archive-bridge'
         );
@@ -70,6 +71,8 @@ final class Ravenkey_Archive_Bridge {
             'cache_ttl' => 'Cache TTL (seconds)',
             'api_key_identity' => 'API Key Identity',
             'api_key_credential' => 'API Key Credential',
+            'mobile_request_email' => 'Mobile Request Email',
+            'mobile_token_ttl' => 'Mobile Token TTL (seconds)',
         ];
 
         foreach ($fields as $key => $label) {
@@ -92,6 +95,10 @@ final class Ravenkey_Archive_Bridge {
             $value = $input[$key] ?? $default;
             if ($key === 'cache_ttl') {
                 $output[$key] = max(60, (int) $value);
+                continue;
+            }
+            if ($key === 'mobile_token_ttl') {
+                $output[$key] = max(300, min(604800, (int) $value));
                 continue;
             }
             $output[$key] = is_string($value) ? trim($value) : $default;
@@ -124,6 +131,12 @@ final class Ravenkey_Archive_Bridge {
         if ($key === 'record_type_property_term') {
             echo '<p class="description">Default is <code>dcterms:type</code>.</p>';
         }
+        if ($key === 'mobile_request_email') {
+            echo '<p class="description">Account requests from the mobile app are sent here.</p>';
+        }
+        if ($key === 'mobile_token_ttl') {
+            echo '<p class="description">How long mobile bearer tokens remain valid.</p>';
+        }
     }
 
     public function render_settings_page(): void {
@@ -143,8 +156,32 @@ final class Ravenkey_Archive_Bridge {
             <p><code>[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]</code></p>
             <p><code>[ravenkey_omeka_community_showcase community="Unalakleet" limit="4"]</code></p>
             <p><code>[ravenkey_omeka_search_form]</code></p>
+            <h2>Mobile API</h2>
+            <p><code>POST /wp-json/ravenkey/v1/mobile-login</code></p>
+            <p><code>GET /wp-json/ravenkey/v1/mobile-session</code></p>
+            <p><code>POST /wp-json/ravenkey/v1/mobile-request-access</code></p>
         </div>
         <?php
+    }
+
+    public function register_rest_routes(): void {
+        register_rest_route('ravenkey/v1', '/mobile-login', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_mobile_login'],
+            'permission_callback' => '__return_true',
+        ]);
+
+        register_rest_route('ravenkey/v1', '/mobile-session', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_mobile_session'],
+            'permission_callback' => '__return_true',
+        ]);
+
+        register_rest_route('ravenkey/v1', '/mobile-request-access', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_mobile_request_access'],
+            'permission_callback' => '__return_true',
+        ]);
     }
 
     public function enqueue_assets(): void {
@@ -327,6 +364,122 @@ final class Ravenkey_Archive_Bridge {
         return (string) ob_get_clean();
     }
 
+    public function handle_mobile_login(WP_REST_Request $request) {
+        $login = trim((string) $request->get_param('login'));
+        if ($login === '') {
+            $login = trim((string) $request->get_param('email'));
+        }
+        if ($login === '') {
+            $login = trim((string) $request->get_param('username'));
+        }
+        $password = (string) $request->get_param('password');
+
+        if ($login === '' || $password === '') {
+            return new WP_Error(
+                'rab_mobile_missing_credentials',
+                'Provide a username or email plus password.',
+                ['status' => 400]
+            );
+        }
+
+        if (is_email($login)) {
+            $user = get_user_by('email', $login);
+            if ($user instanceof WP_User) {
+                $login = $user->user_login;
+            }
+        }
+
+        $user = wp_authenticate($login, $password);
+        if (is_wp_error($user)) {
+            return new WP_Error(
+                'rab_mobile_invalid_credentials',
+                'Invalid login credentials.',
+                ['status' => 401]
+            );
+        }
+
+        $token = $this->create_mobile_token($user);
+        $claims = $this->decode_mobile_token($token);
+        if (is_wp_error($claims)) {
+            return $claims;
+        }
+
+        return rest_ensure_response([
+            'token_type' => 'Bearer',
+            'access_token' => $token,
+            'expires_at' => gmdate('c', (int) $claims['exp']),
+            'user' => $this->format_mobile_user($user),
+            'permissions' => [
+                'can_publish_archive' => $this->user_can_publish_archive($user),
+            ],
+        ]);
+    }
+
+    public function handle_mobile_session(WP_REST_Request $request) {
+        $user = $this->authenticate_mobile_request($request);
+        if (is_wp_error($user)) {
+            return $user;
+        }
+
+        return rest_ensure_response([
+            'authenticated' => true,
+            'user' => $this->format_mobile_user($user),
+            'permissions' => [
+                'can_publish_archive' => $this->user_can_publish_archive($user),
+            ],
+        ]);
+    }
+
+    public function handle_mobile_request_access(WP_REST_Request $request) {
+        $name = sanitize_text_field((string) $request->get_param('name'));
+        $email = sanitize_email((string) $request->get_param('email'));
+        $organization = sanitize_text_field((string) $request->get_param('organization'));
+        $note = sanitize_textarea_field((string) $request->get_param('note'));
+
+        if ($name === '' || $email === '') {
+            return new WP_Error(
+                'rab_mobile_missing_request_fields',
+                'Name and email are required for account requests.',
+                ['status' => 400]
+            );
+        }
+
+        $recipient = (string) $this->get_options()['mobile_request_email'];
+        $subject = sprintf('RavenKey Mobile Account Request: %s', $name);
+        $body = implode("\n", [
+            'A new RavenKey Mobile account request was submitted.',
+            '',
+            'Name: ' . $name,
+            'Email: ' . $email,
+            'Organization: ' . ($organization !== '' ? $organization : 'Not provided'),
+            '',
+            'Request details:',
+            $note !== '' ? $note : 'No additional notes provided.',
+            '',
+            'Submitted from: ' . home_url('/'),
+            'Submitted at: ' . gmdate('c'),
+        ]);
+
+        $headers = [
+            'Content-Type: text/plain; charset=UTF-8',
+            'Reply-To: ' . $name . ' <' . $email . '>',
+        ];
+
+        $sent = wp_mail($recipient, $subject, $body, $headers);
+        if (!$sent) {
+            return new WP_Error(
+                'rab_mobile_request_send_failed',
+                'The account request could not be sent right now.',
+                ['status' => 500]
+            );
+        }
+
+        return rest_ensure_response([
+            'sent' => true,
+            'message' => 'Your account request was sent successfully.',
+        ]);
+    }
+
     public function render_community_showcase_shortcode(array $atts): string {
         $atts = shortcode_atts(
             [
@@ -443,6 +596,158 @@ final class Ravenkey_Archive_Bridge {
 
         set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
         return $decoded;
+    }
+
+    private function authenticate_mobile_request(WP_REST_Request $request) {
+        $header = trim((string) $request->get_header('authorization'));
+        if ($header === '' || stripos($header, 'Bearer ') !== 0) {
+            return new WP_Error(
+                'rab_mobile_missing_token',
+                'A valid bearer token is required.',
+                ['status' => 401]
+            );
+        }
+
+        $token = trim(substr($header, 7));
+        $claims = $this->decode_mobile_token($token);
+        if (is_wp_error($claims)) {
+            return $claims;
+        }
+
+        $user = get_user_by('id', (int) $claims['sub']);
+        if (!$user instanceof WP_User) {
+            return new WP_Error(
+                'rab_mobile_unknown_user',
+                'The mobile session is no longer valid.',
+                ['status' => 401]
+            );
+        }
+
+        return $user;
+    }
+
+    private function create_mobile_token(WP_User $user): string {
+        $issuedAt = time();
+        $expiresAt = $issuedAt + (int) $this->get_options()['mobile_token_ttl'];
+        $header = [
+            'alg' => 'HS256',
+            'typ' => 'JWT',
+        ];
+        $payload = [
+            'iss' => home_url('/'),
+            'iat' => $issuedAt,
+            'nbf' => $issuedAt,
+            'exp' => $expiresAt,
+            'sub' => (int) $user->ID,
+            'username' => $user->user_login,
+            'email' => $user->user_email,
+            'roles' => array_values((array) $user->roles),
+        ];
+
+        $headerSegment = $this->base64url_encode(wp_json_encode($header));
+        $payloadSegment = $this->base64url_encode(wp_json_encode($payload));
+        $signature = hash_hmac(
+            'sha256',
+            $headerSegment . '.' . $payloadSegment,
+            $this->get_mobile_token_secret(),
+            true
+        );
+
+        return $headerSegment . '.' . $payloadSegment . '.' . $this->base64url_encode($signature);
+    }
+
+    private function decode_mobile_token(string $token) {
+        $segments = explode('.', $token);
+        if (count($segments) !== 3) {
+            return new WP_Error(
+                'rab_mobile_invalid_token',
+                'Malformed mobile token.',
+                ['status' => 401]
+            );
+        }
+
+        [$headerSegment, $payloadSegment, $signatureSegment] = $segments;
+        $expected = $this->base64url_encode(
+            hash_hmac(
+                'sha256',
+                $headerSegment . '.' . $payloadSegment,
+                $this->get_mobile_token_secret(),
+                true
+            )
+        );
+
+        if (!hash_equals($expected, $signatureSegment)) {
+            return new WP_Error(
+                'rab_mobile_invalid_signature',
+                'Invalid mobile token signature.',
+                ['status' => 401]
+            );
+        }
+
+        $payloadJson = $this->base64url_decode($payloadSegment);
+        $payload = json_decode($payloadJson, true);
+        if (!is_array($payload)) {
+            return new WP_Error(
+                'rab_mobile_invalid_payload',
+                'Invalid mobile token payload.',
+                ['status' => 401]
+            );
+        }
+
+        $now = time();
+        if (!isset($payload['exp']) || (int) $payload['exp'] < $now) {
+            return new WP_Error(
+                'rab_mobile_token_expired',
+                'The mobile token has expired.',
+                ['status' => 401]
+            );
+        }
+
+        if (!isset($payload['sub'])) {
+            return new WP_Error(
+                'rab_mobile_token_missing_subject',
+                'The mobile token is missing its subject.',
+                ['status' => 401]
+            );
+        }
+
+        return $payload;
+    }
+
+    private function get_mobile_token_secret(): string {
+        if (defined('RAVENKEY_MOBILE_TOKEN_SECRET') && is_string(RAVENKEY_MOBILE_TOKEN_SECRET) && RAVENKEY_MOBILE_TOKEN_SECRET !== '') {
+            return RAVENKEY_MOBILE_TOKEN_SECRET;
+        }
+
+        return wp_salt('auth');
+    }
+
+    private function base64url_encode(string $value): string {
+        return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+    }
+
+    private function base64url_decode(string $value): string {
+        $remainder = strlen($value) % 4;
+        if ($remainder > 0) {
+            $value .= str_repeat('=', 4 - $remainder);
+        }
+
+        $decoded = base64_decode(strtr($value, '-_', '+/'), true);
+        return is_string($decoded) ? $decoded : '';
+    }
+
+    private function format_mobile_user(WP_User $user): array {
+        return [
+            'id' => (int) $user->ID,
+            'username' => $user->user_login,
+            'email' => $user->user_email,
+            'display_name' => $user->display_name,
+            'roles' => array_values((array) $user->roles),
+        ];
+    }
+
+    private function user_can_publish_archive(WP_User $user): bool {
+        return user_can($user, 'upload_files') || user_can($user, 'edit_posts') || user_can($user, 'manage_options');
     }
 
     private function render_cards(array $resources, array $args): string {
@@ -572,6 +877,8 @@ final class Ravenkey_Archive_Bridge {
             'cache_ttl' => 300,
             'api_key_identity' => '',
             'api_key_credential' => '',
+            'mobile_request_email' => 'info@ravenkey.org',
+            'mobile_token_ttl' => 43200,
         ];
     }
 }

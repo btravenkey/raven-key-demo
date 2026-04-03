@@ -23,6 +23,10 @@ The plugin lives at:
 
 - `wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php`
 
+Mobile auth reference:
+
+- `docs/mobile-auth-api.md`
+
 It provides:
 
 - a settings page under `Settings > Ravenkey Archive Bridge`
