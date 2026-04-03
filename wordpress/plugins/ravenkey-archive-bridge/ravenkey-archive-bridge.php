@@ -543,11 +543,18 @@ final class Ravenkey_Archive_Bridge {
 
         $files = $request->get_file_params();
         $uploadFiles = isset($files['file']) && is_array($files['file']) ? $files['file'] : null;
-        if (!$this->has_uploaded_files($uploadFiles)) {
+        $successfulUploadIndices = $this->get_successful_upload_indices($uploadFiles);
+        if (empty($successfulUploadIndices)) {
+            $uploadMessage = $this->describe_upload_errors($uploadFiles);
             return new WP_Error(
                 'rab_mobile_publish_missing_files',
-                'At least one uploaded file is required.',
-                ['status' => 400]
+                $uploadMessage !== ''
+                    ? 'At least one uploaded file is required. ' . $uploadMessage
+                    : 'At least one uploaded file is required.',
+                [
+                    'status' => 400,
+                    'upload_errors' => $this->collect_upload_errors($uploadFiles),
+                ]
             );
         }
 
@@ -614,8 +621,7 @@ final class Ravenkey_Archive_Bridge {
             $itemPayload[$term] = [$this->literal_value($propertyIds[$propertyKey], $value)];
         }
 
-        $uploadCount = count($uploadFiles['name']);
-        for ($index = 0; $index < $uploadCount; $index++) {
+        foreach ($successfulUploadIndices as $index) {
             $itemPayload['o:media'][] = [
                 'o:ingester' => 'upload',
                 'file_index' => $index,
@@ -849,6 +855,92 @@ final class Ravenkey_Archive_Bridge {
             && isset($uploadFiles['name'])
             && is_array($uploadFiles['name'])
             && count(array_filter($uploadFiles['name'], static fn ($name): bool => trim((string) $name) !== '')) > 0;
+    }
+
+    private function get_successful_upload_indices($uploadFiles): array {
+        if (!is_array($uploadFiles) || !isset($uploadFiles['name']) || !is_array($uploadFiles['name'])) {
+            return [];
+        }
+
+        $indices = [];
+        foreach (array_keys($uploadFiles['name']) as $index) {
+            $name = trim((string) ($uploadFiles['name'][$index] ?? ''));
+            $error = (int) ($uploadFiles['error'][$index] ?? UPLOAD_ERR_NO_FILE);
+            if ($name !== '' && $error === UPLOAD_ERR_OK) {
+                $indices[] = (int) $index;
+            }
+        }
+
+        return $indices;
+    }
+
+    private function collect_upload_errors($uploadFiles): array {
+        if (!is_array($uploadFiles) || !isset($uploadFiles['name']) || !is_array($uploadFiles['name'])) {
+            return [];
+        }
+
+        $errors = [];
+        foreach (array_keys($uploadFiles['name']) as $index) {
+            $name = trim((string) ($uploadFiles['name'][$index] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $errorCode = (int) ($uploadFiles['error'][$index] ?? UPLOAD_ERR_NO_FILE);
+            if ($errorCode === UPLOAD_ERR_OK) {
+                continue;
+            }
+
+            $errors[] = [
+                'index' => (int) $index,
+                'name' => $name,
+                'code' => $errorCode,
+                'message' => $this->upload_error_message($errorCode),
+                'size' => (int) ($uploadFiles['size'][$index] ?? 0),
+            ];
+        }
+
+        return $errors;
+    }
+
+    private function describe_upload_errors($uploadFiles): string {
+        $errors = $this->collect_upload_errors($uploadFiles);
+        if (empty($errors)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($errors as $error) {
+            $parts[] = sprintf(
+                '%s (code %d: %s)',
+                $error['name'],
+                $error['code'],
+                $error['message']
+            );
+        }
+
+        return implode(' | ', $parts);
+    }
+
+    private function upload_error_message(int $errorCode): string {
+        switch ($errorCode) {
+            case UPLOAD_ERR_INI_SIZE:
+                return 'File exceeds the server upload_max_filesize limit.';
+            case UPLOAD_ERR_FORM_SIZE:
+                return 'File exceeds the form MAX_FILE_SIZE limit.';
+            case UPLOAD_ERR_PARTIAL:
+                return 'File was only partially uploaded.';
+            case UPLOAD_ERR_NO_FILE:
+                return 'No file was uploaded.';
+            case UPLOAD_ERR_NO_TMP_DIR:
+                return 'Server is missing a temporary upload directory.';
+            case UPLOAD_ERR_CANT_WRITE:
+                return 'Server could not write the uploaded file to disk.';
+            case UPLOAD_ERR_EXTENSION:
+                return 'A PHP extension stopped the file upload.';
+            default:
+                return 'Unknown upload error.';
+        }
     }
 
     private function get_archive_property_ids() {
