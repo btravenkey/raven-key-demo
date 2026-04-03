@@ -8,7 +8,16 @@ RUN apt-get update \
        unzip \
     && rm -rf /var/lib/apt/lists/*
 
+RUN curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp \
+    && chmod +x /usr/local/bin/wp
+
 WORKDIR /var/www/html
 
 COPY wordpress/plugins/ravenkey-archive-bridge /usr/src/wordpress/wp-content/plugins/ravenkey-archive-bridge
 COPY wordpress/wp-content/themes/ravenkey-theme-portal-pro /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-pro
+COPY docker/wordpress/ravenkey-start.sh /usr/local/bin/ravenkey-start.sh
+
+RUN chmod +x /usr/local/bin/ravenkey-start.sh
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["ravenkey-start.sh"]
