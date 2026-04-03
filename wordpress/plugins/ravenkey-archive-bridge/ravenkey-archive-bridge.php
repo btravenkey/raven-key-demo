@@ -69,8 +69,10 @@ final class Ravenkey_Archive_Bridge {
             'record_type_property_term' => 'Record Type Property Term',
             'search_path' => 'Search Path',
             'cache_ttl' => 'Cache TTL (seconds)',
-            'api_key_identity' => 'API Key Identity',
-            'api_key_credential' => 'API Key Credential',
+            'api_key_identity' => 'Bridge Read API Key Identity',
+            'api_key_credential' => 'Bridge Read API Key Credential',
+            'publish_api_key_identity' => 'Mobile Publish API Key Identity',
+            'publish_api_key_credential' => 'Mobile Publish API Key Credential',
             'mobile_request_email' => 'Mobile Request Email',
             'mobile_token_ttl' => 'Mobile Token TTL (seconds)',
         ];
@@ -113,7 +115,7 @@ final class Ravenkey_Archive_Bridge {
     public function render_text_field(array $args): void {
         $options = $this->get_options();
         $key = $args['key'];
-        $type = $key === 'api_key_credential' ? 'password' : 'text';
+        $type = in_array($key, ['api_key_credential', 'publish_api_key_credential'], true) ? 'password' : 'text';
         printf(
             '<input type="%s" class="regular-text" name="%s[%s]" value="%s" autocomplete="off" />',
             esc_attr($type),
@@ -136,6 +138,12 @@ final class Ravenkey_Archive_Bridge {
         }
         if ($key === 'mobile_token_ttl') {
             echo '<p class="description">How long mobile bearer tokens remain valid.</p>';
+        }
+        if ($key === 'api_key_identity' || $key === 'api_key_credential') {
+            echo '<p class="description">Used for bridge and archive read operations.</p>';
+        }
+        if ($key === 'publish_api_key_identity' || $key === 'publish_api_key_credential') {
+            echo '<p class="description">Used only by the mobile publish endpoint for archive writes.</p>';
         }
     }
 
@@ -501,7 +509,7 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $options = $this->get_options();
-        if ($options['api_key_identity'] === '' || $options['api_key_credential'] === '') {
+        if ($this->get_publish_api_key_identity($options) === '' || $this->get_publish_api_key_credential($options) === '') {
             return new WP_Error(
                 'rab_mobile_publish_not_configured',
                 'Archive publishing is not configured on the portal yet.',
@@ -780,8 +788,8 @@ final class Ravenkey_Archive_Bridge {
         $options = $this->get_options();
         $url = add_query_arg(
             [
-                'key_identity' => $options['api_key_identity'],
-                'key_credential' => $options['api_key_credential'],
+                'key_identity' => $this->get_publish_api_key_identity($options),
+                'key_credential' => $this->get_publish_api_key_credential($options),
             ],
             $options['api_base_url'] . '/api/' . ltrim($resource, '/')
         );
@@ -803,8 +811,8 @@ final class Ravenkey_Archive_Bridge {
         $options = $this->get_options();
         $url = add_query_arg(
             [
-                'key_identity' => $options['api_key_identity'],
-                'key_credential' => $options['api_key_credential'],
+                'key_identity' => $this->get_publish_api_key_identity($options),
+                'key_credential' => $this->get_publish_api_key_credential($options),
             ],
             $options['api_base_url'] . '/api/' . ltrim($resource, '/')
         );
@@ -867,14 +875,53 @@ final class Ravenkey_Archive_Bridge {
         $decoded = json_decode($body, true);
 
         if ($status < 200 || $status >= 300 || !is_array($decoded)) {
+            $message = $this->extract_archive_error_message($body);
             return new WP_Error(
                 'rab_mobile_archive_error',
-                sprintf('Archive %s request failed.', $resource),
+                $message !== ''
+                    ? sprintf('Archive %s request failed: %s', $resource, $message)
+                    : sprintf('Archive %s request failed.', $resource),
                 ['status' => $status, 'body' => $body]
             );
         }
 
         return $decoded;
+    }
+
+    private function extract_archive_error_message(string $body): string {
+        if ($body === '') {
+            return '';
+        }
+
+        $decoded = json_decode($body, true);
+        if (!is_array($decoded)) {
+            return trim(wp_strip_all_tags($body));
+        }
+
+        $parts = [];
+
+        foreach (['message', 'detail', 'title'] as $key) {
+            if (!empty($decoded[$key]) && is_string($decoded[$key])) {
+                $parts[] = trim($decoded[$key]);
+            }
+        }
+
+        if (!empty($decoded['errors']) && is_array($decoded['errors'])) {
+            foreach ($decoded['errors'] as $field => $messages) {
+                if (is_array($messages)) {
+                    foreach ($messages as $message) {
+                        if (is_string($message) && trim($message) !== '') {
+                            $parts[] = trim($field . ': ' . $message);
+                        }
+                    }
+                } elseif (is_string($messages) && trim($messages) !== '') {
+                    $parts[] = trim($field . ': ' . $messages);
+                }
+            }
+        }
+
+        $parts = array_values(array_unique(array_filter($parts, static fn ($part): bool => $part !== '')));
+        return implode(' | ', $parts);
     }
 
     private function authenticate_mobile_request(WP_REST_Request $request) {
@@ -1145,6 +1192,16 @@ final class Ravenkey_Archive_Bridge {
         return wp_parse_args(is_array($options) ? $options : [], self::default_options());
     }
 
+    private function get_publish_api_key_identity(array $options): string {
+        $publishKey = trim((string) ($options['publish_api_key_identity'] ?? ''));
+        return $publishKey !== '' ? $publishKey : trim((string) ($options['api_key_identity'] ?? ''));
+    }
+
+    private function get_publish_api_key_credential(array $options): string {
+        $publishCredential = trim((string) ($options['publish_api_key_credential'] ?? ''));
+        return $publishCredential !== '' ? $publishCredential : trim((string) ($options['api_key_credential'] ?? ''));
+    }
+
     private static function default_options(): array {
         return [
             'api_base_url' => '',
@@ -1156,6 +1213,8 @@ final class Ravenkey_Archive_Bridge {
             'cache_ttl' => 300,
             'api_key_identity' => '',
             'api_key_credential' => '',
+            'publish_api_key_identity' => '',
+            'publish_api_key_credential' => '',
             'mobile_request_email' => 'info@ravenkey.org',
             'mobile_token_ttl' => 43200,
         ];

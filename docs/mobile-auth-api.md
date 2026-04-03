@@ -111,6 +111,12 @@ Request:
 
 The portal validates the bearer token, checks the user permission model, and then performs the archive write using the server-side archive API credentials already configured in the plugin settings.
 
+Recommended production setup:
+
+- keep the bridge read API key for normal archive reads and shortcode content
+- configure a separate mobile publish API key for `mobile-publish` writes
+- use an Omeka user or service account that is explicitly allowed to create items, media, and item sets
+
 ## Android status
 
 The Android app now uses these endpoints for:

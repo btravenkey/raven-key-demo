@@ -6,7 +6,14 @@ declare(strict_types=1);
 require '/var/www/html/wp-load.php';
 require_once '/var/www/html/wp-admin/includes/plugin.php';
 
-$options = getopt('', ['site-url:', 'api-base-url:', 'key-identity:', 'key-credential:']);
+$options = getopt('', [
+    'site-url:',
+    'api-base-url:',
+    'key-identity:',
+    'key-credential:',
+    'publish-key-identity::',
+    'publish-key-credential::',
+]);
 foreach (['site-url', 'api-base-url', 'key-identity', 'key-credential'] as $required) {
     if (!isset($options[$required]) || $options[$required] === '') {
         fwrite(STDERR, "Missing required option --{$required}\n");
@@ -29,6 +36,8 @@ update_option('ravenkey_archive_bridge_options', [
     'cache_ttl' => 300,
     'api_key_identity' => $options['key-identity'],
     'api_key_credential' => $options['key-credential'],
+    'publish_api_key_identity' => $options['publish-key-identity'] ?? '',
+    'publish_api_key_credential' => $options['publish-key-credential'] ?? '',
 ]);
 
 $pages = [
