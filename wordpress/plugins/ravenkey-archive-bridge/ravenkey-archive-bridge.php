@@ -633,6 +633,8 @@ final class Ravenkey_Archive_Bridge {
             return $createdItem;
         }
 
+        $this->clear_archive_cache();
+
         return rest_ensure_response([
             'item' => $createdItem,
             'collection' => $collection,
@@ -662,7 +664,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_order' => 'desc',
             ],
             $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options)
+            $this->get_publish_api_key_credential($options),
+            false
         );
 
         if (is_wp_error($items)) {
@@ -712,6 +715,8 @@ final class Ravenkey_Archive_Bridge {
         if (is_wp_error($updated)) {
             return $updated;
         }
+
+        $this->clear_archive_cache();
 
         return rest_ensure_response([
             'item' => $updated,
@@ -802,11 +807,12 @@ final class Ravenkey_Archive_Bridge {
             $resource,
             $params,
             (string) $options['api_key_identity'],
-            (string) $options['api_key_credential']
+            (string) $options['api_key_credential'],
+            true
         );
     }
 
-    private function request_with_credentials(string $resource, array $params, string $keyIdentity, string $keyCredential) {
+    private function request_with_credentials(string $resource, array $params, string $keyIdentity, string $keyCredential, bool $useCache = true) {
         $options = $this->get_options();
         if ($options['api_base_url'] === '') {
             return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
@@ -819,9 +825,11 @@ final class Ravenkey_Archive_Bridge {
 
         $url = add_query_arg($params, $options['api_base_url'] . '/api/' . ltrim($resource, '/'));
         $cache_key = md5($url);
-        $cached = get_transient(self::CACHE_GROUP . '_' . $cache_key);
-        if (is_array($cached)) {
-            return $cached;
+        if ($useCache) {
+            $cached = get_transient(self::CACHE_GROUP . '_' . $cache_key);
+            if (is_array($cached)) {
+                return $cached;
+            }
         }
 
         $response = wp_remote_get(
@@ -846,8 +854,25 @@ final class Ravenkey_Archive_Bridge {
             return new WP_Error('rab_api_error', 'Omeka API request failed.', ['status' => $status, 'body' => $body]);
         }
 
-        set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
+        if ($useCache) {
+            set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
+        }
         return $decoded;
+    }
+
+    private function clear_archive_cache(): void {
+        global $wpdb;
+
+        $transientPrefix = '_transient_' . self::CACHE_GROUP . '_';
+        $timeoutPrefix = '_transient_timeout_' . self::CACHE_GROUP . '_';
+
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+                $wpdb->esc_like($transientPrefix) . '%',
+                $wpdb->esc_like($timeoutPrefix) . '%'
+            )
+        );
     }
 
     private function has_uploaded_files($uploadFiles): bool {
