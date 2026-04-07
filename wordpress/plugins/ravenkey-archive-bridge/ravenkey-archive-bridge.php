@@ -1422,11 +1422,9 @@ final class Ravenkey_Archive_Bridge {
 
         $base = trailingslashit($apiBaseUrl) . 's/' . rawurlencode($siteSlug);
 
-        if ($resourceType === 'o:Item') {
-            return $base . '/item/' . $resourceId;
-        }
+        $isItemSet = is_array($resourceType) ? in_array('o:ItemSet', $resourceType, true) : $resourceType === 'o:ItemSet';
 
-        if ($resourceType === 'o:ItemSet') {
+        if ($isItemSet) {
             return $base . '/item-set/' . $resourceId;
         }
 
@@ -1460,7 +1458,11 @@ final class Ravenkey_Archive_Bridge {
 
     private function get_options(): array {
         $options = get_option(self::OPTION_NAME, []);
-        return wp_parse_args(is_array($options) ? $options : [], self::default_options());
+        $parsed = wp_parse_args(is_array($options) ? $options : [], self::default_options());
+        if (getenv('OMEKA_URL')) {
+            $parsed['api_base_url'] = rtrim(getenv('OMEKA_URL'), '/');
+        }
+        return $parsed;
     }
 
     public static function register_wp_cli_commands(): void {

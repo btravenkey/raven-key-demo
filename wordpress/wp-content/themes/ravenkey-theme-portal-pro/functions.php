@@ -150,7 +150,11 @@ function ravenkey_get_bridge_options() {
         'api_base_url' => '',
         'site_slug' => 'archive',
     );
-    return wp_parse_args($options, $defaults);
+    $parsed = wp_parse_args($options, $defaults);
+    if (getenv('OMEKA_URL')) {
+        $parsed['api_base_url'] = rtrim(getenv('OMEKA_URL'), '/');
+    }
+    return $parsed;
 }
 
 function ravenkey_get_archive_url() {

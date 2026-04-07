@@ -7,7 +7,8 @@ require '/var/www/html/wp-load.php';
 require_once '/var/www/html/wp-admin/includes/plugin.php';
 require_once '/var/www/html/wp-admin/includes/nav-menu.php';
 
-$archiveBase = 'https://archive.ravenkey.org';
+$archiveBase = getenv('OMEKA_URL') ?: 'https://archive.ravenkey.org';
+$archiveBase = rtrim($archiveBase, '/');
 
 activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
 switch_theme('ravenkey-theme-portal-pro');
@@ -57,7 +58,8 @@ function upsert_page(array $page): int
 
 function archive_search_url(string $community = ''): string
 {
-    $base = 'https://archive.ravenkey.org/s/archive/item';
+    global $archiveBase;
+    $base = $archiveBase . '/s/archive/item';
     if ($community === '') {
         return $base;
     }

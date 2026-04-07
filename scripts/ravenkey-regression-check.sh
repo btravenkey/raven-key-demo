@@ -208,8 +208,10 @@ run_env() {
   local wp="$2"
   local archive="$3"
 
+  local upper_name
+  upper_name="$(echo "$name" | tr '[:lower:]' '[:upper:]')"
   echo
-  info "==================== ${name^^} ===================="
+  info "==================== ${upper_name} ===================="
   check_wordpress_basic "$wp" "$name"
   check_omeka_basic "$archive" "$name"
 }
