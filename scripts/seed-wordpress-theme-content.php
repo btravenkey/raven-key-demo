@@ -243,72 +243,115 @@ HTML,
     [
         'title' => 'Privacy Notice',
         'slug' => 'privacy',
-        'excerpt' => 'Privacy notice for the Ravenkey public portal.',
+        'excerpt' => 'Privacy policy and data protection for the Ravenkey public portal.',
         'content' => <<<HTML
-<p>Ravenkey respects the privacy of visitors, contributors, and partner communities using this public portal.</p>
-<h2>Information Ravenkey may receive</h2>
-<p>Ravenkey may receive information you voluntarily share through email, contact forms, or partnership inquiries. Basic technical information such as browser type, referring page, and general traffic statistics may also be collected through standard website hosting and analytics tools.</p>
-<h2>How information is used</h2>
-<p>Information is used to respond to inquiries, improve the portal, maintain site security, and support archival stewardship and community collaboration. Ravenkey does not sell personal information.</p>
-<h2>Archival and cultural sensitivity</h2>
-<p>Some public records may reference communities, families, or cultural materials that carry additional stewardship expectations. Privacy, permissions, and cultural-use review may differ across collections and communities.</p>
-<h2>Contact</h2>
-<p>Questions about privacy can be directed to <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+<p>At Ravenkey, we are committed to protecting the privacy and dignity of our visitors, contributors, and the communities we serve. This Privacy Notice explains how we collect, use, and safeguard information on the Ravenkey public portal.</p>
+
+<h2>Information We Collect</h2>
+<p>Ravenkey collects minimal personal information. We may receive information you voluntarily share through email, contact forms, or partnership inquiries. Additionally, our hosting provider and standard analytics tools may collect basic technical information, such as your IP address, browser type, referring pages, and general traffic patterns, to help us maintain site security and improve user experience.</p>
+
+<h2>How We Use Information</h2>
+<p>Information collected is used solely to respond to your inquiries, improve the portal’s functionality, and support our mission of archival stewardship and community collaboration. Ravenkey does not sell, rent, or trade your personal information to third parties.</p>
+
+<h2>Archival and Cultural Sensitivity</h2>
+<p>Ravenkey hosts archival records that may include names, voices, and images of individuals from partner communities. We treat these materials with the utmost respect. If you have concerns about specific content related to your family or community, please contact us. Privacy and access considerations for archival collections are governed by community-specific agreements and cultural-use guidelines.</p>
+
+<h2>Data Security</h2>
+<p>We implement reasonable technical and organizational measures to protect the information we hold from unauthorized access, loss, or misuse. However, no digital platform is entirely secure, and we cannot guarantee absolute data protection.</p>
+
+<h2>Contact Us</h2>
+<p>If you have questions about this Privacy Notice or our data practices, please contact us at <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
 HTML,
     ],
     [
         'title' => 'Terms of Use',
         'slug' => 'terms',
-        'excerpt' => 'Terms of use for the Ravenkey public portal.',
+        'excerpt' => 'Legal terms and conditions for using the Ravenkey public portal and archival materials.',
         'content' => <<<HTML
-<p>Ravenkey provides public access to village history, descriptive information, and approved archival materials for educational, cultural, and research use.</p>
-<h2>Use of site content</h2>
-<p>Visitors may browse, read, and share links to public portal pages. Reuse of images, documents, audio, or other archival materials may be subject to separate rights statements, community expectations, or collection-specific restrictions.</p>
-<h2>No warranty</h2>
-<p>Ravenkey works to provide accurate and respectful public information, but content may change as records are reviewed, corrected, or expanded over time.</p>
-<h2>Respectful use</h2>
-<p>Users should not misuse the site, attempt unauthorized access, or ignore rights and cultural-use guidance attached to records and collections.</p>
-<h2>Questions</h2>
-<p>Questions about use of content or permissions can be sent to <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+<p>Welcome to Ravenkey. By accessing or using this public portal, you agree to comply with and be bound by the following Terms of Use. Please read them carefully.</p>
+
+<h2>1. Acceptance of Terms</h2>
+<p>Your use of Ravenkey constitutes your agreement to these Terms of Use and our Privacy Notice. If you do not agree, please do not use this site.</p>
+
+<h2>2. Intellectual Property and Cultural Rights</h2>
+<p>The content on this site, including text, logos, and portal design, is the property of Ravenkey or its partners. Archival materials—such as photographs, oral histories, and documents—may be subject to copyrights, trademarks, or traditional cultural expression rights held by individual contributors, families, or tribal organizations.</p>
+
+<h2>3. Use of Archival Materials</h2>
+<p>Archival materials are provided for educational, historical, and personal research purposes. Any other use, including commercial reproduction or publication, may require explicit permission from the relevant rights holders. Users are responsible for respecting all rights statements and cultural-use guidelines attached to specific records.</p>
+
+<h2>4. Respectful Conduct</h2>
+<p>Users agree to use Ravenkey in a respectful and lawful manner. Prohibited conduct includes attempting to gain unauthorized access to the site’s infrastructure, misrepresenting your identity, or using archival materials in a way that is disparaging or harmful to the source communities.</p>
+
+<h2>5. Disclaimer of Warranties</h2>
+<p>Ravenkey provides the portal "as is" and "as available." While we strive for accuracy and respect in our archival descriptions, we do not warrant that the content is complete, error-free, or up-to-date. Historical records may reflect the perspectives of their time and may contain information that is sensitive or difficult.</p>
+
+<h2>6. Limitation of Liability</h2>
+<p>Ravenkey, its directors, and its partners shall not be liable for any damages arising from your use of the site or your inability to access the site, to the fullest extent permitted by law.</p>
+
+<h2>7. Modifications</h2>
+<p>We reserve the right to modify these Terms of Use at any time. Changes will be effective immediately upon posting to the site.</p>
+
+<h2>8. Contact Information</h2>
+<p>For questions regarding these terms or permissions for content use, please email <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
 HTML,
     ],
     [
         'title' => 'Accessibility',
         'slug' => 'accessibility',
-        'excerpt' => 'Accessibility statement for the Ravenkey public portal.',
+        'excerpt' => 'Ravenkey’s commitment to providing an accessible digital experience for all users.',
         'content' => <<<HTML
-<p>Ravenkey aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>
-<h2>Ongoing improvements</h2>
-<p>Accessibility work is ongoing and includes attention to readable typography, responsive layouts, keyboard access, alt text, and clearer navigation patterns as the platform grows.</p>
-<h2>Known limits</h2>
-<p>Some archival records, scanned documents, legacy media, or externally sourced materials may have accessibility limitations that Ravenkey will continue working to improve over time.</p>
-<h2>Feedback</h2>
-<p>If you encounter an accessibility issue, please contact <a href="mailto:info@ravenkey.org">info@ravenkey.org</a> with the page URL and a short description of the problem.</p>
+<p>Ravenkey is dedicated to ensuring that our digital portal is accessible to the widest possible audience, regardless of ability or technology. We believe that community history and archival access should be available to everyone.</p>
+
+<h2>Our Commitment</h2>
+<p>We strive to conform to the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA standards. Our goal is to provide a user-friendly experience that is perceivable, operable, understandable, and robust.</p>
+
+<h2>Accessibility Features</h2>
+<ul>
+  <li><strong>Responsive Design:</strong> The portal is optimized for use on desktops, tablets, and smartphones.</li>
+  <li><strong>Keyboard Navigation:</strong> We work to ensure that all interactive elements are accessible via keyboard.</li>
+  <li><strong>Screen Reader Compatibility:</strong> We use semantic HTML and ARIA attributes to improve compatibility with assistive technologies.</li>
+  <li><strong>Readable Typography:</strong> We prioritize high-contrast text and clear font choices for better readability.</li>
+</ul>
+
+<h2>Exceptions</h2>
+<p>Due to the historical nature of our collections, some archival materials—such as legacy audio recordings, handwritten documents, or low-resolution historical photographs—may have inherent accessibility limitations. We are committed to providing alternative formats or descriptions where feasible upon request.</p>
+
+<h2>Ongoing Efforts</h2>
+<p>Accessibility is an ongoing journey. We regularly review our site to identify and fix potential barriers. As we onboard new villages and collections, we continue to refine our workflows to prioritize inclusive design.</p>
+
+<h2>Feedback and Contact</h2>
+<p>We welcome your feedback on the accessibility of Ravenkey. If you encounter any barriers or have suggestions for improvement, please contact us at <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>. Please include the URL and a description of the issue you encountered.</p>
 HTML,
     ],
     [
         'title' => 'Funding & Partnerships',
         'slug' => 'funding-partnerships',
-        'excerpt' => 'Information for foundations, grantmakers, and institutional partners interested in Ravenkey.',
+        'excerpt' => 'Opportunities for foundations, tribal organizations, and institutional partners to support Ravenkey.',
         'content' => <<<HTML
-<p>Ravenkey is designed as a nonprofit-minded, community-centered public history and archival access platform that can support phased village onboarding, responsible stewardship, and durable long-term infrastructure.</p>
-<h2>What support helps make possible</h2>
+<p>Ravenkey is a collaborative platform dedicated to village-centered cultural preservation and archival access. Our work is made possible through the support of foundations, tribal organizations, and public-sector partners who share our vision for durable and respectful community history infrastructure.</p>
+
+<h2>Our Vision</h2>
+<p>We believe that every community should have the tools to steward its own history. Ravenkey provides the bridge between public storytelling and professional archival practice, allowing communities to launch their own digital presence while maintaining institutional standards for long-term preservation.</p>
+
+<h2>How to Support Ravenkey</h2>
+<p>We are actively seeking partners to help us grow in several key areas:</p>
 <ul>
-  <li>Village-centered public history pages that connect narrative context to archival discovery.</li>
-  <li>Metadata, permissions, and review workflows that help communities steward materials responsibly.</li>
-  <li>Technical infrastructure for scalable growth across multiple villages and collections.</li>
-  <li>Improved access to oral histories, photographs, language materials, newsletters, and community records.</li>
+  <li><strong>Village Onboarding:</strong> Funding to support the preparation of new community collections, metadata review, and landing page creation.</li>
+  <li><strong>Archival Digitization:</strong> Support for the professional scanning and processing of vulnerable historical materials.</li>
+  <li><strong>Technical Infrastructure:</strong> Investments in our scalable metadata and permissions systems to ensure the platform remains robust as it grows.</li>
+  <li><strong>Public Education:</strong> Partnerships to create educational resources and guided pathways into the archive for schools and researchers.</li>
 </ul>
-<h2>Who Ravenkey can work with</h2>
-<p>Ravenkey is prepared to collaborate with foundations, tribal organizations, archives, libraries, museums, researchers, and public-sector partners who share an interest in long-term cultural stewardship and community visibility.</p>
-<h2>Priority conversations</h2>
+
+<h2>Partnership Models</h2>
+<p>Ravenkey works with a variety of stakeholders:</p>
 <ul>
-  <li>Planning support for village onboarding and collection preparation.</li>
-  <li>Funding partnerships for platform development, stewardship workflows, and public access tools.</li>
-  <li>Technical collaboration around metadata standards, rights review, and archival publishing.</li>
-  <li>Institutional coordination for public history, preservation, and access initiatives.</li>
+  <li><strong>Tribal Organizations:</strong> To develop community-owned digital archives and public history portals.</li>
+  <li><strong>Foundations and Grantmakers:</strong> To align preservation goals with community visibility and public access.</li>
+  <li><strong>Archives and Museums:</strong> To create clearer routes from institutional collections back to source communities.</li>
 </ul>
-<p>To discuss funding, partnership, or grant alignment, email <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+
+<h2>Contact for Partnerships</h2>
+<p>If you are interested in discussing funding opportunities, institutional collaboration, or how Ravenkey can support your community’s goals, please contact us at <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
 HTML,
     ],
 ];
