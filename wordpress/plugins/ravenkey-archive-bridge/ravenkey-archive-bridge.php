@@ -1411,24 +1411,26 @@ final class Ravenkey_Archive_Bridge {
     }
 
     private function get_resource_url(array $resource): string {
-        $fallback = isset($resource['@id']) && is_string($resource['@id']) ? $resource['@id'] : '#';
         $resourceType = $resource['@type'] ?? '';
         $resourceId = isset($resource['o:id']) ? (int) $resource['o:id'] : 0;
         $siteSlug = trim((string) $this->get_options()['site_slug'], '/');
+        $apiBaseUrl = trim((string) $this->get_options()['api_base_url']);
 
-        if ($resourceId < 1 || $siteSlug === '') {
-            return $fallback;
+        if ($resourceId < 1 || $siteSlug === '' || $apiBaseUrl === '') {
+            return '#';
         }
 
+        $base = trailingslashit($apiBaseUrl) . 's/' . rawurlencode($siteSlug);
+
         if ($resourceType === 'o:Item') {
-            return trailingslashit($this->get_options()['api_base_url']) . 's/' . rawurlencode($siteSlug) . '/item/' . $resourceId;
+            return $base . '/item/' . $resourceId;
         }
 
         if ($resourceType === 'o:ItemSet') {
-            return trailingslashit($this->get_options()['api_base_url']) . 's/' . rawurlencode($siteSlug) . '/item-set/' . $resourceId;
+            return $base . '/item-set/' . $resourceId;
         }
 
-        return $fallback;
+        return $base . '/item/' . $resourceId;
     }
 
     private function extract_value(array $resource, string $term): string {
@@ -1461,6 +1463,18 @@ final class Ravenkey_Archive_Bridge {
         return wp_parse_args(is_array($options) ? $options : [], self::default_options());
     }
 
+    public static function register_wp_cli_commands(): void {
+        if (!defined('WP_CLI') || !WP_CLI) {
+            return;
+        }
+
+        \WP_CLI::add_command('ravenkey archive-cache-clear', function (): void {
+            $bridge = new self();
+            $bridge->clear_archive_cache();
+            \WP_CLI::success('Ravenkey archive cache cleared.');
+        });
+    }
+
     private function get_publish_api_key_identity(array $options): string {
         $publishKey = trim((string) ($options['publish_api_key_identity'] ?? ''));
         return $publishKey !== '' ? $publishKey : trim((string) ($options['api_key_identity'] ?? ''));
@@ -1491,4 +1505,5 @@ final class Ravenkey_Archive_Bridge {
 }
 
 register_activation_hook(__FILE__, ['Ravenkey_Archive_Bridge', 'activate']);
+Ravenkey_Archive_Bridge::register_wp_cli_commands();
 new Ravenkey_Archive_Bridge();
