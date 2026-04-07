@@ -399,19 +399,6 @@ foreach ($pages as $page) {
 
 $villages = [
     [
-        'title' => 'Shageluk',
-        'slug' => 'shageluk',
-        'status' => 'Planning',
-        'region' => 'Interior Alaska',
-        'excerpt' => 'A future village portal page for community history, language materials, and local records.',
-        'omeka_url' => $archiveBase . '/s/archive/item',
-        'portal_url' => home_url('/villages/shageluk/'),
-        'content' => <<<HTML
-<p>Shageluk is represented here as a planning-stage village page that can grow into a full public history and archive pathway.</p>
-<p>This sample entry shows how additional communities can be added to Ravenkey over time.</p>
-HTML,
-    ],
-    [
         'title' => 'Nulato',
         'slug' => 'nulato',
         'status' => 'Live / Initial Focus',
