@@ -22,6 +22,7 @@
           <li><a href="<?php echo esc_url(home_url('/privacy/')); ?>">Privacy Notice</a></li>
           <li><a href="<?php echo esc_url(home_url('/terms/')); ?>">Terms of Use</a></li>
           <li><a href="<?php echo esc_url(home_url('/accessibility/')); ?>">Accessibility</a></li>
+          <li><a href="<?php echo esc_url(home_url('/cultural-use-policy/')); ?>">Cultural Use Policy</a></li>
         </ul>
       </div>
       <div class="footer-contact">

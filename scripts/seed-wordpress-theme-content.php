@@ -354,6 +354,42 @@ HTML,
 <p>If you are interested in discussing funding opportunities, institutional collaboration, or how Ravenkey can support your community’s goals, please contact us at <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
 HTML,
     ],
+    [
+        'title' => 'Cultural Use Policy',
+        'slug' => 'cultural-use-policy',
+        'excerpt' => 'Guidelines for the respectful access, use, and stewardship of community cultural materials on Ravenkey.',
+        'content' => <<<HTML
+<p>Ravenkey is a collaborative platform dedicated to the preservation and visibility of community history. Our Cultural Use Policy outlines the principles and guidelines that govern the respectful access and stewardship of cultural materials shared on this portal.</p>
+
+<h2>1. Principle of Respectful Access</h2>
+<p>Access to archival materials on Ravenkey is provided with the understanding that these records are a part of a community’s heritage. Users are expected to approach all content—including oral histories, photographs, and documents—with dignity and respect for the individuals and communities represented.</p>
+
+<h2>2. Community Stewardship and Ownership</h2>
+<p>Ravenkey recognizes that partner communities, families, and individual contributors maintain ongoing cultural and moral interests in the materials they share. While we provide the technical infrastructure for access, we respect the community’s role as the primary stewards of their own history.</p>
+
+<h2>3. Cultural Sensitivity and Use</h2>
+<p>Some materials on the portal may be subject to specific cultural use considerations. This may include:</p>
+<ul>
+  <li><strong>Restricted Use:</strong> Content that is intended for educational or community use only and should not be used for commercial purposes.</li>
+  <li><strong>Family Knowledge:</strong> Materials that are deeply connected to specific families and should be cited and acknowledged appropriately.</li>
+  <li><strong>Sensitive History:</strong> Historical records that reflect difficult or sensitive periods in community history and should be handled with care.</li>
+</ul>
+
+<h2>4. Prohibited Uses</h2>
+<p>The following uses of archival materials from Ravenkey are strictly prohibited without prior written authorization from the relevant community or rights holder:</p>
+<ul>
+  <li>Commercial exploitation, sale, or licensing of archival images, audio, or documents.</li>
+  <li>Alteration, manipulation, or misrepresentation of archival content in a way that distorts its original meaning or context.</li>
+  <li>Use of materials in any manner that is derogatory, offensive, or harmful to the source community.</li>
+</ul>
+
+<h2>5. Attribution and Citation</h2>
+<p>When referencing materials found on Ravenkey for research or educational purposes, users should provide clear attribution to the source village, the individual contributor (if known), and the Ravenkey platform. Proper citation honors the stewardship and labor involved in making these materials accessible.</p>
+
+<h2>6. Concerns and Inquiries</h2>
+<p>We work closely with our partners to ensure all content is shared appropriately. If you have concerns about the public visibility of specific cultural materials, or if you have questions about how a particular item may be used, please contact us at <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>.</p>
+HTML,
+    ],
 ];
 
 $pageIds = [];
