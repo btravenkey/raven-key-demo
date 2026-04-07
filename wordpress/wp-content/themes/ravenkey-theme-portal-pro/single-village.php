@@ -12,10 +12,6 @@
                 ['type' => 'Oral History', 'heading' => 'Oral Histories'],
                 ['type' => 'Document', 'heading' => 'Documents'],
             ],
-            'unalakleet' => [
-                ['type' => 'Audio', 'heading' => 'Language and Audio'],
-                ['type' => 'Newsletter', 'heading' => 'Newsletters and School Records'],
-            ],
         ];
         $active_sections = $record_type_sections[$village_key] ?? [];
       ?>
@@ -42,10 +38,9 @@
         <div class="card">
           <h3>Explore related materials</h3>
           <ul class="list">
-            <li><a href="<?php echo esc_url(home_url('/oral-histories/')); ?>">Oral Histories</a></li>
-            <li><a href="<?php echo esc_url(home_url('/photographs/')); ?>">Photographs</a></li>
-            <li><a href="<?php echo esc_url(home_url('/language/')); ?>">Language</a></li>
-            <li><a href="<?php echo esc_url(home_url('/documents/')); ?>">Documents</a></li>
+            <?php foreach (ravenkey_get_archive_categories() as $cat) : ?>
+              <li><a href="<?php echo esc_url($cat['url']); ?>"><?php echo esc_html($cat['title']); ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </div>
         <div class="card">
@@ -97,12 +92,7 @@
     <div class="wrap">
       <h2>Collection highlights</h2>
       <p class="lead">These are the types of materials Ravenkey can surface for a village page as collections and records grow over time.</p>
-      <div class="archive-grid">
-        <article class="archive-card"><h3>Oral Histories</h3><p>Interviews, storytelling, elder memory, and local perspectives.</p></article>
-        <article class="archive-card"><h3>Photographs</h3><p>Historic images, family photos, village events, and visual memory.</p></article>
-        <article class="archive-card"><h3>Language</h3><p>Place names, words, recordings, and language preservation materials.</p></article>
-        <article class="archive-card"><h3>Documents</h3><p>Records, maps, newsletters, reports, and community documentation.</p></article>
-      </div>
+      <?php ravenkey_render_archive_grid(); ?>
     </div>
   </section>
 </main>

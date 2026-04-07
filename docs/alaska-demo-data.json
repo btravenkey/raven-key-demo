@@ -37,44 +37,6 @@
           "date": "1986"
         }
       ]
-    },
-    {
-      "name": "Unalakleet",
-      "village_key": "unalakleet",
-      "region": "Bering Sea Coast",
-      "description": "Example community archive collection for Unalakleet language, education, and coastal community records.",
-      "items": [
-        {
-          "title": "Community Dance Group Event Poster",
-          "description": "Temporary sample record representing a scanned event poster for a regional dance gathering.",
-          "record_type": "Poster",
-          "subject": "Dance",
-          "creator": "Ravenkey Demo Project",
-          "contributor": "Regional dance organizers",
-          "rights": "Demo record for Ravenkey planning and interface review.",
-          "date": "1994"
-        },
-        {
-          "title": "Language Lesson Audio Index",
-          "description": "Temporary sample record for an audio lesson index used to test village-specific archive browsing.",
-          "record_type": "Audio",
-          "subject": "Language education",
-          "creator": "Ravenkey Demo Project",
-          "contributor": "Language teachers",
-          "rights": "Demo record for Ravenkey planning and interface review.",
-          "date": "2003"
-        },
-        {
-          "title": "School Newsletter, Winter Edition",
-          "description": "Temporary sample record for a village newsletter documenting local events, student work, and archival highlights.",
-          "record_type": "Newsletter",
-          "subject": "Education",
-          "creator": "Ravenkey Demo Project",
-          "contributor": "Unalakleet school staff",
-          "rights": "Demo record for Ravenkey planning and interface review.",
-          "date": "1989"
-        }
-      ]
     }
   ]
 }

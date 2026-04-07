@@ -8,7 +8,7 @@
         <p>Ravenkey is building a village-centered platform that connects public storytelling with searchable archival materials, beginning with Nulato and designed to expand community by community over time.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="<?php echo esc_url(home_url('/villages/')); ?>">Explore Villages</a>
-          <a class="btn btn-secondary" href="<?php echo esc_url(home_url('/archive/')); ?>">Enter the Archive</a>
+          <a class="btn btn-secondary" href="<?php echo esc_url(ravenkey_get_archive_url()); ?>">Enter the Archive</a>
         </div>
       </div>
       <aside class="hero-card">
@@ -69,12 +69,7 @@
     <div class="wrap">
       <h2>What visitors can explore</h2>
       <p class="lead">Ravenkey is organized around the materials that most often carry community memory forward.</p>
-      <div class="archive-grid">
-        <article class="archive-card"><h3><a href="<?php echo esc_url(home_url('/oral-histories/')); ?>">Oral Histories</a></h3><p>Elders’ voices, interviews, local memory, and storytelling.</p></article>
-        <article class="archive-card"><h3><a href="<?php echo esc_url(home_url('/photographs/')); ?>">Photographs</a></h3><p>Family collections, village life, gatherings, and visual history.</p></article>
-        <article class="archive-card"><h3><a href="<?php echo esc_url(home_url('/language/')); ?>">Language</a></h3><p>Words, place names, recordings, and language materials tied to identity.</p></article>
-        <article class="archive-card"><h3><a href="<?php echo esc_url(home_url('/documents/')); ?>">Documents</a></h3><p>Records, maps, newsletters, and local historical material.</p></article>
-      </div>
+      <?php ravenkey_render_archive_grid(); ?>
     </div>
   </section>
 

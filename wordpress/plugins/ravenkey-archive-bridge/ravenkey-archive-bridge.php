@@ -161,8 +161,8 @@ final class Ravenkey_Archive_Bridge {
             <h2>Shortcodes</h2>
             <p><code>[ravenkey_omeka_items village_key="nulato" limit="6"]</code></p>
             <p><code>[ravenkey_omeka_item_sets limit="6"]</code></p>
-            <p><code>[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]</code></p>
-            <p><code>[ravenkey_omeka_community_showcase community="Unalakleet" limit="4"]</code></p>
+            <p><code>[ravenkey_omeka_village_showcase village_key="nulato" limit="4"]</code></p>
+            <p><code>[ravenkey_omeka_community_showcase community="Nulato" limit="4"]</code></p>
             <p><code>[ravenkey_omeka_search_form]</code></p>
             <h2>Mobile API</h2>
             <p><code>POST /wp-json/ravenkey/v1/mobile-login</code></p>

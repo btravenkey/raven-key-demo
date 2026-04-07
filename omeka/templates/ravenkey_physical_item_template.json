@@ -1,0 +1,91 @@
+i{
+  "o:resource_template": {
+    "o:label": "Ravenkey Physical Cultural Item",
+    "o:resource_class": {
+      "o:id": 58
+    },
+    "o:resource_template_property": [
+      {
+        "o:property": { "o:term": "dcterms:identifier" },
+        "o:alternate_label": "Item ID",
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:title" },
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:type" },
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:description" },
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:creator" }
+      },
+      {
+        "o:property": { "o:term": "dcterms:contributor" },
+        "o:alternate_label": "Owner / Custodian",
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:coverage" },
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:subject" }
+      },
+      {
+        "o:property": { "o:term": "dcterms:alternative" },
+        "o:alternate_label": "Traditional Name / Language Term"
+      },
+      {
+        "o:property": { "o:term": "dcterms:format" },
+        "o:alternate_label": "Materials / Medium"
+      },
+      {
+        "o:property": { "o:term": "dcterms:date" },
+        "o:alternate_label": "Date of Origin (Approximate)"
+      },
+      {
+        "o:property": { "o:term": "dcterms:date" },
+        "o:alternate_label": "Date Documented",
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:subject" },
+        "o:alternate_label": "Use / Function"
+      },
+      {
+        "o:property": { "o:term": "dcterms:description" },
+        "o:alternate_label": "Story / Oral History Summary",
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:rights" },
+        "o:is_required": true
+      },
+      {
+        "o:property": { "o:term": "dcterms:rights" },
+        "o:alternate_label": "Permissions Notes"
+      },
+      {
+        "o:property": { "o:term": "dcterms:source" }
+      },
+      {
+        "o:property": { "o:term": "dcterms:relation" }
+      },
+      {
+        "o:property": { "o:term": "dcterms:description" },
+        "o:alternate_label": "Condition Notes"
+      },
+      {
+        "o:property": { "o:term": "dcterms:contributor" },
+        "o:alternate_label": "Documented By",
+        "o:is_required": true
+      }
+    ]
+  }
+}

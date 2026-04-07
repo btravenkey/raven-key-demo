@@ -78,4 +78,3 @@ If `ravenkey_village_key` is missing, the theme may fall back to the WordPress p
 Current demo village keys:
 
 - `nulato`
-- `unalakleet`

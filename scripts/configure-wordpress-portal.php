@@ -55,13 +55,6 @@ $pages = [
             . '[ravenkey_omeka_items village_key="nulato" record_type="Document" limit="3" heading="Documents"]',
     ],
     [
-        'title' => 'Unalakleet',
-        'slug' => 'unalakleet',
-        'content' => '[ravenkey_omeka_village_showcase village_key="unalakleet" community="Unalakleet" limit="4" heading="Unalakleet"]' . "\n\n"
-            . '[ravenkey_omeka_items village_key="unalakleet" record_type="Audio" limit="3" heading="Language and Audio"]' . "\n\n"
-            . '[ravenkey_omeka_items village_key="unalakleet" record_type="Newsletter" limit="3" heading="Newsletters and School Records"]',
-    ],
-    [
         'title' => 'Privacy Notice',
         'slug' => 'privacy',
         'content' => '<p>Ravenkey respects the privacy of visitors, contributors, and partner communities using this public portal.</p>',

@@ -137,7 +137,7 @@ $pages = [
   <li><strong>Incremental rollout:</strong> Ravenkey can launch one community, refine process and governance, then onboard others.</li>
 </ul>
 <h2>Current demonstration</h2>
-<p>The current demonstration begins with Nulato and related archive pathways to show how a village-centered model can work in practice. The structure is designed to expand to additional communities such as Unalakleet and others as partnerships, content, and review processes mature.</p>
+<p>The current demonstration begins with Nulato and related archive pathways to show how a village-centered model can work in practice. The structure is designed to expand to additional communities as partnerships, content, and review processes mature.</p>
 <h2>Why foundations and federal grant partners may care</h2>
 <p>Ravenkey is not just a website project. It is a reusable community-history infrastructure model that supports cultural preservation, public access, local storytelling, and institutionally credible archival practice.</p>
 <ul>
@@ -181,22 +181,6 @@ HTML,
 [ravenkey_omeka_items village_key="nulato" record_type="Oral History" limit="3" heading="Oral Histories"]
 
 [ravenkey_omeka_items village_key="nulato" record_type="Document" limit="3" heading="Documents"]
-
-<p><a href="{$archiveBase}/s/archive/item">Search the archive</a></p>
-HTML,
-    ],
-    [
-        'title' => 'Unalakleet',
-        'slug' => 'unalakleet',
-        'excerpt' => 'Portal page for Unalakleet history, collections, and archive materials.',
-        'content' => <<<HTML
-<p>Unalakleet highlights language, education, and coastal community records published through the archive.</p>
-
-[ravenkey_omeka_village_showcase village_key="unalakleet" community="Unalakleet" limit="4" heading="Unalakleet"]
-
-[ravenkey_omeka_items village_key="unalakleet" record_type="Audio" limit="3" heading="Language and Audio"]
-
-[ravenkey_omeka_items village_key="unalakleet" record_type="Newsletter" limit="3" heading="Newsletters and School Records"]
 
 <p><a href="{$archiveBase}/s/archive/item">Search the archive</a></p>
 HTML,
@@ -346,19 +330,6 @@ $villages = [
         'content' => <<<HTML
 <p>Shageluk is represented here as a planning-stage village page that can grow into a full public history and archive pathway.</p>
 <p>This sample entry shows how additional communities can be added to Ravenkey over time.</p>
-HTML,
-    ],
-    [
-        'title' => 'Unalakleet',
-        'slug' => 'unalakleet',
-        'status' => 'Live',
-        'region' => 'Norton Sound',
-        'excerpt' => 'Village page connecting Unalakleet public interpretation to published archive collections.',
-        'omeka_url' => archive_search_url('Unalakleet'),
-        'portal_url' => home_url('/unalakleet/'),
-        'content' => <<<HTML
-<p>Unalakleet’s village page connects local interpretation with language resources, education records, and community collections available in the archive.</p>
-<p>Use this page to introduce the village, highlight priority topics, and guide visitors into the archive.</p>
 HTML,
     ],
     [

@@ -1,10 +1,9 @@
 DELETE FROM value
-WHERE resource_id IN (1, 2, 3, 4, 5, 6, 7, 8)
+WHERE resource_id IN (1, 2, 3, 4)
   AND property_id IN (6, 7, 8, 10, 15);
 
 INSERT INTO value (resource_id, property_id, value_resource_id, value_annotation_id, type, lang, value, uri, is_public) VALUES
   (1, 10, NULL, NULL, 'literal', NULL, 'nulato', NULL, 1),
-  (5, 10, NULL, NULL, 'literal', NULL, 'unalakleet', NULL, 1),
   (2, 10, NULL, NULL, 'literal', NULL, 'nulato', NULL, 1),
   (2, 8, NULL, NULL, 'literal', NULL, 'Photograph', NULL, 1),
   (2, 7, NULL, NULL, 'literal', NULL, '1950s', NULL, 1),
@@ -19,19 +18,4 @@ INSERT INTO value (resource_id, property_id, value_resource_id, value_annotation
   (4, 8, NULL, NULL, 'literal', NULL, 'Document', NULL, 1),
   (4, 7, NULL, NULL, 'literal', NULL, '1986', NULL, 1),
   (4, 15, NULL, NULL, 'literal', NULL, 'Demo record for Ravenkey planning and interface review.', NULL, 1),
-  (4, 6, NULL, NULL, 'literal', NULL, 'Village language working group', NULL, 1),
-  (6, 10, NULL, NULL, 'literal', NULL, 'unalakleet', NULL, 1),
-  (6, 8, NULL, NULL, 'literal', NULL, 'Poster', NULL, 1),
-  (6, 7, NULL, NULL, 'literal', NULL, '1994', NULL, 1),
-  (6, 15, NULL, NULL, 'literal', NULL, 'Demo record for Ravenkey planning and interface review.', NULL, 1),
-  (6, 6, NULL, NULL, 'literal', NULL, 'Regional dance organizers', NULL, 1),
-  (7, 10, NULL, NULL, 'literal', NULL, 'unalakleet', NULL, 1),
-  (7, 8, NULL, NULL, 'literal', NULL, 'Audio', NULL, 1),
-  (7, 7, NULL, NULL, 'literal', NULL, '2003', NULL, 1),
-  (7, 15, NULL, NULL, 'literal', NULL, 'Demo record for Ravenkey planning and interface review.', NULL, 1),
-  (7, 6, NULL, NULL, 'literal', NULL, 'Language teachers', NULL, 1),
-  (8, 10, NULL, NULL, 'literal', NULL, 'unalakleet', NULL, 1),
-  (8, 8, NULL, NULL, 'literal', NULL, 'Newsletter', NULL, 1),
-  (8, 7, NULL, NULL, 'literal', NULL, '1989', NULL, 1),
-  (8, 15, NULL, NULL, 'literal', NULL, 'Demo record for Ravenkey planning and interface review.', NULL, 1),
-  (8, 6, NULL, NULL, 'literal', NULL, 'Unalakleet school staff', NULL, 1);
+  (4, 6, NULL, NULL, 'literal', NULL, 'Village language working group', NULL, 1);

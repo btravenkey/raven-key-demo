@@ -39,7 +39,7 @@ It provides:
 - `[ravenkey_omeka_items village_key="nulato" limit="6"]`
 - `[ravenkey_omeka_items village_key="nulato" record_type="Oral History" limit="3"]`
 - `[ravenkey_omeka_item_sets limit="6"]`
-- `[ravenkey_omeka_village_showcase village_key="unalakleet" limit="4"]`
+- `[ravenkey_omeka_village_showcase village_key="nulato" limit="4"]`
 - `[ravenkey_omeka_search_form]`
 
 Editorial reference:
@@ -52,10 +52,9 @@ The demo fixture lives at:
 
 - `docs/alaska-demo-data.json`
 
-It contains two example communities:
+It contains an example community:
 
 - Nulato
-- Unalakleet
 
 The seed script lives at:
 

@@ -144,6 +144,63 @@ function ravenkey_get_village_key($post_id = 0) {
     return sanitize_title($post->post_name);
 }
 
+function ravenkey_get_bridge_options() {
+    $options = get_option('ravenkey_archive_bridge_options', array());
+    $defaults = array(
+        'api_base_url' => '',
+        'site_slug' => 'archive',
+    );
+    return wp_parse_args($options, $defaults);
+}
+
+function ravenkey_get_archive_url() {
+    $options = ravenkey_get_bridge_options();
+    $url = $options['api_base_url'] ? trailingslashit($options['api_base_url']) : '';
+    if ($url && $options['site_slug']) {
+        return $url . 's/' . $options['site_slug'];
+    }
+    return $url ? $url : 'https://archive.ravenkey.org';
+}
+
+function ravenkey_get_archive_categories() {
+    return array(
+        array(
+            'title' => 'Oral Histories',
+            'url' => home_url('/oral-histories/'),
+            'desc' => 'Elders’ voices, interviews, local memory, and storytelling.'
+        ),
+        array(
+            'title' => 'Photographs',
+            'url' => home_url('/photographs/'),
+            'desc' => 'Family collections, village life, gatherings, and visual history.'
+        ),
+        array(
+            'title' => 'Language',
+            'url' => home_url('/language/'),
+            'desc' => 'Words, place names, recordings, and language materials.'
+        ),
+        array(
+            'title' => 'Documents',
+            'url' => home_url('/documents/'),
+            'desc' => 'Records, maps, newsletters, and local historical material.'
+        ),
+    );
+}
+
+function ravenkey_render_archive_grid() {
+    $categories = ravenkey_get_archive_categories();
+    echo '<div class="archive-grid">';
+    foreach ($categories as $cat) {
+        printf(
+            '<article class="archive-card"><h3><a href="%s">%s</a></h3><p>%s</p></article>',
+            esc_url($cat['url']),
+            esc_html($cat['title']),
+            esc_html($cat['desc'])
+        );
+    }
+    echo '</div>';
+}
+
 function ravenkey_seed_notice() {
     if (current_user_can('manage_options')) {
         echo '<div class="notice"><strong>Theme note:</strong> Create pages with these slugs to unlock templates and navigation targets: <code>about</code>, <code>archive</code>, <code>oral-histories</code>, <code>photographs</code>, <code>language</code>, <code>documents</code>, and <code>contact</code>. Add villages under the custom post type <strong>Villages</strong>.</div>';
