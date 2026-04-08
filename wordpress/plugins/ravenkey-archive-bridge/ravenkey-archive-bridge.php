@@ -273,7 +273,7 @@ final class Ravenkey_Archive_Bridge {
 
     private function query_items(array $atts) {
         $params = [
-            'limit' => max(1, (int) $atts['limit']),
+            'per_page' => max(1, (int) $atts['limit']),
             'sort_by' => 'created',
             'sort_order' => 'desc',
         ];
@@ -323,7 +323,7 @@ final class Ravenkey_Archive_Bridge {
 
     private function query_item_sets(array $atts) {
         $params = [
-            'limit' => max(1, (int) $atts['limit']),
+            'per_page' => max(1, (int) $atts['limit']),
             'sort_by' => 'created',
             'sort_order' => 'desc',
         ];

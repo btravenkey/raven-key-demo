@@ -39,24 +39,11 @@ get_header(); ?>
           <li>This page acts as the main handoff from public storytelling to archival discovery.</li>
         </ul>
         <?php echo do_shortcode('[ravenkey_omeka_item_sets limit="6" heading="Published Community Collections"]'); ?>
+        <hr style="margin: 2rem 0; opacity: 0.1;">
+        <?php echo do_shortcode('[ravenkey_omeka_items limit="4" heading="Recently Added to the Archive"]'); ?>
       </div>
       <div class="sidebar-stack">
-        <?php if ( is_active_sidebar( 'archive-sidebar' ) ) : ?>
-            <?php dynamic_sidebar( 'archive-sidebar' ); ?>
-        <?php else : ?>
-            <div class="card">
-              <h3>Suggested links</h3>
-              <ul class="list">
-                <li><a href="<?php echo esc_url(ravenkey_get_archive_url()); ?>">Main archive</a></li>
-                <li><a href="<?php echo esc_url(home_url('/nulato/')); ?>">Nulato portal page</a></li>
-                <li><a href="<?php echo esc_url(ravenkey_get_archive_url() . '/item'); ?>">Archive search</a></li>
-              </ul>
-            </div>
-            <div class="card">
-              <h3>Recent archive items</h3>
-              <?php echo do_shortcode('[ravenkey_omeka_items limit="6" heading="Recently Added to the Archive"]'); ?>
-            </div>
-        <?php endif; ?>
+        <?php dynamic_sidebar( 'archive-sidebar' ); ?>
       </div>
     </div>
   </section>
