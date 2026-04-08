@@ -73,6 +73,7 @@ final class Ravenkey_Archive_Bridge {
             'api_key_credential' => 'Bridge Read API Key Credential',
             'publish_api_key_identity' => 'Mobile Publish API Key Identity',
             'publish_api_key_credential' => 'Mobile Publish API Key Credential',
+            'purge_api_key' => 'Cache Purge API Key',
             'mobile_request_email' => 'Mobile Request Email',
             'mobile_token_ttl' => 'Mobile Token TTL (seconds)',
         ];
@@ -115,7 +116,7 @@ final class Ravenkey_Archive_Bridge {
     public function render_text_field(array $args): void {
         $options = $this->get_options();
         $key = $args['key'];
-        $type = in_array($key, ['api_key_credential', 'publish_api_key_credential'], true) ? 'password' : 'text';
+        $type = in_array($key, ['api_key_credential', 'publish_api_key_credential', 'purge_api_key'], true) ? 'password' : 'text';
         printf(
             '<input type="%s" class="regular-text" name="%s[%s]" value="%s" autocomplete="off" />',
             esc_attr($type),
@@ -144,6 +145,9 @@ final class Ravenkey_Archive_Bridge {
         }
         if ($key === 'publish_api_key_identity' || $key === 'publish_api_key_credential') {
             echo '<p class="description">Used only by the mobile publish endpoint for archive writes.</p>';
+        }
+        if ($key === 'purge_api_key') {
+            echo '<p class="description">Used only by the cache purge endpoint. Can also be set with <code>RAVENKEY_PURGE_API_KEY</code>.</p>';
         }
     }
 
@@ -235,35 +239,76 @@ final class Ravenkey_Archive_Bridge {
     }
 
     /**
-     * #1 Unified Search handler — queries WordPress (pages, villages) and Omeka items.
+     * #1 Unified Search handler — queries WordPress (pages, villages) and Omeka resources.
+     * Supports scope=archive for archive-only results.
      */
     public function handle_unified_search(WP_REST_Request $request) {
         $q     = trim((string) $request->get_param('q'));
         $limit = min(20, max(1, (int) $request->get_param('limit')));
+        $scope = strtolower(trim((string) $request->get_param('scope')));
+        $archiveOnly = ($scope === 'archive');
 
         if ($q === '') {
             return rest_ensure_response(['results' => [], 'total' => 0]);
         }
 
         $results = [];
+        $seenUrls = [];
+        $append_result = function (array $result) use (&$results, &$seenUrls): void {
+            $url = trim((string) ($result['url'] ?? ''));
+            if ($url === '' || isset($seenUrls[$url])) {
+                return;
+            }
+            $seenUrls[$url] = true;
+            $results[] = $result;
+        };
 
-        // Search WordPress posts (pages, villages)
-        $wp_query = new WP_Query([
-            's'              => $q,
-            'post_type'      => ['page', 'village'],
-            'posts_per_page' => $limit,
-            'post_status'    => 'publish',
-        ]);
-        foreach ($wp_query->posts as $post) {
-            $results[] = [
-                'type'    => $post->post_type,
-                'title'   => $post->post_title,
-                'excerpt' => wp_trim_words($post->post_excerpt ?: $post->post_content, 20),
-                'url'     => get_permalink($post),
-                'source'  => 'portal',
-            ];
+        if (!$archiveOnly) {
+            // Search WordPress posts (pages, villages)
+            $wp_query = new WP_Query([
+                's'              => $q,
+                'post_type'      => ['page', 'village'],
+                'posts_per_page' => $limit,
+                'post_status'    => 'publish',
+            ]);
+            foreach ($wp_query->posts as $post) {
+                $append_result([
+                    'type'     => $post->post_type,
+                    'title'    => $post->post_title,
+                    'excerpt'  => wp_trim_words($post->post_excerpt ?: $post->post_content, 20),
+                    'url'      => get_permalink($post),
+                    'source'   => 'portal',
+                    'resource' => 'post',
+                ]);
+            }
+            wp_reset_postdata();
         }
-        wp_reset_postdata();
+
+        // Search Omeka item sets (collections)
+        $omeka_item_sets = $this->request('item_sets', [
+            'fulltext_search' => $q,
+            'per_page'        => $limit,
+            'sort_by'         => 'created',
+            'sort_order'      => 'desc',
+        ]);
+        if (!is_wp_error($omeka_item_sets)) {
+            foreach ($omeka_item_sets as $itemSet) {
+                $title   = $this->extract_value($itemSet, 'dcterms:title');
+                $summary = $this->extract_value($itemSet, 'dcterms:description');
+                $url     = $this->get_resource_url($itemSet);
+                if ($title === '' || $url === '#') {
+                    continue;
+                }
+                $append_result([
+                    'type'     => 'Collection',
+                    'title'    => $title,
+                    'excerpt'  => wp_trim_words($summary, 20),
+                    'url'      => $url,
+                    'source'   => 'archive',
+                    'resource' => 'item_set',
+                ]);
+            }
+        }
 
         // Search Omeka items via the archive API
         $omeka_items = $this->request('items', [
@@ -282,13 +327,14 @@ final class Ravenkey_Archive_Bridge {
                 if ($title === '' || $url === '#') {
                     continue;
                 }
-                $results[] = [
-                    'type'    => $type ?: 'Archive Item',
-                    'title'   => $title,
-                    'excerpt' => wp_trim_words($summary, 20),
-                    'url'     => $url,
-                    'source'  => 'archive',
-                ];
+                $append_result([
+                    'type'     => $type ?: 'Archive Item',
+                    'title'    => $title,
+                    'excerpt'  => wp_trim_words($summary, 20),
+                    'url'      => $url,
+                    'source'   => 'archive',
+                    'resource' => 'item',
+                ]);
             }
         }
 
@@ -296,6 +342,7 @@ final class Ravenkey_Archive_Bridge {
             'results' => $results,
             'total'   => count($results),
             'query'   => $q,
+            'scope'   => $archiveOnly ? 'archive' : 'all',
         ]);
     }
 
@@ -307,9 +354,10 @@ final class Ravenkey_Archive_Bridge {
         if (current_user_can('manage_options')) {
             return true;
         }
-        // Allow requests with the bridge API key in the X-Ravenkey-Key header
-        $provided = trim((string) $request->get_header('x_ravenkey_key'));
-        $expected = trim((string) $this->get_options()['api_key_credential']);
+
+        // Non-admin purge requests must use a dedicated purge key.
+        $provided = trim((string) $request->get_header('x_ravenkey_purge_key'));
+        $expected = $this->get_purge_api_key($this->get_options());
         return $expected !== '' && hash_equals($expected, $provided);
     }
 
@@ -1603,6 +1651,15 @@ final class Ravenkey_Archive_Bridge {
         return $publishCredential !== '' ? $publishCredential : trim((string) ($options['api_key_credential'] ?? ''));
     }
 
+    private function get_purge_api_key(array $options): string {
+        $envValue = trim((string) getenv('RAVENKEY_PURGE_API_KEY'));
+        if ($envValue !== '') {
+            return $envValue;
+        }
+
+        return trim((string) ($options['purge_api_key'] ?? ''));
+    }
+
     private static function default_options(): array {
         return [
             'api_base_url' => '',
@@ -1616,6 +1673,7 @@ final class Ravenkey_Archive_Bridge {
             'api_key_credential' => '',
             'publish_api_key_identity' => '',
             'publish_api_key_credential' => '',
+            'purge_api_key' => '',
             'mobile_request_email' => 'info@ravenkey.org',
             'mobile_token_ttl' => 43200,
         ];

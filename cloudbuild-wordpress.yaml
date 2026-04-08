@@ -4,6 +4,8 @@ steps:
       - build
       - -f
       - docker/wordpress/Dockerfile
+      - --build-arg
+      - WORDPRESS_BASE_IMAGE=${_WORDPRESS_BASE_IMAGE}
       - -t
       - ${_IMAGE}
       - -t

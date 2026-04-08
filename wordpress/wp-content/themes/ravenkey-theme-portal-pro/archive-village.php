@@ -1,6 +1,6 @@
 <?php get_header(); ?>
 <main>
-  <section class="page-hero">
+  <section class="page-hero village-index-hero">
     <div class="wrap">
       <span class="kicker">Village archive</span>
       <h1>Villages</h1>
@@ -8,8 +8,8 @@
     </div>
   </section>
   <section class="section">
-    <div class="wrap">
-      <div class="portal-grid">
+    <div class="wrap village-index-wrap">
+      <div class="portal-grid village-index-grid">
         <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
           <?php $portal_url = ravenkey_get_meta(get_the_ID(), 'ravenkey_portal_url', get_permalink()); ?>
           <article class="village-card">

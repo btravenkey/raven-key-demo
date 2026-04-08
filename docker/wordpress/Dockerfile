@@ -1,4 +1,5 @@
-FROM wordpress:php8.2-apache
+ARG WORDPRESS_BASE_IMAGE=wordpress:php8.2-apache
+FROM ${WORDPRESS_BASE_IMAGE}
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

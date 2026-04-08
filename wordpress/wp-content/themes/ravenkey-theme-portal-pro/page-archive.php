@@ -1,9 +1,11 @@
 <?php
 /* Template Name: Archive Gateway */
-get_header(); ?>
+get_header();
+$has_archive_sidebar = is_active_sidebar('archive-sidebar');
+?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
+  <section class="page-hero archive-gateway-hero">
+    <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive gateway</span>
       <h1><?php the_title(); ?></h1>
       <p>This page connects the public Ravenkey portal to the archive, giving visitors a clear path from village context into searchable records and published collections.</p>
@@ -11,9 +13,9 @@ get_header(); ?>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="card" style="margin-bottom: 1.5rem;">
+  <section class="section archive-gateway-main">
+    <div class="wrap archive-gateway-shell">
+      <div class="card archive-search-card">
         <h2>Search the Archive</h2>
         <p>Search across the public archive or move directly into recent community collections and published records.</p>
         <?php echo do_shortcode('[ravenkey_omeka_search_form placeholder="Search the Ravenkey archive" button="Search Archive"]'); ?>
@@ -23,13 +25,16 @@ get_header(); ?>
         </div>
       </div>
 
-      <?php ravenkey_render_archive_grid(); ?>
+      <div class="archive-gateway-grid">
+        <?php ravenkey_render_archive_grid(); ?>
+      </div>
     </div>
   </section>
 
   <section class="section feature-band">
-    <div class="wrap split-layout">
-      <div class="card">
+    <div class="wrap archive-gateway-shell">
+      <div class="<?php echo $has_archive_sidebar ? 'split-layout archive-gateway-layout' : 'archive-gateway-layout archive-gateway-layout-single'; ?>">
+      <div class="card archive-gateway-story">
         <h2>How the archive fits into Ravenkey</h2>
         <p>Ravenkey provides public-facing context and navigation, while the archive provides the structured layer for records, collections, metadata, and search.</p>
         <ul class="list">
@@ -42,8 +47,11 @@ get_header(); ?>
         <hr style="margin: 2rem 0; opacity: 0.1;">
         <?php echo do_shortcode('[ravenkey_omeka_items limit="4" heading="Recently Added to the Archive"]'); ?>
       </div>
-      <div class="sidebar-stack">
+      <?php if ($has_archive_sidebar) : ?>
+      <aside class="sidebar-stack archive-gateway-side">
         <?php dynamic_sidebar( 'archive-sidebar' ); ?>
+      </aside>
+      <?php endif; ?>
       </div>
     </div>
   </section>

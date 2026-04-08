@@ -23,7 +23,15 @@ $this->headMeta()->setName('twitter:title', $title . ' · ' . $siteTitle);
 
 // Created timestamp
 $created = $item->created();
-$createdFormatted = $created ? date('F j, Y', strtotime((string) $created)) : '';
+$createdFormatted = '';
+if ($created instanceof DateTimeInterface) {
+    $createdFormatted = $created->format('F j, Y');
+} elseif (is_scalar($created) && $created !== '') {
+    $createdTimestamp = strtotime((string) $created);
+    if ($createdTimestamp !== false) {
+        $createdFormatted = date('F j, Y', $createdTimestamp);
+    }
+}
 
 $placeholderImages = [
     8 => 'img/placeholders/newsletter.svg',

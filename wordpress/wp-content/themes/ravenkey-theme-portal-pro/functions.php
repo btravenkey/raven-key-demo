@@ -207,6 +207,7 @@ function ravenkey_get_bridge_options() {
     $defaults = array(
         'api_base_url' => '',
         'site_slug' => 'archive',
+        'village_key_property_term' => 'dcterms:identifier',
     );
     $parsed = wp_parse_args($options, $defaults);
     if (getenv('OMEKA_URL')) {
@@ -268,6 +269,54 @@ function ravenkey_seed_notice() {
         echo '<div class="notice"><strong>Theme note:</strong> Create pages with these slugs to unlock templates and navigation targets: <code>about</code>, <code>archive</code>, <code>oral-histories</code>, <code>photographs</code>, <code>language</code>, <code>documents</code>, and <code>contact</code>. Add villages under the custom post type <strong>Villages</strong>.</div>';
     }
 }
+
+function ravenkey_required_public_pages(): array {
+    return [
+        'about' => 'About',
+        'villages' => 'Villages',
+        'archive' => 'Archive',
+        'submit' => 'Submit a Record',
+        'contact' => 'Contact',
+        'funding-partnerships' => 'Funding & Partnerships',
+        'privacy' => 'Privacy Notice',
+        'terms' => 'Terms of Use',
+        'accessibility' => 'Accessibility',
+        'cultural-use-policy' => 'Cultural Use Policy',
+    ];
+}
+
+function ravenkey_missing_public_pages(): array {
+    $missing = [];
+    foreach (ravenkey_required_public_pages() as $slug => $label) {
+        $page = get_page_by_path($slug);
+        if (!$page || $page->post_status !== 'publish') {
+            $missing[$slug] = $label;
+        }
+    }
+    return $missing;
+}
+
+function ravenkey_missing_pages_admin_notice(): void {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if (!is_admin()) {
+        return;
+    }
+
+    $missing = ravenkey_missing_public_pages();
+    if (empty($missing)) {
+        return;
+    }
+
+    $pairs = [];
+    foreach ($missing as $slug => $label) {
+        $pairs[] = sprintf('%s (<code>%s</code>)', esc_html($label), esc_html($slug));
+    }
+
+    echo '<div class="notice notice-warning"><p><strong>Ravenkey page parity:</strong> Missing published pages required for full footer/navigation parity: ' . implode(', ', $pairs) . '.</p></div>';
+}
+add_action('admin_notices', 'ravenkey_missing_pages_admin_notice');
 
 function ravenkey_widgets_init() {
     register_sidebar(array(
@@ -410,7 +459,11 @@ function ravenkey_get_archive_item_count_label(string $village_key): string {
     // Returns a formatted count string from the REST API for display on village pages
     $options   = ravenkey_get_bridge_options();
     $api_base  = rtrim($options['api_base_url'], '/');
+    $village_key = sanitize_title($village_key);
     if ($api_base === '') {
+        return '';
+    }
+    if ($village_key === '') {
         return '';
     }
     $cache_key  = 'rk_item_count_' . sanitize_key($village_key);
@@ -418,7 +471,15 @@ function ravenkey_get_archive_item_count_label(string $village_key): string {
     if ($cached !== false) {
         return (string) $cached;
     }
-    $url     = $api_base . '/api/items?per_page=1&page=1';
+    $property_term = trim((string) ($options['village_key_property_term'] ?? 'dcterms:identifier'));
+    $url = add_query_arg([
+        'per_page' => 1,
+        'page' => 1,
+        'property[0][joiner]' => 'and',
+        'property[0][property]' => $property_term,
+        'property[0][type]' => 'eq',
+        'property[0][text]' => $village_key,
+    ], $api_base . '/api/items');
     $response = wp_remote_get($url, ['timeout' => 5]);
     if (is_wp_error($response)) {
         return '';
