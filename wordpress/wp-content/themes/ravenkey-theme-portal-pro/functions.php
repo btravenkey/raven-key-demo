@@ -205,6 +205,12 @@ function ravenkey_render_archive_grid() {
     echo '</div>';
 }
 
+function ravenkey_seed_notice() {
+    if (current_user_can('manage_options')) {
+        echo '<div class="notice"><strong>Theme note:</strong> Create pages with these slugs to unlock templates and navigation targets: <code>about</code>, <code>archive</code>, <code>oral-histories</code>, <code>photographs</code>, <code>language</code>, <code>documents</code>, and <code>contact</code>. Add villages under the custom post type <strong>Villages</strong>.</div>';
+    }
+}
+
 function ravenkey_widgets_init() {
     register_sidebar(array(
         'name'          => __('Archive Sidebar', 'ravenkey'),
