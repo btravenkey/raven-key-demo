@@ -615,26 +615,29 @@ dd {
 }
 
 .site-footer {
-  padding: 44px 0 52px;
-  border-top: 1px solid var(--rk-line);
+  padding: 24px 0 32px;
   color: #a8b9cb;
-}
-
-.footer-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  border-top: 1px solid var(--rk-line);
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, .8fr));
+  gap: 28px;
   align-items: start;
 }
 
-.footer-grid-compact {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-title {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--rk-text);
 }
 
 .footer-heading {
@@ -656,6 +659,21 @@ dd {
 .footer-list a,
 .footer-contact a {
   color: #d3deea;
+}
+
+.footer-list a:hover,
+.footer-contact a:hover {
+  color: var(--rk-accent-strong);
+}
+
+.footer-meta {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
 .footer-list a:hover,
@@ -848,5 +866,112 @@ button {
 
   .footer-meta {
     flex-direction: column;
+  }
+}
+
+/* #8 Archive item breadcrumb bar — quick win: Back to Portal */
+.archive-breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+  margin-bottom: 8px;
+  font-size: .88rem;
+}
+
+.archive-back-portal,
+.archive-back-browse {
+  color: var(--rk-muted);
+  text-decoration: none;
+  transition: color .15s ease;
+}
+
+.archive-back-portal:hover,
+.archive-back-browse:hover {
+  color: var(--rk-accent-strong);
+}
+
+.archive-breadcrumb-sep {
+  color: var(--rk-line-strong);
+}
+
+/* #8 Human-readable timestamp on item detail */
+.archive-item-timestamp {
+  margin: 8px 0 0;
+  font-size: .82rem;
+  color: var(--rk-muted);
+  font-style: italic;
+}
+
+/* #8 Bottom "Back to Portal" nav on item detail page */
+.archive-item-footer-nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 24px 0 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--rk-line);
+}
+
+/* #11 Omeka Print Stylesheet */
+@media print {
+  .site-header,
+  .site-footer,
+  .archive-breadcrumb-bar,
+  .archive-item-footer-nav,
+  .site-header-actions,
+  .archive-toolbar,
+  .search-filters,
+  .pagination {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 12pt;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: .8em;
+    color: #444;
+  }
+
+  a[href^="#"]::after,
+  a[href^="javascript"]::after {
+    content: "";
+  }
+
+  .wrap {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .archive-hero {
+    display: block;
+    page-break-inside: avoid;
+  }
+
+  .archive-hero-copy h1 {
+    font-size: 20pt;
+  }
+
+  .archive-shell,
+  .archive-resource-shell,
+  .archive-info-card {
+    border: 1px solid #ccc;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 12pt;
+  }
+
+  .values dt {
+    font-weight: bold;
   }
 }

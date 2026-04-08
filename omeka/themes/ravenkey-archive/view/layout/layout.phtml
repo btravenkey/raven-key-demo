@@ -13,9 +13,19 @@ $this->headMeta()->setCharset('utf-8');
 $this->headMeta()->appendName('viewport', 'width=device-width, initial-scale=1');
 $this->headTitle($siteTitle)->setSeparator(' · ');
 $this->headTitle()->append('Archive');
-$this->headLink()->prependStylesheet($this->assetUrl('css/style.css'));
+$this->headLink()->prependStylesheet($this->assetUrl('css/style.css') . '?v=1.3.0');
 $this->headLink()->prependStylesheet($this->assetUrl('css/iconfonts.css', 'Omeka'));
 $this->headLink()->prependStylesheet('//fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+// #15 GA4 Analytics
+$ga4Id = getenv('GA4_MEASUREMENT_ID') ?: '';
+if ($ga4Id !== '') {
+    $this->headScript()->appendScript(
+        "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" . $this->escapeJs($ga4Id) . "',{'anonymize_ip':true});"
+    );
+    $this->headScript()->prependFile('https://www.googletagmanager.com/gtag/js?id=' . $this->escapeHtmlAttr($ga4Id), 'text/javascript', ['async' => true]);
+}
+
 $this->headScript()->prependFile($this->assetUrl('js/global.js', 'Omeka'));
 $this->headScript()->prependFile($this->assetUrl('vendor/jquery/jquery.min.js', 'Omeka'));
 
@@ -55,7 +65,7 @@ $this->trigger('view.layout');
                 <nav class="site-nav" aria-label="<?php echo $escape($this->translate('Primary')); ?>">
                     <?php echo $site->publicNav()->menu()->renderMenu(null, ['maxDepth' => $navDepth ? $navDepth - 1 : null]); ?>
                 </nav>
-                <a class="portal-link" href="<?php echo $escape($portalArchiveUrl); ?>">
+                <a class="portal-link" href="<?php echo $escape($portalArchiveUrl); ?>" rel="noopener noreferrer">
                     <?php echo $escape($this->translate('Portal Archive')); ?>
                 </a>
             </div>
@@ -76,28 +86,45 @@ $this->trigger('view.layout');
         </div>
     </main>
     <footer class="site-footer">
-        <div class="wrap footer-inner">
-            <div class="footer-grid footer-grid-compact">
-                <div class="footer-contact">
-                    <p class="footer-heading">Contact</p>
-                    <p class="small"><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
-                    <p class="small"><a href="tel:+19074447150">907-444-7150</a></p>
-                    <p class="small"><a href="tel:+19072901400">907-290-1400</a></p>
-                </div>
-                <div class="footer-links">
-                    <p class="footer-heading">Legal</p>
-                    <ul class="footer-list">
-                        <li><a href="<?php echo $escape($portalHomeUrl . 'privacy/'); ?>">Privacy Notice</a></li>
-                        <li><a href="<?php echo $escape($portalHomeUrl . 'terms/'); ?>">Terms of Use</a></li>
-                        <li><a href="<?php echo $escape($portalHomeUrl . 'accessibility/'); ?>">Accessibility</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-meta">
-                <p class="small">© <?php echo date('Y'); ?> <?php echo $escape($siteTitle); ?>. All rights reserved.</p>
-                <p class="small">Public portal content and archival materials may carry community-specific rights, permissions, and cultural use considerations.</p>
-            </div>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <p class="footer-title">Ravenkey</p>
+            <p class="small">A portal for tribal village history, oral histories, photographs, language materials, documents, and community memory.</p>
+            <p class="small">Built to begin with Nulato and expand community by community over time.</p>
+          </div>
+          <div class="footer-links">
+            <p class="footer-heading">Explore</p>
+            <ul class="footer-list">
+              <li><a href="<?php echo $escape($portalHomeUrl . 'about/'); ?>" rel="noopener noreferrer">About</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'villages/'); ?>" rel="noopener noreferrer">Villages</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'archive/'); ?>" rel="noopener noreferrer">Archive</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'contact/'); ?>" rel="noopener noreferrer">Contact</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'funding-partnerships/'); ?>" rel="noopener noreferrer">Funding &amp; Partnerships</a></li>
+            </ul>
+          </div>
+          <div class="footer-links">
+            <p class="footer-heading">Legal</p>
+            <ul class="footer-list">
+              <li><a href="<?php echo $escape($portalHomeUrl . 'privacy/'); ?>" rel="noopener noreferrer">Privacy Notice</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'terms/'); ?>" rel="noopener noreferrer">Terms of Use</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'accessibility/'); ?>" rel="noopener noreferrer">Accessibility</a></li>
+              <li><a href="<?php echo $escape($portalHomeUrl . 'cultural-use-policy/'); ?>" rel="noopener noreferrer">Cultural Use Policy</a></li>
+            </ul>
+          </div>
+          <div class="footer-contact">
+            <p class="footer-heading">Contact</p>
+            <p class="small"><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
+            <p class="small"><a href="tel:+19074447150">907-444-7150</a></p>
+            <p class="small"><a href="tel:+19072901400">907-290-1400</a></p>
+            <p class="small">For partnerships, archival stewardship, metadata review, and public history collaboration.</p>
+          </div>
         </div>
+        <div class="footer-meta">
+          <p class="small">© <?php echo date('Y'); ?> <?php echo $escape($siteTitle); ?>. All rights reserved.</p>
+          <p class="small">Public portal content and archival materials may carry community-specific rights, permissions, and cultural use considerations.</p>
+        </div>
+      </div>
     </footer>
 </div>
 </body>

@@ -103,5 +103,43 @@
       </div>
     </div>
   </section>
+
+  <!-- #6 Dynamic "Recently Added" section — fetches live from archive API -->
+  <section class="section" id="recently-added">
+    <div class="wrap">
+      <h2>Recently added to the archive</h2>
+      <p class="lead">The latest records, photographs, oral histories, and documents added to the Nulato Archive.</p>
+      <div class="archive-grid recently-added-grid" id="rk-recent-items">
+        <div class="rk-skeleton-card"></div>
+        <div class="rk-skeleton-card"></div>
+        <div class="rk-skeleton-card"></div>
+        <div class="rk-skeleton-card"></div>
+      </div>
+      <div style="margin-top:24px">
+        <a class="btn btn-secondary" href="<?php echo esc_url(ravenkey_get_archive_url() . '/item'); ?>">Browse all archive records</a>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var grid = document.getElementById('rk-recent-items');
+    if (!grid) return;
+    fetch(<?php echo json_encode(rest_url('ravenkey/v1/search') . '?q=nulato&limit=4'); ?>)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var items = (data.results || []).filter(function(r){ return r.source === 'archive'; }).slice(0, 4);
+        if (items.length === 0) { grid.parentElement.parentElement.style.display = 'none'; return; }
+        grid.innerHTML = items.map(function(item){
+          return '<article class="archive-card">' +
+            '<h3><a href="' + escHtml(item.url) + '" rel="noopener noreferrer">' + escHtml(item.title) + '</a></h3>' +
+            '<p>' + escHtml(item.excerpt || item.type || 'Archive record') + '</p>' +
+            '<a class="rk-view-archive-link" href="' + escHtml(item.url) + '" rel="noopener noreferrer">View in Archive →</a>' +
+            '</article>';
+        }).join('');
+      })
+      .catch(function(){ grid.parentElement.parentElement.style.display = 'none'; });
+    function escHtml(s){ var d = document.createElement('div'); d.appendChild(document.createTextNode(String(s))); return d.innerHTML; }
+  })();
+  </script>
 </main>
 <?php get_footer(); ?>

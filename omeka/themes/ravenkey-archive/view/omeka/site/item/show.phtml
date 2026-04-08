@@ -10,6 +10,21 @@ $valueLang = $filterLocale ? [$lang, ''] : null;
 $title = $item->displayTitle(null, $valueLang);
 $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
+
+// #9 OG tags for archive item
+$siteTitle = isset($site) ? $site->title() : 'Nulato Archive';
+$portalHomeUrl = rtrim(getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org', '/') . '/';
+$itemDescription = strip_tags((string) $item->displayDescription());
+$this->headMeta()->setProperty('og:title', $title . ' · ' . $siteTitle);
+$this->headMeta()->setProperty('og:description', $itemDescription ?: 'Archive record in the Ravenkey digital archive.');
+$this->headMeta()->setProperty('og:type', 'article');
+$this->headMeta()->setName('twitter:card', 'summary_large_image');
+$this->headMeta()->setName('twitter:title', $title . ' · ' . $siteTitle);
+
+// Created timestamp
+$created = $item->created();
+$createdFormatted = $created ? date('F j, Y', strtotime((string) $created)) : '';
+
 $placeholderImages = [
     8 => 'img/placeholders/newsletter.svg',
     7 => 'img/placeholders/audio-index.svg',
@@ -28,11 +43,29 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
 }
 ?>
 
+<!-- Quick Win: Back to Portal + Browse navigation bar -->
+<div class="archive-breadcrumb-bar">
+  <a href="<?php echo $escape($portalHomeUrl . 'archive/'); ?>" class="archive-back-portal" rel="noopener noreferrer">
+    ← Portal Archive
+  </a>
+  <span class="archive-breadcrumb-sep">·</span>
+  <a href="<?php echo $escape($browseUrl); ?>" class="archive-back-browse">
+    Browse all items
+  </a>
+</div>
+
 <section class="archive-hero archive-hero-item">
     <div class="archive-hero-copy">
         <span class="archive-kicker"><?php echo $translate('Archive record'); ?></span>
         <h1><?php echo $escape($title); ?></h1>
-        <p><?php echo $translate('Item-level description, media, and linked resources in a reading layout that stays visually aligned with the rest of Ravenkey.'); ?></p>
+        <?php if ($itemDescription): ?>
+        <p><?php echo $escape(mb_substr(strip_tags($itemDescription), 0, 200)); ?></p>
+        <?php else: ?>
+        <p><?php echo $translate('Item-level description, media, and linked resources.'); ?></p>
+        <?php endif; ?>
+        <?php if ($createdFormatted): ?>
+        <p class="archive-item-timestamp">Added <?php echo $escape($createdFormatted); ?></p>
+        <?php endif; ?>
     </div>
     <aside class="archive-hero-panel archive-hero-panel-compact">
         <?php if ($heroMedia): ?>
@@ -43,7 +76,7 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
         <div class="archive-panel-card">
             <span class="archive-panel-label"><?php echo $translate('Record type'); ?></span>
             <h2><?php echo $translate('Item'); ?></h2>
-            <p><?php echo $translate('Use this page for media, metadata, linked resources, and collection context without dropping into a default system view.'); ?></p>
+            <p><?php echo $translate('Use this page for media, metadata, linked resources, and collection context.'); ?></p>
         </div>
         <?php endif; ?>
     </aside>
@@ -61,3 +94,16 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
         <?php $this->trigger('view.show.after'); ?>
     </div>
 </section>
+
+<!-- Quick Win: Back to Portal CTA at bottom of record -->
+<div class="archive-item-footer-nav">
+  <a href="<?php echo $escape($portalHomeUrl . 'villages/'); ?>" class="archive-btn archive-btn-secondary" rel="noopener noreferrer">
+    ← Back to Villages
+  </a>
+  <a href="<?php echo $escape($browseUrl); ?>" class="archive-btn archive-btn-secondary">
+    Browse more records
+  </a>
+  <a href="<?php echo $escape($portalHomeUrl . 'contact/'); ?>" class="archive-btn archive-btn-primary" rel="noopener noreferrer">
+    Contact Ravenkey
+  </a>
+</div>

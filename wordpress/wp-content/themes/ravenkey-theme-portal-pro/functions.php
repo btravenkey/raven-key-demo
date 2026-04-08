@@ -52,6 +52,64 @@ function ravenkey_print_favicon_tags() {
 }
 add_action('wp_head', 'ravenkey_print_favicon_tags', 1);
 
+// #9 Open Graph / Social Sharing Meta Tags
+function ravenkey_print_og_tags() {
+    $site_name  = get_bloginfo('name');
+    $site_url   = home_url('/');
+    $default_img = get_template_directory_uri() . '/assets/ravenkey-og-default.png';
+
+    if (is_singular()) {
+        $post       = get_queried_object();
+        $title      = esc_attr(get_the_title($post));
+        $desc       = esc_attr(
+            $post->post_excerpt
+                ? wp_trim_words($post->post_excerpt, 30)
+                : wp_trim_words(wp_strip_all_tags($post->post_content), 30)
+        );
+        $url        = esc_url(get_permalink($post));
+        $img        = has_post_thumbnail($post) ? esc_url(get_the_post_thumbnail_url($post, 'large')) : $default_img;
+    } else {
+        $title = esc_attr($site_name . ' — Village history, archival access, and community memory');
+        $desc  = esc_attr('Ravenkey connects village storytelling with searchable archival records, beginning with Nulato and expanding community by community.');
+        $url   = esc_url($site_url);
+        $img   = $default_img;
+    }
+
+    $og = [
+        'og:type'               => 'website',
+        'og:site_name'          => esc_attr($site_name),
+        'og:title'              => $title,
+        'og:description'        => $desc,
+        'og:url'                => $url,
+        'og:image'              => $img,
+        'og:image:width'        => '1200',
+        'og:image:height'       => '630',
+        'twitter:card'          => 'summary_large_image',
+        'twitter:title'         => $title,
+        'twitter:description'   => $desc,
+        'twitter:image'         => $img,
+    ];
+    if (!is_singular('page') || get_post_field('post_name') !== 'home') {
+        echo '<meta name="description" content="' . $desc . '">' . "\n";
+    }
+    foreach ($og as $property => $content) {
+        $attr = str_starts_with($property, 'twitter:') ? 'name' : 'property';
+        echo '<meta ' . $attr . '="' . esc_attr($property) . '" content="' . $content . '">' . "\n";
+    }
+}
+add_action('wp_head', 'ravenkey_print_og_tags', 5);
+
+// #10 Canonical URL meta tag
+function ravenkey_print_canonical() {
+    if (is_singular()) {
+        echo '<link rel="canonical" href="' . esc_url(get_permalink()) . '">' . "\n";
+    } elseif (is_front_page()) {
+        echo '<link rel="canonical" href="' . esc_url(home_url('/')) . '">' . "\n";
+    }
+}
+add_action('wp_head', 'ravenkey_print_canonical', 6);
+
+
 function ravenkey_register_village_cpt() {
     $labels = array(
         'name' => 'Villages',
@@ -223,4 +281,151 @@ function ravenkey_widgets_init() {
     ));
 }
 add_action('widgets_init', 'ravenkey_widgets_init');
+
+// #10 Structured Data / JSON-LD Schema.org
+function ravenkey_print_structured_data() {
+    $site_name = get_bloginfo('name');
+    $site_url  = home_url('/');
+
+    if (is_singular('village')) {
+        $post  = get_queried_object();
+        $name  = get_the_title($post);
+        $desc  = get_the_excerpt($post) ?: get_bloginfo('description');
+        $schema = [
+            '@context'    => 'https://schema.org',
+            '@type'       => 'CivicStructure',
+            'name'        => $name,
+            'description' => wp_strip_all_tags($desc),
+            'url'         => get_permalink($post),
+            'isPartOf'    => [
+                '@type' => 'WebSite',
+                'name'  => $site_name,
+                'url'   => $site_url,
+            ],
+        ];
+    } elseif (is_front_page()) {
+        $schema = [
+            '@context'    => 'https://schema.org',
+            '@type'       => ['WebSite', 'ArchiveOrganization'],
+            'name'        => $site_name,
+            'url'         => $site_url,
+            'description' => 'A public portal for tribal village history, oral histories, photographs, language materials, and community memory.',
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => [
+                    '@type'       => 'EntryPoint',
+                    'urlTemplate' => rest_url('ravenkey/v1/search') . '?q={search_term_string}',
+                ],
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    } else {
+        return;
+    }
+
+    echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+}
+add_action('wp_head', 'ravenkey_print_structured_data', 8);
+
+// #15 Google Analytics 4 — reads GA4 Measurement ID from WP option or env var
+function ravenkey_print_ga4() {
+    $ga4_id = get_option('ravenkey_ga4_measurement_id', '');
+    if ($ga4_id === '' && getenv('GA4_MEASUREMENT_ID')) {
+        $ga4_id = getenv('GA4_MEASUREMENT_ID');
+    }
+    if ($ga4_id === '') {
+        return; // No GA4 ID configured, skip
+    }
+    $ga4_id = esc_attr($ga4_id);
+    echo '<!-- #15 Google Analytics 4 -->' . "\n";
+    echo '<script async src="https://www.googletagmanager.com/gtag/js?id=' . $ga4_id . '" rel="noopener noreferrer"></script>' . "\n";
+    echo '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',\'' . $ga4_id . '\',{\'anonymize_ip\':true});</script>' . "\n";
+}
+add_action('wp_head', 'ravenkey_print_ga4', 2);
+
+// #12 Multi-Village Onboarding: helper to get all registered villages
+function ravenkey_get_all_villages(int $limit = -1): array {
+    $query = new WP_Query([
+        'post_type'      => 'village',
+        'post_status'    => 'publish',
+        'posts_per_page' => $limit,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+    ]);
+    $villages = [];
+    foreach ($query->posts as $post) {
+        $villages[] = [
+            'id'          => $post->ID,
+            'title'       => $post->post_title,
+            'slug'        => $post->post_name,
+            'url'         => get_permalink($post),
+            'village_key' => ravenkey_get_village_key($post->ID),
+            'status'      => ravenkey_get_meta($post->ID, 'ravenkey_status', 'Draft'),
+            'excerpt'     => get_the_excerpt($post),
+        ];
+    }
+    wp_reset_postdata();
+    return $villages;
+}
+
+// #12 Validate village onboarding: checks that all required meta fields are set
+function ravenkey_validate_village_onboarding(int $post_id): array {
+    $errors = [];
+    $required_meta = [
+        'ravenkey_village_key'  => 'Village Key (used for archive filtering)',
+        'ravenkey_status'       => 'Status (Live / Featured / Draft)',
+    ];
+    foreach ($required_meta as $key => $label) {
+        if (get_post_meta($post_id, $key, true) === '') {
+            $errors[] = "Missing: $label ($key)";
+        }
+    }
+    return $errors;
+}
+
+// #12 Admin notice: warn when village is missing required onboarding fields
+function ravenkey_village_onboarding_admin_notice(): void {
+    $screen = get_current_screen();
+    if (!$screen || $screen->post_type !== 'village' || $screen->base !== 'post') {
+        return;
+    }
+    $post_id = absint($_GET['post'] ?? 0);
+    if ($post_id < 1) {
+        return;
+    }
+    $errors = ravenkey_validate_village_onboarding($post_id);
+    if (empty($errors)) {
+        return;
+    }
+    echo '<div class="notice notice-warning"><p><strong>Village onboarding incomplete:</strong></p><ul>';
+    foreach ($errors as $err) {
+        echo '<li>' . esc_html($err) . '</li>';
+    }
+    echo '</ul><p>Add the missing fields to enable full archive integration.</p></div>';
+}
+add_action('admin_notices', 'ravenkey_village_onboarding_admin_notice');
+
+// Quick Win: item count helper for village pages (used in templates)
+function ravenkey_get_archive_item_count_label(string $village_key): string {
+    // Returns a formatted count string from the REST API for display on village pages
+    $options   = ravenkey_get_bridge_options();
+    $api_base  = rtrim($options['api_base_url'], '/');
+    if ($api_base === '') {
+        return '';
+    }
+    $cache_key  = 'rk_item_count_' . sanitize_key($village_key);
+    $cached     = get_transient($cache_key);
+    if ($cached !== false) {
+        return (string) $cached;
+    }
+    $url     = $api_base . '/api/items?per_page=1&page=1';
+    $response = wp_remote_get($url, ['timeout' => 5]);
+    if (is_wp_error($response)) {
+        return '';
+    }
+    $total = wp_remote_retrieve_header($response, 'omeka-s-total-results');
+    $label = $total ? number_format((int) $total) . ' records' : '';
+    set_transient($cache_key, $label, 300);
+    return $label;
+}
 ?>

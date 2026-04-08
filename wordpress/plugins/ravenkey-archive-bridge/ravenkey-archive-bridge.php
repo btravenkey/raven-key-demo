@@ -208,7 +208,123 @@ final class Ravenkey_Archive_Bridge {
             'callback' => [$this, 'handle_mobile_review_approve'],
             'permission_callback' => '__return_true',
         ]);
+
+        // #1 Unified Search: query both WordPress pages/villages AND Omeka items
+        register_rest_route('ravenkey/v1', '/search', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_unified_search'],
+            'permission_callback' => '__return_true',
+            'args' => [
+                'q' => [
+                    'required' => true,
+                    'sanitize_callback' => 'sanitize_text_field',
+                ],
+                'limit' => [
+                    'default' => 8,
+                    'sanitize_callback' => 'absint',
+                ],
+            ],
+        ]);
+
+        // #4 Cache Invalidation: Omeka webhook or admin can call this to purge transient cache
+        register_rest_route('ravenkey/v1', '/purge-cache', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_purge_cache'],
+            'permission_callback' => [$this, 'verify_purge_cache_request'],
+        ]);
     }
+
+    /**
+     * #1 Unified Search handler — queries WordPress (pages, villages) and Omeka items.
+     */
+    public function handle_unified_search(WP_REST_Request $request) {
+        $q     = trim((string) $request->get_param('q'));
+        $limit = min(20, max(1, (int) $request->get_param('limit')));
+
+        if ($q === '') {
+            return rest_ensure_response(['results' => [], 'total' => 0]);
+        }
+
+        $results = [];
+
+        // Search WordPress posts (pages, villages)
+        $wp_query = new WP_Query([
+            's'              => $q,
+            'post_type'      => ['page', 'village'],
+            'posts_per_page' => $limit,
+            'post_status'    => 'publish',
+        ]);
+        foreach ($wp_query->posts as $post) {
+            $results[] = [
+                'type'    => $post->post_type,
+                'title'   => $post->post_title,
+                'excerpt' => wp_trim_words($post->post_excerpt ?: $post->post_content, 20),
+                'url'     => get_permalink($post),
+                'source'  => 'portal',
+            ];
+        }
+        wp_reset_postdata();
+
+        // Search Omeka items via the archive API
+        $omeka_items = $this->request('items', [
+            'fulltext_search' => $q,
+            'per_page'        => $limit,
+            'sort_by'         => 'created',
+            'sort_order'      => 'desc',
+        ]);
+
+        if (!is_wp_error($omeka_items)) {
+            foreach ($omeka_items as $item) {
+                $title   = $this->extract_value($item, 'dcterms:title');
+                $summary = $this->extract_value($item, 'dcterms:description');
+                $type    = $this->extract_value($item, 'dcterms:type');
+                $url     = $this->get_resource_url($item);
+                if ($title === '' || $url === '#') {
+                    continue;
+                }
+                $results[] = [
+                    'type'    => $type ?: 'Archive Item',
+                    'title'   => $title,
+                    'excerpt' => wp_trim_words($summary, 20),
+                    'url'     => $url,
+                    'source'  => 'archive',
+                ];
+            }
+        }
+
+        return rest_ensure_response([
+            'results' => $results,
+            'total'   => count($results),
+            'query'   => $q,
+        ]);
+    }
+
+    /**
+     * #4 Cache Invalidation: verify the purge request before clearing.
+     */
+    public function verify_purge_cache_request(WP_REST_Request $request): bool {
+        // Allow admins
+        if (current_user_can('manage_options')) {
+            return true;
+        }
+        // Allow requests with the bridge API key in the X-Ravenkey-Key header
+        $provided = trim((string) $request->get_header('x_ravenkey_key'));
+        $expected = trim((string) $this->get_options()['api_key_credential']);
+        return $expected !== '' && hash_equals($expected, $provided);
+    }
+
+    /**
+     * #4 Cache Invalidation handler — clears all Ravenkey archive transients.
+     */
+    public function handle_purge_cache(WP_REST_Request $request) {
+        $this->clear_archive_cache();
+        return rest_ensure_response([
+            'purged' => true,
+            'message' => 'Ravenkey archive cache cleared.',
+            'timestamp' => gmdate('c'),
+        ]);
+    }
+
 
     public function enqueue_assets(): void {
         wp_register_style(
