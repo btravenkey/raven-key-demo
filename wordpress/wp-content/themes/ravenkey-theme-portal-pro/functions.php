@@ -205,9 +205,16 @@ function ravenkey_render_archive_grid() {
     echo '</div>';
 }
 
-function ravenkey_seed_notice() {
-    if (current_user_can('manage_options')) {
-        echo '<div class="notice"><strong>Theme note:</strong> Create pages with these slugs to unlock templates and navigation targets: <code>about</code>, <code>archive</code>, <code>oral-histories</code>, <code>photographs</code>, <code>language</code>, <code>documents</code>, and <code>contact</code>. Add villages under the custom post type <strong>Villages</strong>.</div>';
-    }
+function ravenkey_widgets_init() {
+    register_sidebar(array(
+        'name'          => __('Archive Sidebar', 'ravenkey'),
+        'id'            => 'archive-sidebar',
+        'description'   => __('Widgets in this area will be shown on the Archive Gateway page.', 'ravenkey'),
+        'before_widget' => '<div id="%1$s" class="card %2$s">',
+        'after_widget'  => '</div>',
+        'before_title'  => '<h3 class="widget-title">',
+        'after_title'   => '</h3>',
+    ));
 }
+add_action('widgets_init', 'ravenkey_widgets_init');
 ?>

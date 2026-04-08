@@ -41,18 +41,22 @@ get_header(); ?>
         <?php echo do_shortcode('[ravenkey_omeka_item_sets limit="6" heading="Published Community Collections"]'); ?>
       </div>
       <div class="sidebar-stack">
-        <div class="card">
-          <h3>Suggested links</h3>
-          <ul class="list">
-            <li><a href="<?php echo esc_url(ravenkey_get_archive_url()); ?>">Main archive</a></li>
-            <li><a href="<?php echo esc_url(home_url('/nulato/')); ?>">Nulato portal page</a></li>
-            <li><a href="<?php echo esc_url(ravenkey_get_archive_url() . '/item'); ?>">Archive search</a></li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Recent archive items</h3>
-          <?php echo do_shortcode('[ravenkey_omeka_items limit="6" heading="Recently Added to the Archive"]'); ?>
-        </div>
+        <?php if ( is_active_sidebar( 'archive-sidebar' ) ) : ?>
+            <?php dynamic_sidebar( 'archive-sidebar' ); ?>
+        <?php else : ?>
+            <div class="card">
+              <h3>Suggested links</h3>
+              <ul class="list">
+                <li><a href="<?php echo esc_url(ravenkey_get_archive_url()); ?>">Main archive</a></li>
+                <li><a href="<?php echo esc_url(home_url('/nulato/')); ?>">Nulato portal page</a></li>
+                <li><a href="<?php echo esc_url(ravenkey_get_archive_url() . '/item'); ?>">Archive search</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Recent archive items</h3>
+              <?php echo do_shortcode('[ravenkey_omeka_items limit="6" heading="Recently Added to the Archive"]'); ?>
+            </div>
+        <?php endif; ?>
       </div>
     </div>
   </section>
