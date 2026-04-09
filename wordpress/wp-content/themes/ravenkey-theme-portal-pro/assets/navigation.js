@@ -12,6 +12,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.remove('nav-open');
   };
 
+  var closeLoginDropdowns = function () {
+    var openDropdowns = document.querySelectorAll('.nav-login-dropdown[open]');
+    openDropdowns.forEach(function (dropdown) {
+      dropdown.removeAttribute('open');
+    });
+  };
+
   var openMenu = function () {
     toggle.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-open');
@@ -37,6 +44,26 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
       closeMenu();
+      closeLoginDropdowns();
+    }
+  });
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!(target instanceof Node)) {
+      return;
+    }
+
+    // Mobile/compact menu: close if click happens outside nav toggle + panel.
+    var menuOpen = panel.classList.contains('is-open');
+    if (menuOpen && !panel.contains(target) && !toggle.contains(target)) {
+      closeMenu();
+    }
+
+    // Header login/staff dropdown: close when clicking anywhere outside dropdown.
+    var dropdown = target instanceof Element ? target.closest('.nav-login-dropdown') : null;
+    if (!dropdown) {
+      closeLoginDropdowns();
     }
   });
 

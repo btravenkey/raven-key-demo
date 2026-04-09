@@ -34,6 +34,23 @@ It provides:
 - shortcodes for archive items, item sets, village showcases, and search handoff
 - item queries by canonical village key and record type
 
+## API credential model
+
+The bridge uses two Omeka API credential sets:
+
+- `api_key_identity` + `api_key_credential`: read operations
+- `publish_api_key_identity` + `publish_api_key_credential`: write operations (staff create/review + provisioning)
+
+Important:
+
+- publish operations no longer fall back to read keys
+- if publish keys are missing, the bridge returns a clear configuration error instead of an Omeka permission denial
+- deploy-time sync can populate these values from Secret Manager using:
+  - `RAVENKEY_READ_API_KEY_IDENTITY_SECRET_NAME`
+  - `RAVENKEY_READ_API_KEY_CREDENTIAL_SECRET_NAME`
+  - `RAVENKEY_PUBLISH_API_KEY_IDENTITY_SECRET_NAME`
+  - `RAVENKEY_PUBLISH_API_KEY_CREDENTIAL_SECRET_NAME`
+
 ### Shortcodes
 
 - `[ravenkey_omeka_items village_key="nulato" limit="6"]`

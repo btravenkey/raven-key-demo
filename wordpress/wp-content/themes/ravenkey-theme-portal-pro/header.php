@@ -158,6 +158,39 @@ $rk_is_staff_user = is_user_logged_in() && function_exists('ravenkey_current_use
 <?php endif; ?>
 <script>
 (function(){
+  function closeTransientFeedbackModals(){
+    var feedbackModals = document.querySelectorAll('.rk-feedback-modal');
+    feedbackModals.forEach(function(modal){
+      modal.classList.remove('is-open');
+      modal.setAttribute('hidden', '');
+    });
+    document.body.classList.remove('feedback-modal-open');
+  }
+
+  // When browser back/forward cache restores a page, clear stale transient
+  // success/error popups so users don't see old messages after navigation.
+  window.addEventListener('pageshow', function(event){
+    if (event && event.persisted) {
+      closeTransientFeedbackModals();
+    }
+  });
+  window.addEventListener('pagehide', function(){
+    closeTransientFeedbackModals();
+  });
+  // Defensive cleanup: browsers can restore DOM state aggressively across
+  // navigation paths, so close stale feedback modals on normal boot/focus too.
+  closeTransientFeedbackModals();
+  document.addEventListener('DOMContentLoaded', closeTransientFeedbackModals);
+  window.addEventListener('load', closeTransientFeedbackModals);
+  window.addEventListener('focus', closeTransientFeedbackModals);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) {
+      closeTransientFeedbackModals();
+    }
+  });
+  window.setTimeout(closeTransientFeedbackModals, 0);
+  window.setTimeout(closeTransientFeedbackModals, 250);
+
   var loginModal = document.querySelector('[data-login-modal]');
   var loginOpeners = document.querySelectorAll('[data-login-modal-open]');
   var loginClosers = document.querySelectorAll('[data-login-modal-close]');

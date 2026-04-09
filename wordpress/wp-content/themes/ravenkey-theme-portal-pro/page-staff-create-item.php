@@ -79,7 +79,15 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
           </div>
         </form>
-        <div id="rk-create-item-feedback" class="rk-staff-card" hidden></div>
+      </div>
+      <div class="rk-feedback-modal" id="rk-create-item-modal" data-rk-create-item-modal hidden>
+        <div class="rk-feedback-backdrop" data-rk-create-item-close></div>
+        <div class="rk-feedback-dialog rk-feedback-success" id="rk-create-item-dialog" role="dialog" aria-modal="true" aria-labelledby="rk-create-item-modal-title">
+          <button class="rk-feedback-close" id="rk-create-item-close-x" type="button" aria-label="Close message" data-rk-create-item-close>&times;</button>
+          <h2 id="rk-create-item-modal-title">Item created</h2>
+          <p id="rk-create-item-modal-body"></p>
+          <div class="cta-row" id="rk-create-item-modal-actions"></div>
+        </div>
       </div>
       <?php endif; ?>
     </div>
@@ -89,21 +97,72 @@ $rest_nonce = wp_create_nonce('wp_rest');
 <script>
 (function(){
   var form = document.getElementById('rk-create-item-form');
-  var feedback = document.getElementById('rk-create-item-feedback');
   var itemSetSelect = document.getElementById('rk-item-set-id');
   var templateSelect = document.getElementById('rk-item-template-id');
   var classSelect = document.getElementById('rk-item-class-id');
-  if (!form || !feedback || !itemSetSelect || !templateSelect || !classSelect) return;
+  var modal = document.getElementById('rk-create-item-modal');
+  var modalDialog = document.getElementById('rk-create-item-dialog');
+  var closeX = document.getElementById('rk-create-item-close-x');
+  var modalTitle = document.getElementById('rk-create-item-modal-title');
+  var modalBody = document.getElementById('rk-create-item-modal-body');
+  var modalActions = document.getElementById('rk-create-item-modal-actions');
+  if (!form || !itemSetSelect || !templateSelect || !classSelect || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
   var itemSetsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var classesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-classes')); ?>;
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
+  function openModal(kind, title, bodyHtml, actionsHtml){
+    modalDialog.classList.remove('rk-feedback-success', 'rk-feedback-error');
+    modalDialog.classList.add(kind === 'error' ? 'rk-feedback-error' : 'rk-feedback-success');
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml;
+    modalActions.innerHTML = actionsHtml || '<button type="button" class="btn btn-primary" data-rk-create-item-close>OK</button>';
+    modal.removeAttribute('hidden');
+    modal.classList.add('is-open');
+    document.body.classList.add('feedback-modal-open');
+  }
+  function closeModal(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('hidden', '');
+    document.body.classList.remove('feedback-modal-open');
+  }
+  // Force a clean initial state in case the browser restores page state on refresh.
+  closeModal();
+  modal.querySelectorAll('[data-rk-create-item-close]').forEach(function(el){
+    el.addEventListener('click', closeModal);
+  });
+  if (closeX) closeX.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){
+    var target = e.target;
+    if (target instanceof Element && target.closest('[data-rk-create-item-close]')) {
+      closeModal();
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+  window.addEventListener('pageshow', function(){
+    closeModal();
+  });
+  window.addEventListener('pagehide', function(){
+    closeModal();
+  });
+  window.addEventListener('load', function(){
+    closeModal();
+    window.setTimeout(closeModal, 0);
+    window.setTimeout(closeModal, 250);
+  });
 
   function loadCollections(){
-    fetch(itemSetsEndpoint, { credentials:'same-origin' })
-      .then(function(r){ if(!r.ok) throw new Error('load_failed'); return r.json(); })
+    fetch(itemSetsEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if(!r.ok) throw data || { message: 'Could not load collections.' };
+          return data;
+        });
+      })
       .then(function(data){
         var sets = (data && data.item_sets) ? data.item_sets : [];
         sets.forEach(function(set){
@@ -114,12 +173,19 @@ $rest_nonce = wp_create_nonce('wp_rest');
           itemSetSelect.appendChild(opt);
         });
       })
-      .catch(function(){});
+      .catch(function(err){
+        console.warn('Collections unavailable', err && err.message ? err.message : err);
+      });
   }
 
   function loadTemplates(){
-    fetch(templatesEndpoint, { credentials:'same-origin' })
-      .then(function(r){ if(!r.ok) throw new Error('load_failed'); return r.json(); })
+    fetch(templatesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if(!r.ok) throw data || { message: 'Could not load templates.' };
+          return data;
+        });
+      })
       .then(function(data){
         var templates = (data && data.resource_templates) ? data.resource_templates : [];
         templates.forEach(function(t){
@@ -130,12 +196,19 @@ $rest_nonce = wp_create_nonce('wp_rest');
           templateSelect.appendChild(opt);
         });
       })
-      .catch(function(){});
+      .catch(function(err){
+        console.warn('Templates unavailable', err && err.message ? err.message : err);
+      });
   }
 
   function loadClasses(){
-    fetch(classesEndpoint, { credentials:'same-origin' })
-      .then(function(r){ if(!r.ok) throw new Error('load_failed'); return r.json(); })
+    fetch(classesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if(!r.ok) throw data || { message: 'Could not load classes.' };
+          return data;
+        });
+      })
       .then(function(data){
         var classes = (data && data.resource_classes) ? data.resource_classes : [];
         classes.forEach(function(c){
@@ -146,7 +219,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
           classSelect.appendChild(opt);
         });
       })
-      .catch(function(){});
+      .catch(function(err){
+        console.warn('Classes unavailable', err && err.message ? err.message : err);
+      });
   }
 
   form.addEventListener('submit', function(e){
@@ -174,14 +249,16 @@ $rest_nonce = wp_create_nonce('wp_rest');
     .then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data; return data; }); })
     .then(function(data){
       var item = data.item || {};
-      feedback.hidden = false;
-      feedback.innerHTML = '<p><strong>Item created:</strong> ' + esc(item.title || payload.title) + '</p>' +
-        (item.portal_url ? '<p><a class="btn btn-ghost" href="' + esc(item.portal_url) + '">Open Item</a></p>' : '');
+      var title = esc(item.title || payload.title || 'Untitled');
+      var actions = '<button type="button" class="btn btn-primary" data-rk-create-item-close>OK</button>';
+      if (item.portal_url) {
+        actions = '<a class="btn btn-primary" href="' + esc(item.portal_url) + '">Open Item</a> ' + actions;
+      }
+      openModal('success', 'Item created', 'Item created: <strong>' + title + '</strong>', actions);
       form.reset();
     })
     .catch(function(err){
-      feedback.hidden = false;
-      feedback.innerHTML = '<p><strong>Error:</strong> ' + esc(err && err.message ? err.message : 'Item creation failed.') + '</p>';
+      openModal('error', 'Item creation failed', esc(err && err.message ? err.message : 'Item creation failed.'));
     });
   });
 

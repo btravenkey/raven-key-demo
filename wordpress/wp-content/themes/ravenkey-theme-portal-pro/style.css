@@ -317,9 +317,12 @@ body.login-modal-open{overflow:hidden}
   position:fixed;
   inset:0;
   z-index:320;
-  display:grid;
+  display:none;
   place-items:center;
   padding:16px;
+}
+.rk-feedback-modal.is-open{
+  display:grid;
 }
 .rk-feedback-backdrop{
   position:absolute;

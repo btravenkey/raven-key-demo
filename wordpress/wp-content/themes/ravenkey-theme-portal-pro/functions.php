@@ -78,20 +78,27 @@ function ravenkey_handle_portal_login(): void {
 add_action('init', 'ravenkey_handle_portal_login');
 
 function ravenkey_assets() {
-    wp_enqueue_style('ravenkey-style', get_stylesheet_uri(), array(), '2.0');
+    $style_file = get_stylesheet_directory() . '/style.css';
+    $style_ver = file_exists($style_file) ? (string) filemtime($style_file) : '2.0';
+    wp_enqueue_style('ravenkey-style', get_stylesheet_uri(), array(), $style_ver);
+
+    $nav_file = get_template_directory() . '/assets/navigation.js';
+    $nav_ver = file_exists($nav_file) ? (string) filemtime($nav_file) : '1.0';
     wp_enqueue_script(
         'ravenkey-navigation',
         get_template_directory_uri() . '/assets/navigation.js',
         array(),
-        '1.0',
+        $nav_ver,
         true
     );
     if (is_page()) {
+        $otp_file = get_template_directory() . '/assets/on-this-page.js';
+        $otp_ver = file_exists($otp_file) ? (string) filemtime($otp_file) : '1.0';
         wp_enqueue_script(
             'ravenkey-on-this-page',
             get_template_directory_uri() . '/assets/on-this-page.js',
             array(),
-            '1.0',
+            $otp_ver,
             true
         );
     }

@@ -559,15 +559,9 @@ function ravenkey_account_request_get_omeka_api_credentials(): array {
         if (is_array($bridge)) {
             if ($identity === '') {
                 $identity = trim((string) ($bridge['publish_api_key_identity'] ?? ''));
-                if ($identity === '') {
-                    $identity = trim((string) ($bridge['api_key_identity'] ?? ''));
-                }
             }
             if ($credential === '') {
                 $credential = trim((string) ($bridge['publish_api_key_credential'] ?? ''));
-                if ($credential === '') {
-                    $credential = trim((string) ($bridge['api_key_credential'] ?? ''));
-                }
             }
         }
     }
@@ -588,7 +582,10 @@ function ravenkey_account_request_create_omeka_user(string $name, string $email,
 
     $credentials = ravenkey_account_request_get_omeka_api_credentials();
     if ($credentials['identity'] === '' || $credentials['credential'] === '') {
-        return new WP_Error('omeka_credentials_missing', 'Omeka API credentials for account provisioning are not configured.');
+        return new WP_Error(
+            'omeka_credentials_missing',
+            'Omeka publish API credentials are not configured for account provisioning.'
+        );
     }
 
     $url = add_query_arg([

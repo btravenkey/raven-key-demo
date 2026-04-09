@@ -51,7 +51,15 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Next: Create Item</a>
           </div>
         </form>
-        <div id="rk-create-item-set-feedback" class="rk-staff-card" hidden></div>
+      </div>
+      <div class="rk-feedback-modal" id="rk-create-item-set-modal" data-rk-create-item-set-modal hidden>
+        <div class="rk-feedback-backdrop" data-rk-create-item-set-close></div>
+        <div class="rk-feedback-dialog rk-feedback-success" id="rk-create-item-set-dialog" role="dialog" aria-modal="true" aria-labelledby="rk-create-item-set-modal-title">
+          <button class="rk-feedback-close" id="rk-create-item-set-close-x" type="button" aria-label="Close message" data-rk-create-item-set-close>&times;</button>
+          <h2 id="rk-create-item-set-modal-title">Collection created</h2>
+          <p id="rk-create-item-set-modal-body"></p>
+          <div class="cta-row" id="rk-create-item-set-modal-actions"></div>
+        </div>
       </div>
       <?php endif; ?>
     </div>
@@ -61,17 +69,68 @@ $rest_nonce = wp_create_nonce('wp_rest');
 <script>
 (function(){
   var form = document.getElementById('rk-create-item-set-form');
-  var feedback = document.getElementById('rk-create-item-set-feedback');
   var templateSelect = document.getElementById('rk-item-set-template');
-  if (!form || !feedback || !templateSelect) return;
+  var modal = document.getElementById('rk-create-item-set-modal');
+  var modalDialog = document.getElementById('rk-create-item-set-dialog');
+  var closeX = document.getElementById('rk-create-item-set-close-x');
+  var modalTitle = document.getElementById('rk-create-item-set-modal-title');
+  var modalBody = document.getElementById('rk-create-item-set-modal-body');
+  var modalActions = document.getElementById('rk-create-item-set-modal-actions');
+  if (!form || !templateSelect || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
   var endpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
+  function openModal(kind, title, bodyHtml, actionsHtml){
+    modalDialog.classList.remove('rk-feedback-success', 'rk-feedback-error');
+    modalDialog.classList.add(kind === 'error' ? 'rk-feedback-error' : 'rk-feedback-success');
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml;
+    modalActions.innerHTML = actionsHtml || '<button type="button" class="btn btn-primary" data-rk-create-item-set-close>OK</button>';
+    modal.removeAttribute('hidden');
+    modal.classList.add('is-open');
+    document.body.classList.add('feedback-modal-open');
+  }
+  function closeModal(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('hidden', '');
+    document.body.classList.remove('feedback-modal-open');
+  }
+  // Force a clean initial state in case the browser restores page state on refresh.
+  closeModal();
+  modal.querySelectorAll('[data-rk-create-item-set-close]').forEach(function(el){
+    el.addEventListener('click', closeModal);
+  });
+  if (closeX) closeX.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){
+    var target = e.target;
+    if (target instanceof Element && target.closest('[data-rk-create-item-set-close]')) {
+      closeModal();
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+  window.addEventListener('pageshow', function(){
+    closeModal();
+  });
+  window.addEventListener('pagehide', function(){
+    closeModal();
+  });
+  window.addEventListener('load', function(){
+    closeModal();
+    window.setTimeout(closeModal, 0);
+    window.setTimeout(closeModal, 250);
+  });
 
   function loadTemplates(){
-    fetch(templatesEndpoint, { credentials:'same-origin' })
-      .then(function(r){ if(!r.ok) throw new Error('templates_failed'); return r.json(); })
+    fetch(templatesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if(!r.ok) throw data || { message: 'Could not load templates.' };
+          return data;
+        });
+      })
       .then(function(data){
         var templates = (data && data.resource_templates) ? data.resource_templates : [];
         templates.forEach(function(t){
@@ -82,7 +141,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
           templateSelect.appendChild(opt);
         });
       })
-      .catch(function(){});
+      .catch(function(err){
+        console.warn('Templates unavailable', err && err.message ? err.message : err);
+      });
   }
 
   form.addEventListener('submit', function(e){
@@ -104,14 +165,16 @@ $rest_nonce = wp_create_nonce('wp_rest');
     .then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data; return data; }); })
     .then(function(data){
       var itemSet = data.item_set || {};
-      feedback.hidden = false;
-      feedback.innerHTML = '<p><strong>Collection created:</strong> ' + esc(itemSet.title || payload.title) + '</p>' +
-        (itemSet.portal_url ? '<p><a class="btn btn-ghost" href="' + esc(itemSet.portal_url) + '">Open Collection</a></p>' : '');
+      var title = esc(itemSet.title || payload.title || 'Untitled Collection');
+      var actions = '<button type="button" class="btn btn-primary" data-rk-create-item-set-close>OK</button>';
+      if (itemSet.portal_url) {
+        actions = '<a class="btn btn-primary" href="' + esc(itemSet.portal_url) + '">Open Collection</a> ' + actions;
+      }
+      openModal('success', 'Collection created', 'Collection created: <strong>' + title + '</strong>', actions);
       form.reset();
     })
     .catch(function(err){
-      feedback.hidden = false;
-      feedback.innerHTML = '<p><strong>Error:</strong> ' + esc(err && err.message ? err.message : 'Collection creation failed.') + '</p>';
+      openModal('error', 'Collection creation failed', esc(err && err.message ? err.message : 'Collection creation failed.'));
     });
   });
 

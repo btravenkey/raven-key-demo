@@ -437,6 +437,9 @@ final class Ravenkey_Archive_Bridge {
         if (!is_user_logged_in()) {
             return false;
         }
+        if (function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console()) {
+            return true;
+        }
         return current_user_can('manage_options') || current_user_can('edit_others_posts') || current_user_can('edit_pages');
     }
 
@@ -628,6 +631,10 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_resource_templates(WP_REST_Request $request) {
         $options = $this->get_options();
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
+        }
         $templates = $this->request_with_credentials(
             'resource_templates',
             [
@@ -635,8 +642,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'label',
                 'sort_order' => 'asc',
             ],
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options),
+            $publishCredentials['identity'],
+            $publishCredentials['credential'],
             true
         );
         if (is_wp_error($templates)) {
@@ -655,6 +662,10 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_resource_classes(WP_REST_Request $request) {
         $options = $this->get_options();
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
+        }
         $classes = $this->request_with_credentials(
             'resource_classes',
             [
@@ -662,8 +673,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'label',
                 'sort_order' => 'asc',
             ],
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options),
+            $publishCredentials['identity'],
+            $publishCredentials['credential'],
             true
         );
         if (is_wp_error($classes)) {
@@ -1486,23 +1497,31 @@ final class Ravenkey_Archive_Bridge {
 
     private function archive_json_request(string $resource, string $method, array $payload) {
         $options = $this->get_options();
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
+        }
         return $this->get_omeka_api_client()->request_json(
             $resource,
             $method,
             $payload,
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options)
+            $publishCredentials['identity'],
+            $publishCredentials['credential']
         );
     }
 
     private function archive_multipart_request(string $resource, array $payload, array $uploadFiles) {
         $options = $this->get_options();
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
+        }
         return $this->get_omeka_api_client()->request_multipart(
             $resource,
             $payload,
             $uploadFiles,
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options)
+            $publishCredentials['identity'],
+            $publishCredentials['credential']
         );
     }
 
@@ -1784,7 +1803,7 @@ final class Ravenkey_Archive_Bridge {
 
         echo '<div class="rab-card-grid">';
         foreach ($resources as $resource) {
-            $title = $resource['o:title'] ?? 'Untitled';
+            $title = $this->resolve_resource_title($resource);
             $url = $this->get_resource_url($resource);
             $summary = $this->extract_value($resource, 'dcterms:description');
             $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
@@ -1868,7 +1887,7 @@ final class Ravenkey_Archive_Bridge {
     }
 
     private function normalize_archive_resource_detail(array $resource, string $resourceKind): array {
-        $title = (string) ($resource['o:title'] ?? 'Untitled');
+        $title = $this->resolve_resource_title($resource);
         $description = $this->extract_value($resource, 'dcterms:description');
         $type = $this->extract_value($resource, 'dcterms:type');
         $date = $this->extract_value($resource, 'dcterms:date');
@@ -1889,6 +1908,16 @@ final class Ravenkey_Archive_Bridge {
             'portal_url' => $this->get_resource_url($resource),
             'archive_url' => $this->get_native_archive_resource_url($resource),
         ];
+    }
+
+    private function resolve_resource_title(array $resource): string {
+        $title = trim((string) ($resource['o:title'] ?? ''));
+        if ($title !== '') {
+            return $title;
+        }
+
+        $literalTitle = trim((string) $this->extract_value($resource, 'dcterms:title'));
+        return $literalTitle !== '' ? $literalTitle : 'Untitled';
     }
 
     private function extract_value(array $resource, string $term): string {
@@ -1937,14 +1966,29 @@ final class Ravenkey_Archive_Bridge {
         });
     }
 
+    private function require_publish_credentials(array $options) {
+        $identity = trim((string) ($options['publish_api_key_identity'] ?? ''));
+        $credential = trim((string) ($options['publish_api_key_credential'] ?? ''));
+        if ($identity === '' || $credential === '') {
+            return new WP_Error(
+                'rab_publish_api_not_configured',
+                'Archive publish API credentials are not configured. Set Mobile Publish API Key Identity/Credential in Ravenkey Archive Bridge settings.',
+                ['status' => 500]
+            );
+        }
+
+        return [
+            'identity' => $identity,
+            'credential' => $credential,
+        ];
+    }
+
     private function get_publish_api_key_identity(array $options): string {
-        $publishKey = trim((string) ($options['publish_api_key_identity'] ?? ''));
-        return $publishKey !== '' ? $publishKey : trim((string) ($options['api_key_identity'] ?? ''));
+        return trim((string) ($options['publish_api_key_identity'] ?? ''));
     }
 
     private function get_publish_api_key_credential(array $options): string {
-        $publishCredential = trim((string) ($options['publish_api_key_credential'] ?? ''));
-        return $publishCredential !== '' ? $publishCredential : trim((string) ($options['api_key_credential'] ?? ''));
+        return trim((string) ($options['publish_api_key_credential'] ?? ''));
     }
 
     private function get_purge_api_key(array $options): string {
