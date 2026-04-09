@@ -11,7 +11,7 @@
     <div class="wrap village-index-wrap">
       <div class="portal-grid village-index-grid">
         <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
-          <?php $portal_url = ravenkey_get_meta(get_the_ID(), 'ravenkey_portal_url', get_permalink()); ?>
+          <?php $portal_url = ravenkey_normalize_portal_url(ravenkey_get_meta(get_the_ID(), 'ravenkey_portal_url', get_permalink())); ?>
           <article class="village-card">
             <h3><a href="<?php echo esc_url($portal_url); ?>"><?php the_title(); ?></a></h3>
             <p><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'Village history and collection pathways.'); ?></p>

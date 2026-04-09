@@ -1,134 +1,33 @@
 <?php
 /**
- * Template Name: Community Submission Portal
- * Enhancement #13 — Secure community material submission form.
- * Captures file uploads + metadata and queues them for archivist review.
+ * Template Name: Submit a Record
+ * Ravenkey submission intake page.
  */
 get_header();
 
-$errors    = [];
-$success   = false;
-$nonce_key = 'ravenkey_submission_nonce';
-$max_upload_size = 10 * 1024 * 1024; // 10 MB
-
-if ('POST' === $_SERVER['REQUEST_METHOD']) {
-    if (!wp_verify_nonce($_POST[$nonce_key] ?? '', 'ravenkey_community_submit')) {
-        $errors[] = 'Security check failed. Please refresh and submit again.';
-    }
-}
-
-if ('POST' === $_SERVER['REQUEST_METHOD'] && empty($errors)) {
-    $name        = sanitize_text_field(trim($_POST['contributor_name'] ?? ''));
-    $email       = sanitize_email(trim($_POST['contributor_email'] ?? ''));
-    $village     = sanitize_text_field(trim($_POST['village'] ?? ''));
-    $title       = sanitize_text_field(trim($_POST['item_title'] ?? ''));
-    $description = sanitize_textarea_field(trim($_POST['description'] ?? ''));
-    $item_date   = sanitize_text_field(trim($_POST['item_date'] ?? ''));
-    $rights_ok   = !empty($_POST['rights_confirm']);
-    $honeypot    = trim($_POST['website'] ?? '');
-    $attachments = [];
-
-    if ($honeypot !== '') {
-        // Spam — silently ignore
-        $success = true;
-    } else {
-        if ($name === '')        $errors[] = 'Your name is required.';
-        if (!is_email($email))  $errors[] = 'A valid email address is required.';
-        if ($village === '')     $errors[] = 'Please select or enter a village.';
-        if ($title === '')       $errors[] = 'A title for the material is required.';
-        if (!$rights_ok)        $errors[] = 'You must confirm you have the right to submit this material.';
-        if (empty($_FILES['material']['name'][0])) {
-            $errors[] = 'At least one file is required.';
-        }
-
-        if (!empty($_FILES['material']['name']) && is_array($_FILES['material']['name'])) {
-            $allowed_mimes = [
-                'image/jpeg',
-                'image/png',
-                'image/gif',
-                'audio/mpeg',
-                'audio/wav',
-                'audio/x-wav',
-                'application/pdf',
-                'text/plain',
-                'application/msword',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            ];
-
-            foreach ($_FILES['material']['name'] as $idx => $original_name) {
-                if ($original_name === '') {
-                    continue;
-                }
-                $upload_error = (int) ($_FILES['material']['error'][$idx] ?? UPLOAD_ERR_NO_FILE);
-                $tmp_name = (string) ($_FILES['material']['tmp_name'][$idx] ?? '');
-                $size = (int) ($_FILES['material']['size'][$idx] ?? 0);
-                $safe_name = sanitize_file_name((string) $original_name);
-
-                if ($upload_error !== UPLOAD_ERR_OK) {
-                    $errors[] = sprintf('Upload failed for "%s".', $safe_name ?: 'unnamed file');
-                    continue;
-                }
-                if ($tmp_name === '' || !is_uploaded_file($tmp_name)) {
-                    $errors[] = sprintf('Uploaded file could not be validated: "%s".', $safe_name ?: 'unnamed file');
-                    continue;
-                }
-                if ($size <= 0 || $size > $max_upload_size) {
-                    $errors[] = sprintf('File size exceeds 10 MB limit: "%s".', $safe_name ?: 'unnamed file');
-                    continue;
-                }
-
-                $file_info = wp_check_filetype_and_ext($tmp_name, $safe_name);
-                $mime_type = (string) ($file_info['type'] ?? '');
-                if ($mime_type === '' || !in_array($mime_type, $allowed_mimes, true)) {
-                    $errors[] = sprintf('Unsupported file type: "%s".', $safe_name ?: 'unnamed file');
-                    continue;
-                }
-
-                $attachments[] = $tmp_name;
-            }
-        }
-
-        if (empty($errors)) {
-            // Build email body for archivist review
-            $review_email = get_option('ravenkey_submission_email', get_option('admin_email'));
-            $subject      = "[Ravenkey Submission] {$title} — submitted by {$name}";
-            $body         = implode("\n", [
-                "A new community material submission has been received.",
-                "",
-                "Contributor: {$name}",
-                "Email: {$email}",
-                "Village: {$village}",
-                "Item Title: {$title}",
-                "Item Date: " . ($item_date ?: 'Not provided'),
-                "Description: " . ($description ?: 'Not provided'),
-                "",
-                "Submitted: " . gmdate('Y-m-d H:i:s') . " UTC",
-                "From: " . home_url('/submit/'),
-                "",
-                "ACTION NEEDED: Log in to the archive admin to review and publish this submission.",
-            ]);
-            $headers = [
-                'Content-Type: text/plain; charset=UTF-8',
-                'Reply-To: ' . $name . ' <' . $email . '>',
-            ];
-            wp_mail($review_email, $subject, $body, $headers, $attachments);
-            // Auto-reply to contributor
-            wp_mail($email,
-                'Thank you for your Ravenkey submission',
-                "Hello {$name},\n\nThank you for submitting \"{$title}\" to Ravenkey. Our archivists will review your contribution and may contact you with follow-up questions.\n\nThank you for helping preserve community history.\n\n— The Ravenkey Team",
-                ['Content-Type: text/plain; charset=UTF-8']
-            );
-            $success = true;
-        }
-    }
-}
+$form_state = function_exists('ravenkey_get_submission_form_state')
+    ? ravenkey_get_submission_form_state()
+    : [
+        'submitted' => false,
+        'success' => false,
+        'errors' => ['Submission workflow is not available right now. Please contact Ravenkey support.'],
+        'values' => [],
+      ];
+$values = $form_state['values'] ?? [];
+$type_options = function_exists('ravenkey_submission_type_options') ? ravenkey_submission_type_options() : [];
+$sensitivity_options = function_exists('ravenkey_submission_sensitivity_options') ? ravenkey_submission_sensitivity_options() : [];
+$contact_options = function_exists('ravenkey_submission_contact_method_options') ? ravenkey_submission_contact_method_options() : [];
+$max_upload_size = function_exists('ravenkey_submission_max_upload_size') ? ravenkey_submission_max_upload_size() : 20971520;
+$show_feedback_modal = !empty($form_state['submitted']) && (!empty($form_state['success']) || !empty($form_state['errors']));
+$feedback_modal_title = !empty($form_state['success']) ? 'Submission received' : 'Please correct the following';
+$feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
 ?>
 <main>
   <section class="page-hero">
     <div class="wrap">
-      <span class="kicker">Community Archive</span>
-      <h1>Submit a historical record</h1>
-      <p>Share photographs, documents, oral history recordings, or other materials for inclusion in the community archive. All submissions are reviewed by a Ravenkey archivist before publication.</p>
+      <span class="kicker">Community Submission</span>
+      <h1>Your story matters</h1>
+      <p>Share photos, documents, oral histories, language materials, and community knowledge for archival review. Nothing is published automatically. Every submission is reviewed before inclusion.</p>
     </div>
   </section>
 
@@ -136,26 +35,24 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && empty($errors)) {
     <div class="wrap">
       <div class="grid-2">
         <div>
-
-          <?php if ($success): ?>
-          <div class="form-message form-message-success">
-            <strong>Submission received!</strong> Thank you for contributing to the community archive. An archivist will review your materials and may follow up by email.
+          <div class="card my-submissions-card" style="margin-bottom:18px">
+            <?php if (is_user_logged_in()): ?>
+            <p>You are signed in. You can track this submission on <a href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>.</p>
+            <?php else: ?>
+            <p>You can submit without an account, but creating one lets you track status in <strong>My Submissions</strong>.</p>
+            <div class="cta-row">
+              <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/submit/')); ?>" data-login-modal-open>Portal Login</a>
+              <?php if (get_option('users_can_register')): ?>
+              <a class="btn btn-ghost" href="<?php echo esc_url(wp_registration_url()); ?>">Create Account</a>
+              <?php endif; ?>
+            </div>
+            <?php endif; ?>
           </div>
-          <?php else: ?>
 
-          <?php if (!empty($errors)): ?>
-          <div class="form-message form-message-error">
-            <strong>Please correct the following:</strong>
-            <ul style="margin:8px 0 0; padding-left:18px">
-              <?php foreach ($errors as $err): ?>
-              <li><?php echo esc_html($err); ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-          <?php endif; ?>
-
+          <?php if (empty($form_state['success'])): ?>
           <form class="contact-form" method="post" action="#submission-form" enctype="multipart/form-data" id="submission-form">
-            <?php wp_nonce_field('ravenkey_community_submit', $nonce_key); ?>
+            <input type="hidden" name="ravenkey_submission_action" value="submit_record">
+            <?php wp_nonce_field('ravenkey_submit_record', 'ravenkey_submission_nonce'); ?>
 
             <!-- Honeypot -->
             <div class="contact-honeypot" aria-hidden="true">
@@ -165,38 +62,73 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && empty($errors)) {
 
             <div class="form-grid">
               <div class="field">
-                <label for="contributor_name">Your name <span aria-hidden="true">*</span></label>
-                <input type="text" id="contributor_name" name="contributor_name" required value="<?php echo esc_attr($_POST['contributor_name'] ?? ''); ?>">
+                <label for="contributor_name">Contributor name <span aria-hidden="true">*</span></label>
+                <input type="text" id="contributor_name" name="contributor_name" required value="<?php echo esc_attr($values['contributor_name'] ?? ''); ?>">
               </div>
               <div class="field">
-                <label for="contributor_email">Your email <span aria-hidden="true">*</span></label>
-                <input type="email" id="contributor_email" name="contributor_email" required value="<?php echo esc_attr($_POST['contributor_email'] ?? ''); ?>">
+                <label for="contributor_email">Email <span aria-hidden="true">*</span></label>
+                <input type="email" id="contributor_email" name="contributor_email" required value="<?php echo esc_attr($values['contributor_email'] ?? ''); ?>">
               </div>
               <div class="field">
-                <label for="village">Village or community <span aria-hidden="true">*</span></label>
-                <input type="text" id="village" name="village" required placeholder="e.g. Nulato" value="<?php echo esc_attr($_POST['village'] ?? ''); ?>">
+                <label for="phone">Phone (optional)</label>
+                <input type="text" id="phone" name="phone" value="<?php echo esc_attr($values['phone'] ?? ''); ?>">
               </div>
               <div class="field">
-                <label for="item_date">Approximate date of material</label>
-                <input type="text" id="item_date" name="item_date" placeholder="e.g. 1972 or circa 1950s" value="<?php echo esc_attr($_POST['item_date'] ?? ''); ?>">
+                <label for="village">Village / community <span aria-hidden="true">*</span></label>
+                <input type="text" id="village" name="village" required placeholder="e.g. Nulato" value="<?php echo esc_attr($values['village'] ?? ''); ?>">
+              </div>
+              <div class="field">
+                <label for="submission_type">Submission type <span aria-hidden="true">*</span></label>
+                <select id="submission_type" name="submission_type" required>
+                  <?php foreach ($type_options as $type_value => $type_label): ?>
+                  <option value="<?php echo esc_attr($type_value); ?>" <?php selected($values['submission_type'] ?? '', $type_value); ?>><?php echo esc_html($type_label); ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field">
+                <label for="preferred_contact_method">Preferred contact method <span aria-hidden="true">*</span></label>
+                <select id="preferred_contact_method" name="preferred_contact_method" required>
+                  <?php foreach ($contact_options as $contact_value => $contact_label): ?>
+                  <option value="<?php echo esc_attr($contact_value); ?>" <?php selected($values['preferred_contact_method'] ?? '', $contact_value); ?>><?php echo esc_html($contact_label); ?></option>
+                  <?php endforeach; ?>
+                </select>
               </div>
               <div class="field field-full">
-                <label for="item_title">Title or description of material <span aria-hidden="true">*</span></label>
-                <input type="text" id="item_title" name="item_title" required value="<?php echo esc_attr($_POST['item_title'] ?? ''); ?>">
+                <label for="record_title">Title of record <span aria-hidden="true">*</span></label>
+                <input type="text" id="record_title" name="record_title" required value="<?php echo esc_attr($values['record_title'] ?? ''); ?>">
               </div>
               <div class="field field-full">
-                <label for="description">Additional context (optional)</label>
-                <textarea id="description" name="description" rows="4" placeholder="Names, events, locations, or other relevant details…"><?php echo esc_textarea($_POST['description'] ?? ''); ?></textarea>
+                <label for="record_description">Description / story <span aria-hidden="true">*</span></label>
+                <textarea id="record_description" name="record_description" rows="6" placeholder="Share as much context as you can: people, language, dates, events, and place names."><?php echo esc_textarea($values['record_description'] ?? ''); ?></textarea>
               </div>
               <div class="field field-full">
-                <label for="material">Upload file(s) — photos, documents, audio <span aria-hidden="true">*</span></label>
-                <input type="file" id="material" name="material[]" multiple accept="image/*,audio/*,.pdf,.doc,.docx,.txt">
-                <p class="small" style="margin-top:6px">Maximum 10 MB per file. Accepted: JPG, PNG, PDF, MP3, WAV, DOC.</p>
+                <label for="cultural_sensitivity">Cultural sensitivity level <span aria-hidden="true">*</span></label>
+                <select id="cultural_sensitivity" name="cultural_sensitivity" required>
+                  <?php foreach ($sensitivity_options as $sensitivity_value => $sensitivity_label): ?>
+                  <option value="<?php echo esc_attr($sensitivity_value); ?>" <?php selected($values['cultural_sensitivity'] ?? '', $sensitivity_value); ?>><?php echo esc_html($sensitivity_label); ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field field-full">
+                <label for="submission_files">Upload file(s) — images, PDF, audio <span aria-hidden="true">*</span></label>
+                <input type="file" id="submission_files" name="submission_files[]" multiple accept="image/*,audio/*,.pdf">
+                <p class="small" style="margin-top:6px">Maximum <?php echo esc_html(size_format($max_upload_size)); ?> per file. Accepted: JPG, PNG, GIF, WEBP, PDF, MP3, WAV, M4A, AAC, FLAC.</p>
+              </div>
+              <div class="field field-full">
+                <label for="archivist_notes_public">Optional notes for archivist</label>
+                <textarea id="archivist_notes_public" name="archivist_notes_public" rows="4" placeholder="Anything our review team should know about context, permissions, or handling."><?php echo esc_textarea($values['archivist_notes_public'] ?? ''); ?></textarea>
               </div>
               <div class="field field-full">
                 <label>
-                  <input type="checkbox" name="rights_confirm" value="1" <?php checked(!empty($_POST['rights_confirm'])); ?>>
-                  I confirm that I have the right to share these materials, and I understand they will be reviewed before publication.
+                  <input type="checkbox" name="consent_confirm" value="1" <?php checked(!empty($values['consent_confirm'])); ?>>
+                  I confirm that I want Ravenkey to review these materials for potential archival inclusion.
+                  <span aria-hidden="true">*</span>
+                </label>
+              </div>
+              <div class="field field-full">
+                <label>
+                  <input type="checkbox" name="rights_confirm" value="1" <?php checked(!empty($values['rights_confirm'])); ?>>
+                  I confirm that I have the rights/permission to share this material.
                   <span aria-hidden="true">*</span>
                 </label>
               </div>
@@ -205,7 +137,6 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && empty($errors)) {
               <button type="submit" class="btn btn-primary" id="submit-contribution">Submit for review</button>
             </div>
           </form>
-
           <?php endif; ?>
 
         </div>
@@ -213,19 +144,65 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && empty($errors)) {
           <div class="card">
             <h3>What happens next?</h3>
             <ul class="list">
-              <li>An archivist reviews your submission within 5–10 business days.</li>
-              <li>You may be contacted for additional context or clarification.</li>
-              <li>Approved materials are catalogued and published to the archive.</li>
-              <li>You will be credited as the contributor unless you request anonymity.</li>
+              <li>Every submission is stored in a private review workflow.</li>
+              <li>Nothing is published automatically.</li>
+              <li>An archivist reviews your submission and may follow up for context.</li>
+              <li>Culturally sensitive materials can be marked for restricted review.</li>
+              <li>Approved submissions can later be prepared for archival publication.</li>
             </ul>
           </div>
           <div class="card" style="margin-top:18px">
-            <h3>Cultural considerations</h3>
-            <p>Ravenkey respects community sovereignty over cultural materials. If you have questions about permissions, rights, or appropriate handling, please <a href="<?php echo esc_url(home_url('/contact/')); ?>">contact us</a> before submitting.</p>
+            <h3>Respectful handling</h3>
+            <ul class="list">
+              <li>Ravenkey supports community-led archival stewardship.</li>
+              <li>Use the sensitivity field to flag materials that need extra care.</li>
+              <li>You may be contacted for additional context or clarification.</li>
+            </ul>
           </div>
         </aside>
       </div>
     </div>
   </section>
 </main>
+<?php if ($show_feedback_modal): ?>
+<div class="rk-feedback-modal is-open" id="rk-submit-feedback-modal" data-feedback-modal>
+  <div class="rk-feedback-backdrop" data-feedback-modal-close></div>
+  <div class="rk-feedback-dialog rk-feedback-<?php echo esc_attr($feedback_modal_type); ?>" role="dialog" aria-modal="true" aria-labelledby="rk-feedback-title">
+    <button class="rk-feedback-close" type="button" aria-label="Close message" data-feedback-modal-close>&times;</button>
+    <h2 id="rk-feedback-title"><?php echo esc_html($feedback_modal_title); ?></h2>
+    <?php if (!empty($form_state['success'])): ?>
+    <p>Thank you for helping preserve community memory. A Ravenkey reviewer will evaluate your submission and may follow up using your preferred contact method.</p>
+    <?php else: ?>
+    <ul class="rk-feedback-list">
+      <?php foreach ($form_state['errors'] as $err): ?>
+      <li><?php echo esc_html($err); ?></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+    <div class="cta-row">
+      <button type="button" class="btn btn-primary" data-feedback-modal-close>OK</button>
+      <?php if (!empty($form_state['success'])): ?>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">View My Submissions</a>
+      <?php endif; ?>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.querySelector('[data-feedback-modal]');
+  if (!modal) return;
+  var closers = modal.querySelectorAll('[data-feedback-modal-close]');
+  var closeModal = function(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('hidden', '');
+    document.body.classList.remove('feedback-modal-open');
+  };
+  document.body.classList.add('feedback-modal-open');
+  closers.forEach(function(btn){ btn.addEventListener('click', closeModal); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+})();
+</script>
+<?php endif; ?>
 <?php get_footer(); ?>

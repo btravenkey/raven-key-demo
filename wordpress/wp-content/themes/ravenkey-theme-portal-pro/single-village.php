@@ -5,7 +5,9 @@
       <?php
         $region = ravenkey_get_meta(get_the_ID(), 'ravenkey_region', 'Alaska');
         $status = ravenkey_get_meta(get_the_ID(), 'ravenkey_status', 'Featured Village');
-        $omeka = ravenkey_get_meta(get_the_ID(), 'ravenkey_omeka_url', '');
+        $omeka = ravenkey_normalize_archive_url(
+          ravenkey_get_meta(get_the_ID(), 'ravenkey_omeka_url', '')
+        );
         $village_key = ravenkey_get_village_key(get_the_ID());
         $record_type_sections = [
             'nulato' => [

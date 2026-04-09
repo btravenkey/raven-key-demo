@@ -1,15 +1,5 @@
 <?php get_header(); ?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">About Ravenkey</span>
-      <h1><?php the_title(); ?></h1>
-      <?php while (have_posts()) : the_post(); ?>
-        <div class="lead"><?php the_excerpt(); ?></div>
-      <?php endwhile; ?>
-    </div>
-  </section>
-
   <section class="section content-prose">
     <div class="wrap">
       <?php rewind_posts(); while (have_posts()) : the_post(); ?>

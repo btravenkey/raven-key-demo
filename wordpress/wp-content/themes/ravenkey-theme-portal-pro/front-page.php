@@ -34,7 +34,9 @@
           if ($villages->have_posts()) :
             while ($villages->have_posts()) : $villages->the_post();
               $status = ravenkey_get_meta(get_the_ID(), 'ravenkey_status', 'Featured');
-              $portal_url = ravenkey_get_meta(get_the_ID(), 'ravenkey_portal_url', get_permalink());
+              $portal_url = ravenkey_normalize_portal_url(
+                ravenkey_get_meta(get_the_ID(), 'ravenkey_portal_url', get_permalink())
+              );
         ?>
           <article class="village-card">
             <span class="badge <?php echo strtolower($status) === 'live' ? 'live' : ''; ?>"><?php echo esc_html($status); ?></span>

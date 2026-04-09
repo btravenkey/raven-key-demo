@@ -58,6 +58,19 @@ Result:
 - The public item page uses the real media
 - The public browse card uses the real thumbnail
 - Theme placeholders stop appearing for that item
+- Media-level ingest metadata is auto-populated:
+  - `original filename`
+  - `normalized filename`
+  - `SHA-256 checksum`
+  - `media category`
+
+## Ingest metadata notes (operators)
+
+- `normalized filename` is a stable system identifier (`nul-<type>-YYYYMMDD-XXX`), not a descriptive title.
+- Keep descriptive/contextual information in regular metadata fields (`dcterms:title`, `dcterms:description`, etc.).
+- `original filename` is intentionally preserved for source lineage.
+- Checksum and naming metadata are stored on each **media** record, not on the item template.
+- If an item has multiple media attachments, each media gets its own checksum and normalized filename.
 
 ## Create or edit a village item set
 
@@ -92,6 +105,11 @@ After editing public content, verify:
 2. The item appears under the correct village chip in Omeka browse
 3. The item page shows the expected metadata and media
 4. The item set page only shows records for that village
+5. For newly uploaded media, admin media show/edit views display:
+   - original filename
+   - normalized filename
+   - SHA-256 checksum
+   - media category
 
 ## Current demo record types
 

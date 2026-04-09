@@ -4,7 +4,6 @@
       <div class="footer-brand">
         <p class="footer-title">Ravenkey</p>
         <p class="small">A portal for tribal village history, oral histories, photographs, language materials, documents, and community memory.</p>
-        <p class="small">Built to begin with Nulato and expand community by community over time.</p>
       </div>
       <div class="footer-links">
         <p class="footer-heading">Explore</p>

@@ -7,6 +7,21 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php
+$rk_login_status = sanitize_key((string) ($_GET['rk_login'] ?? ''));
+$rk_show_login_modal = !$rk_login_status ? false : in_array($rk_login_status, ['failed', 'missing', 'nonce_failed'], true);
+$rk_current_path = (string) wp_unslash((string) ($_SERVER['REQUEST_URI'] ?? '/'));
+$rk_current_url = home_url($rk_current_path);
+$rk_login_error = '';
+if ($rk_login_status === 'failed') {
+    $rk_login_error = 'Login failed. Check your username/email and password.';
+} elseif ($rk_login_status === 'missing') {
+    $rk_login_error = 'Please enter your username/email and password.';
+} elseif ($rk_login_status === 'nonce_failed') {
+    $rk_login_error = 'Security check failed. Please try again.';
+}
+$rk_is_staff_user = is_user_logged_in() && function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
+?>
 <header class="site-header">
   <div class="wrap header-inner">
     <div class="branding">
@@ -37,6 +52,55 @@
         ));
         ?>
       </nav>
+      <div class="nav-utility-links" aria-label="Ravenkey quick links">
+        <a class="nav-cta nav-utility-submit" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a>
+        <?php if ($rk_is_staff_user): ?>
+        <details class="nav-login-dropdown nav-staff-dropdown">
+          <summary class="nav-login-summary">Staff</summary>
+          <div class="nav-login-menu" role="menu" aria-label="Staff actions">
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Console</a>
+            <?php if (function_exists('ravenkey_current_user_can_review_submissions') && ravenkey_current_user_can_review_submissions()): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-review-submissions/')); ?>">Review Submissions</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access Requests</a>
+            <?php endif; ?>
+            <?php if (current_user_can('list_users')): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
+            <?php endif; ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">Logout</a>
+          </div>
+        </details>
+        <?php else: ?>
+        <details class="nav-login-dropdown">
+          <summary class="nav-login-summary">Logins</summary>
+          <div class="nav-login-menu" role="menu" aria-label="Login links">
+            <?php if (is_user_logged_in()): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url()); ?>">Portal Dashboard</a>
+            <?php else: ?>
+            <button class="nav-utility-login nav-login-open" type="button" role="menuitem" data-login-modal-open>Portal Login</button>
+            <?php if (get_option('users_can_register')): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(wp_registration_url()); ?>">Create Account</a>
+            <?php endif; ?>
+            <?php endif; ?>
+            <?php if (is_user_logged_in() && ravenkey_current_user_can_review_submissions()): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url('edit.php?post_status=pending_review&post_type=ravenkey_submission')); ?>">Review Submissions</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url('edit.php?post_status=pending_review&post_type=' . (function_exists('ravenkey_account_request_cpt') ? ravenkey_account_request_cpt() : 'rk_account_request'))); ?>">Review Access Requests</a>
+            <?php endif; ?>
+            <?php if (is_user_logged_in() && current_user_can('list_users')): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url('users.php')); ?>">Manage Users</a>
+            <?php endif; ?>
+            <?php if (is_user_logged_in()): ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">Logout</a>
+            <?php else: ?>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+            <?php endif; ?>
+          </div>
+        </details>
+        <?php endif; ?>
+      </div>
     </div>
     <div class="header-search">
       <button class="header-search-toggle" id="rk-search-toggle" aria-label="Search the archive" aria-expanded="false" aria-controls="rk-search-panel">
@@ -58,8 +122,70 @@
     </div>
   </div>
 </header>
+<?php if (!is_user_logged_in()): ?>
+<div class="rk-login-modal<?php echo $rk_show_login_modal ? ' is-open' : ''; ?>" id="rk-login-modal" data-login-modal<?php echo $rk_show_login_modal ? '' : ' hidden'; ?>>
+  <div class="rk-login-backdrop" data-login-modal-close></div>
+  <div class="rk-login-dialog" role="dialog" aria-modal="true" aria-labelledby="rk-login-title">
+    <button class="rk-login-close" type="button" aria-label="Close login" data-login-modal-close>&times;</button>
+    <p class="rk-login-kicker">Welcome Back</p>
+    <h2 id="rk-login-title">Portal Login</h2>
+    <p class="rk-login-copy">Sign in to manage submissions and access your Ravenkey account dashboard.</p>
+    <?php if ($rk_login_error !== ''): ?>
+    <p class="rk-login-error"><?php echo esc_html($rk_login_error); ?></p>
+    <?php endif; ?>
+    <form method="post" class="rk-login-form" action="<?php echo esc_url($rk_current_url); ?>">
+      <input type="hidden" name="ravenkey_portal_login_action" value="1">
+      <?php wp_nonce_field('ravenkey_portal_login', 'ravenkey_portal_login_nonce'); ?>
+      <input type="hidden" name="redirect_to" value="<?php echo esc_url($rk_current_url); ?>">
+      <label for="rk-login-identifier">Username or Email</label>
+      <input id="rk-login-identifier" name="ravenkey_login_identifier" type="text" required autocomplete="username">
+      <label for="rk-login-password">Password</label>
+      <input id="rk-login-password" name="ravenkey_login_password" type="password" required autocomplete="current-password">
+      <label class="rk-login-remember">
+        <input type="checkbox" name="ravenkey_login_remember" value="1">
+        Keep me signed in
+      </label>
+      <button class="btn btn-primary" type="submit">Login</button>
+    </form>
+    <div class="rk-login-links">
+      <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Account Access</a>
+      <?php if (get_option('users_can_register')): ?>
+      <a href="<?php echo esc_url(wp_registration_url()); ?>">Create a Portal Account</a>
+      <?php endif; ?>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
 <script>
 (function(){
+  var loginModal = document.querySelector('[data-login-modal]');
+  var loginOpeners = document.querySelectorAll('[data-login-modal-open]');
+  var loginClosers = document.querySelectorAll('[data-login-modal-close]');
+  if (loginModal) {
+    var openLoginModal = function() {
+      loginModal.classList.add('is-open');
+      loginModal.removeAttribute('hidden');
+      document.body.classList.add('login-modal-open');
+      var firstInput = loginModal.querySelector('input');
+      if (firstInput) firstInput.focus();
+    };
+    var closeLoginModal = function() {
+      loginModal.classList.remove('is-open');
+      loginModal.setAttribute('hidden', '');
+      document.body.classList.remove('login-modal-open');
+    };
+    loginOpeners.forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        openLoginModal();
+      });
+    });
+    loginClosers.forEach(function(btn){ btn.addEventListener('click', closeLoginModal); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && loginModal.classList.contains('is-open')) closeLoginModal();
+    });
+  }
+
   var toggle = document.getElementById('rk-search-toggle');
   var panel = document.getElementById('rk-search-panel');
   var input = document.getElementById('rk-search-input');

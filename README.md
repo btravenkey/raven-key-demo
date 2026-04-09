@@ -97,6 +97,7 @@ Restore a snapshot onto the current running stack:
 Detailed operator instructions are in:
 
 - `docs/backup-restore-runbook.md`
+- `docs/omeka-gcs-media-storage.md`
 
 ## Phase 1 Flow
 
@@ -141,6 +142,7 @@ Notes:
 
 - `IMAGE_TAG` in `.env` controls which image tag `deploy-to-vms.sh` pulls.
 - `ENV_FILE` can be used to overlay `.env` with environment-specific values.
+- Omeka media can be switched to environment-specific GCS buckets via `OMEKA_MEDIA_STORAGE_DRIVER=gcs` in environment overlays.
 - The VM startup script is intentionally minimal after recovery; deployment is driven by the repo scripts, not by boot-time image rebuilds.
 
 ## Portal Integration

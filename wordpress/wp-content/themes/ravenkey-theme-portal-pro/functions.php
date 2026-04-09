@@ -15,6 +15,68 @@ function ravenkey_setup() {
 add_action('after_setup_theme', 'ravenkey_setup');
 remove_action('wp_head', 'wp_generator');
 
+$ravenkey_submit_workflow = get_template_directory() . '/inc/submit-record.php';
+if (file_exists($ravenkey_submit_workflow)) {
+    require_once $ravenkey_submit_workflow;
+}
+$ravenkey_account_request_workflow = get_template_directory() . '/inc/account-requests.php';
+if (file_exists($ravenkey_account_request_workflow)) {
+    require_once $ravenkey_account_request_workflow;
+}
+$ravenkey_staff_console_workflow = get_template_directory() . '/inc/staff-console.php';
+if (file_exists($ravenkey_staff_console_workflow)) {
+    require_once $ravenkey_staff_console_workflow;
+}
+$ravenkey_staff_workflow = get_template_directory() . '/inc/staff-workflows.php';
+if (file_exists($ravenkey_staff_workflow)) {
+    require_once $ravenkey_staff_workflow;
+}
+$ravenkey_archive_overlay_pages = get_template_directory() . '/inc/archive-overlay-pages.php';
+if (file_exists($ravenkey_archive_overlay_pages)) {
+    require_once $ravenkey_archive_overlay_pages;
+}
+
+function ravenkey_handle_portal_login(): void {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        return;
+    }
+    if (($_POST['ravenkey_portal_login_action'] ?? '') !== '1') {
+        return;
+    }
+    if (!isset($_POST['ravenkey_portal_login_nonce']) || !wp_verify_nonce((string) $_POST['ravenkey_portal_login_nonce'], 'ravenkey_portal_login')) {
+        wp_safe_redirect(add_query_arg('rk_login', 'nonce_failed', home_url('/')));
+        exit;
+    }
+
+    $login_identifier = sanitize_text_field((string) ($_POST['ravenkey_login_identifier'] ?? ''));
+    $password = (string) ($_POST['ravenkey_login_password'] ?? '');
+    $remember = !empty($_POST['ravenkey_login_remember']);
+    $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? home_url('/')));
+    if ($redirect_to === '') {
+        $redirect_to = home_url('/');
+    }
+
+    if ($login_identifier === '' || $password === '') {
+        wp_safe_redirect(add_query_arg('rk_login', 'missing', $redirect_to));
+        exit;
+    }
+
+    $result = wp_signon([
+        'user_login' => $login_identifier,
+        'user_password' => $password,
+        'remember' => $remember,
+    ], is_ssl());
+
+    if (is_wp_error($result)) {
+        wp_safe_redirect(add_query_arg('rk_login', 'failed', $redirect_to));
+        exit;
+    }
+
+    wp_safe_redirect(remove_query_arg('rk_login', $redirect_to));
+    exit;
+}
+add_action('init', 'ravenkey_handle_portal_login');
+
 function ravenkey_assets() {
     wp_enqueue_style('ravenkey-style', get_stylesheet_uri(), array(), '2.0');
     wp_enqueue_script(
@@ -155,6 +217,8 @@ function ravenkey_fallback_menu() {
     echo '<li><a href="' . esc_url(home_url('/about/')) . '">About</a></li>';
     echo '<li><a href="' . esc_url(home_url('/villages/')) . '">Villages</a></li>';
     echo '<li><a href="' . esc_url(home_url('/archive/')) . '">Archive</a></li>';
+    echo '<li><a href="' . esc_url(home_url('/submit/')) . '">Submit</a></li>';
+    echo '<li><a href="' . esc_url(home_url('/request-access/')) . '">Request Access</a></li>';
     echo '<li><a href="' . esc_url(home_url('/contact/')) . '">Contact</a></li>';
     echo '</ul>';
 }
@@ -181,6 +245,46 @@ add_filter('wp_nav_menu_objects', 'ravenkey_filter_primary_menu_items', 10, 2);
 function ravenkey_get_meta($post_id, $key, $default = '') {
     $value = get_post_meta($post_id, $key, true);
     return $value ? $value : $default;
+}
+
+function ravenkey_replace_known_origin($url, array $known_hosts, $target_origin) {
+    $url = trim((string) $url);
+    $target_origin = rtrim((string) $target_origin, '/');
+    if ($url === '' || $target_origin === '') {
+        return $url;
+    }
+
+    if (str_starts_with($url, '/')) {
+        return $target_origin . $url;
+    }
+
+    $parts = wp_parse_url($url);
+    if (!is_array($parts) || empty($parts['host'])) {
+        return $url;
+    }
+
+    $host = strtolower((string) $parts['host']);
+    if (!in_array($host, $known_hosts, true)) {
+        return $url;
+    }
+
+    $path = $parts['path'] ?? '';
+    $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+    $fragment = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+    return $target_origin . $path . $query . $fragment;
+}
+
+function ravenkey_url_origin($url) {
+    $parts = wp_parse_url((string) $url);
+    if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+        return '';
+    }
+
+    $origin = strtolower($parts['scheme']) . '://' . $parts['host'];
+    if (!empty($parts['port'])) {
+        $origin .= ':' . (int) $parts['port'];
+    }
+    return $origin;
 }
 
 function ravenkey_get_village_key($post_id = 0) {
@@ -217,12 +321,50 @@ function ravenkey_get_bridge_options() {
 }
 
 function ravenkey_get_archive_url() {
+    $base = ravenkey_get_archive_base_url();
+    if ($base === '') {
+        return 'https://archive.ravenkey.org';
+    }
     $options = ravenkey_get_bridge_options();
-    $url = $options['api_base_url'] ? trailingslashit($options['api_base_url']) : '';
-    if ($url && $options['site_slug']) {
+    $url = trailingslashit($base);
+    if ($options['site_slug']) {
         return $url . 's/' . $options['site_slug'];
     }
-    return $url ? $url : 'https://archive.ravenkey.org';
+    return rtrim($url, '/');
+}
+
+function ravenkey_get_archive_base_url(): string {
+    $options = ravenkey_get_bridge_options();
+    $url = trim((string) ($options['api_base_url'] ?? ''));
+    return $url !== '' ? rtrim($url, '/') : 'https://archive.ravenkey.org';
+}
+
+function ravenkey_get_archive_admin_url(): string {
+    return ravenkey_get_archive_base_url() . '/admin';
+}
+
+function ravenkey_normalize_portal_url($url) {
+    $target_origin = ravenkey_url_origin(home_url('/'));
+    return ravenkey_replace_known_origin($url, [
+        'dev.ravenkey.org',
+        'staging.ravenkey.org',
+        'www.ravenkey.org',
+        'ravenkey.org',
+    ], $target_origin);
+}
+
+function ravenkey_normalize_archive_url($url = '') {
+    $target_origin = ravenkey_url_origin(ravenkey_get_archive_url());
+    $url = trim((string) $url);
+    if ($url === '') {
+        return rtrim((string) ravenkey_get_archive_url(), '/');
+    }
+
+    return ravenkey_replace_known_origin($url, [
+        'archive-dev.ravenkey.org',
+        'archive-staging.ravenkey.org',
+        'archive.ravenkey.org',
+    ], $target_origin);
 }
 
 function ravenkey_get_archive_categories() {
@@ -275,7 +417,19 @@ function ravenkey_required_public_pages(): array {
         'about' => 'About',
         'villages' => 'Villages',
         'archive' => 'Archive',
+        'archive-items' => 'Archive Items',
+        'archive-item-sets' => 'Archive Collections',
+        'archive-item' => 'Archive Item Detail',
+        'archive-item-set' => 'Archive Collection Detail',
         'submit' => 'Submit a Record',
+        'request-access' => 'Request Access',
+        'staff-console' => 'Staff Console',
+        'staff-create-item-set' => 'Staff Create Item Set',
+        'staff-create-item' => 'Staff Create Item',
+        'staff-archive-review' => 'Staff Archive Review',
+        'staff-review-submissions' => 'Staff Review Submissions',
+        'staff-review-access-requests' => 'Staff Review Access Requests',
+        'staff-manage-users' => 'Staff Manage Users',
         'contact' => 'Contact',
         'funding-partnerships' => 'Funding & Partnerships',
         'privacy' => 'Privacy Notice',
