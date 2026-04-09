@@ -13,7 +13,7 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
   </section>
   <section class="section archive-gateway-main">
     <div class="wrap archive-gateway-shell">
-      <div class="card" id="rk-archive-item-detail" data-item-id="<?php echo esc_attr((string) $item_id); ?>">
+      <div class="card rk-archive-item-card" id="rk-archive-item-detail" data-item-id="<?php echo esc_attr((string) $item_id); ?>">
         <p>Loading archive item details...</p>
       </div>
     </div>
@@ -33,13 +33,44 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
     .then(function(r){ if (!r.ok) throw new Error('not_found'); return r.json(); })
     .then(function(data){
       var html = '';
+      html += '<div class="rk-item-summary">';
+      if (data.thumbnail) {
+        html += '<div class="rk-item-summary-media"><img class="rk-item-thumb" src="' + esc(data.thumbnail) + '" alt=""></div>';
+      }
+      html += '<div class="rk-item-summary-content">';
       html += '<h2>' + esc(data.title || 'Untitled') + '</h2>';
-      if (data.type) html += '<p><strong>Type:</strong> ' + esc(data.type) + '</p>';
-      if (data.community) html += '<p><strong>Community:</strong> ' + esc(data.community) + '</p>';
-      if (data.date) html += '<p><strong>Date:</strong> ' + esc(data.date) + '</p>';
-      if (data.thumbnail) html += '<p><img src="' + esc(data.thumbnail) + '" alt="" style="max-width:320px;height:auto;border-radius:12px"></p>';
-      if (data.description) html += '<p>' + esc(data.description) + '</p>';
-      html += '<div class="cta-row">';
+      html += '<div class="rk-item-meta">';
+      if (data.type) html += '<div class="rk-item-meta-pill"><span class="rk-item-meta-label">Type</span><span class="rk-item-meta-value">' + esc(data.type) + '</span></div>';
+      if (data.community) html += '<div class="rk-item-meta-pill"><span class="rk-item-meta-label">Community</span><span class="rk-item-meta-value">' + esc(data.community) + '</span></div>';
+      if (data.date) html += '<div class="rk-item-meta-pill"><span class="rk-item-meta-label">Date</span><span class="rk-item-meta-value">' + esc(data.date) + '</span></div>';
+      html += '</div>';
+      if (data.description) html += '<p class="rk-item-description">' + esc(data.description) + '</p>';
+      html += '</div>';
+      html += '</div>';
+      if (Array.isArray(data.media) && data.media.length) {
+        html += '<section class="rk-media-block">';
+        html += '<h3 class="rk-media-heading">Media</h3>';
+        data.media.forEach(function(m){
+          html += '<div class="rk-media-inline">';
+          if (m.title) html += '<p class="rk-media-title">' + esc(m.title) + '</p>';
+          if (m.is_audio && m.original_url) {
+            html += '<audio class="rk-media-audio" controls preload="none">';
+            html += '<source src="' + esc(m.original_url) + '" type="' + esc(m.media_type || 'audio/mpeg') + '">';
+            html += 'Your browser does not support audio playback.';
+            html += '</audio>';
+          } else if (m.is_image && m.original_url) {
+            html += '<p><img class="rk-media-image" src="' + esc(m.original_url) + '" alt=""></p>';
+          } else if (m.thumbnail) {
+            html += '<p><img class="rk-media-image rk-media-image--thumb" src="' + esc(m.thumbnail) + '" alt=""></p>';
+          }
+          if (m.original_url) {
+            html += '<p class="rk-media-link"><a href="' + esc(m.original_url) + '" target="_blank" rel="noopener">Open media file</a></p>';
+          }
+          html += '</div>';
+        });
+        html += '</section>';
+      }
+      html += '<div class="cta-row rk-item-actions">';
       html += '<a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Back to Archive Items</a>';
       html += '</div>';
       root.innerHTML = html;

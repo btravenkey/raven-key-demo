@@ -53,7 +53,6 @@ $rk_is_staff_user = is_user_logged_in() && function_exists('ravenkey_current_use
         ?>
       </nav>
       <div class="nav-utility-links" aria-label="Ravenkey quick links">
-        <a class="nav-cta nav-utility-submit" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a>
         <?php if ($rk_is_staff_user): ?>
         <details class="nav-login-dropdown nav-staff-dropdown">
           <summary class="nav-login-summary">Staff</summary>

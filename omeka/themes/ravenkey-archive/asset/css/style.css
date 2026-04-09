@@ -854,6 +854,23 @@ dd {
   padding-bottom: 0;
 }
 
+.archive-item-meta-list {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rk-line);
+}
+
+.archive-item-meta-list p {
+  margin: 0 0 6px;
+  font-size: .86rem;
+  color: var(--rk-muted);
+}
+
+.archive-item-meta-list code {
+  word-break: break-all;
+  user-select: all;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -1076,5 +1093,180 @@ button {
 
   .values dt {
     font-weight: bold;
+  }
+}
+
+/* Institutional cohesion overrides */
+:root {
+  --rk-bg: #f4f1eb;
+  --rk-bg-deep: #f7f4ef;
+  --rk-surface: linear-gradient(180deg, rgba(255,255,255,.96), rgba(247,244,238,.96));
+  --rk-surface-strong: rgba(255,255,255,.96);
+  --rk-panel: rgba(0,95,115,.05);
+  --rk-text: #1d2735;
+  --rk-muted: #4f6377;
+  --rk-line: rgba(31,51,74,.14);
+  --rk-line-strong: rgba(0,95,115,.24);
+  --rk-accent: #005f73;
+  --rk-accent-strong: #0a7f90;
+  --rk-shadow: 0 10px 24px rgba(19,34,55,.1);
+}
+
+body {
+  background:
+    radial-gradient(1100px 420px at 12% -20%, rgba(0,95,115,.08), transparent 62%),
+    radial-gradient(760px 360px at 95% 5%, rgba(163,123,82,.12), transparent 60%),
+    linear-gradient(180deg, #f7f4ef 0%, #f1ede6 56%, #efe9e0 100%);
+}
+
+.site-header {
+  background: rgba(248,245,239,.92);
+  border-bottom-color: rgba(30,50,72,.18);
+}
+
+.site-nav a,
+.navigation a {
+  color: #2b3f56;
+}
+
+.site-nav .active > a,
+.site-nav .current > a,
+.site-nav a:hover,
+.site-nav a:focus,
+.navigation .active > a,
+.navigation .current > a,
+.navigation a:hover,
+.navigation a:focus {
+  background: rgba(0,95,115,.1);
+  border-color: rgba(0,95,115,.22);
+  color: #0f526a;
+}
+
+.archive-kicker,
+.archive-panel-label,
+.archive-card-label,
+.archive-section-label {
+  border-color: rgba(0,95,115,.24);
+  background: rgba(0,95,115,.08);
+  color: #195a73;
+}
+
+.archive-shell,
+.archive-hero-copy,
+.archive-hero-panel,
+.archive-info-card,
+.archive-resource-shell,
+.archive-toolbar,
+.archive-card,
+.search-filters,
+.resource-page-blocks > *,
+.media-embeds,
+.media-list,
+.linked-resources,
+.values,
+.site-page-blocks,
+.resource-details,
+.media-render,
+.item-set-items {
+  background: var(--rk-surface);
+  border-color: rgba(31,51,74,.15);
+  box-shadow: var(--rk-shadow);
+}
+
+.archive-info-card-accent,
+.archive-item-visual {
+  background: linear-gradient(180deg, rgba(0,95,115,.09), rgba(0,95,115,.02));
+}
+
+.archive-card-meta span {
+  background: rgba(0,95,115,.09);
+  border-color: rgba(0,95,115,.22);
+  color: #1e3b52;
+}
+
+.archive-sorter select,
+.search-filters select,
+.search-filters input[type="text"],
+.archive-browse-filters input[type="search"],
+.archive-browse-filters select {
+  border-color: rgba(31,51,74,.2);
+  background: #fbfdff;
+  color: #1f2f42;
+}
+
+.archive-filter-chip {
+  background: #fff;
+  color: #1f344a;
+  border-color: rgba(31,51,74,.18);
+}
+
+.archive-filter-chip.is-active,
+.archive-filter-chip:hover,
+.archive-filter-chip:focus {
+  background: rgba(0,95,115,.12);
+  border-color: rgba(0,95,115,.28);
+  color: #0f5169;
+}
+
+.footer-title,
+.footer-heading,
+.archive-shell-header h1,
+.archive-shell-header h2,
+.archive-hero-copy h1,
+.archive-panel-card h2,
+.archive-info-card h2,
+.archive-section-header h2,
+.archive-card-body h2,
+.resource-title {
+  color: #263a50;
+}
+
+.footer-list a,
+.footer-contact a {
+  color: #32485e;
+}
+
+.footer-list a:hover,
+.footer-contact a:hover {
+  color: #0a6f82;
+}
+
+.archive-recent-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.archive-recent-grid .archive-card {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.archive-recent-grid .archive-card-media {
+  aspect-ratio: 16 / 10;
+}
+
+.archive-recent-grid .archive-card-body {
+  padding: 14px;
+}
+
+.archive-recent-grid .archive-card-body h2 {
+  margin: 10px 0 8px;
+  font-size: 1.05rem;
+}
+
+.archive-recent-grid .archive-card-body p {
+  margin: 0 0 10px;
+  font-size: .9rem;
+}
+
+@media (max-width: 1100px) {
+  .archive-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .archive-recent-grid {
+    grid-template-columns: 1fr;
   }
 }

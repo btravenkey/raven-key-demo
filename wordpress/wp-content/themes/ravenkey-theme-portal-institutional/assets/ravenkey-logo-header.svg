@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-labelledby="title desc">
+  <title id="title">Ravenkey</title>
+  <desc id="desc">Ravenkey institutional archival logo</desc>
+  <defs>
+    <linearGradient id="rkLogoAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A7F90"/>
+      <stop offset="100%" stop-color="#005F73"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10 12)">
+    <rect x="0" y="0" width="96" height="96" rx="18" fill="none" stroke="url(#rkLogoAccent)" stroke-width="5"/>
+    <path d="M28 70V34c0-9 7-16 16-16h8c9 0 16 7 16 16v4h-12v-4c0-3-3-6-6-6h-8c-3 0-6 3-6 6v36z" fill="#1F3A56"/>
+    <circle cx="60" cy="54" r="10" fill="none" stroke="#1F3A56" stroke-width="4"/>
+    <rect x="58" y="62" width="4" height="18" fill="#1F3A56"/>
+    <rect x="62" y="72" width="8" height="4" fill="#1F3A56"/>
+    <rect x="62" y="78" width="6" height="4" fill="#1F3A56"/>
+  </g>
+
+  <g transform="translate(126 40)">
+    <text x="0" y="34" font-family="'Fraunces', Georgia, 'Times New Roman', serif" font-size="52" font-weight="560" fill="#1D2C40" letter-spacing="0.3">Ravenkey</text>
+    <text x="2" y="60" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#4D6074" letter-spacing="1.5">ARCHIVE PORTAL</text>
+  </g>
+</svg>

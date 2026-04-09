@@ -1894,6 +1894,24 @@ final class Ravenkey_Archive_Bridge {
         $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
         $thumbnail = (string) ($resource['thumbnail_display_urls']['large'] ?? $resource['thumbnail_display_urls']['medium'] ?? '');
         $itemCount = isset($resource['o:item_count']) ? (int) $resource['o:item_count'] : null;
+        $media = [];
+
+        if ($resourceKind === 'item' && !empty($resource['o:media']) && is_array($resource['o:media'])) {
+            foreach ($resource['o:media'] as $mediaRef) {
+                if (!is_array($mediaRef)) {
+                    continue;
+                }
+                $mediaId = isset($mediaRef['o:id']) ? (int) $mediaRef['o:id'] : 0;
+                if ($mediaId < 1) {
+                    continue;
+                }
+                $mediaResource = $this->request('media/' . $mediaId, []);
+                if (is_wp_error($mediaResource) || !is_array($mediaResource)) {
+                    continue;
+                }
+                $media[] = $this->normalize_archive_media_detail($mediaResource);
+            }
+        }
 
         return [
             'id' => (int) ($resource['o:id'] ?? 0),
@@ -1907,6 +1925,31 @@ final class Ravenkey_Archive_Bridge {
             'item_count' => $itemCount,
             'portal_url' => $this->get_resource_url($resource),
             'archive_url' => $this->get_native_archive_resource_url($resource),
+            'media' => $media,
+        ];
+    }
+
+    private function normalize_archive_media_detail(array $media): array {
+        $mediaType = strtolower((string) ($media['o:media_type'] ?? ''));
+        $originalUrl = (string) ($media['o:original_url'] ?? '');
+        $thumbLarge = (string) ($media['thumbnail_display_urls']['large'] ?? '');
+        $thumbMedium = (string) ($media['thumbnail_display_urls']['medium'] ?? '');
+        $title = trim((string) ($media['o:title'] ?? ''));
+        $data = is_array($media['data'] ?? null) ? $media['data'] : [];
+
+        return [
+            'id' => (int) ($media['o:id'] ?? 0),
+            'title' => $title !== '' ? $title : 'Media',
+            'media_type' => $mediaType,
+            'original_url' => $originalUrl,
+            'thumbnail' => $thumbLarge !== '' ? $thumbLarge : $thumbMedium,
+            'is_audio' => str_starts_with($mediaType, 'audio/'),
+            'is_image' => str_starts_with($mediaType, 'image/'),
+            'is_video' => str_starts_with($mediaType, 'video/'),
+            'normalized_filename' => (string) ($data['normalized_filename'] ?? ''),
+            'original_filename' => (string) ($data['original_filename'] ?? ''),
+            'sha256' => (string) ($data['sha256'] ?? ($media['o:sha256'] ?? '')),
+            'category' => (string) ($data['media_category'] ?? ''),
         ];
     }
 

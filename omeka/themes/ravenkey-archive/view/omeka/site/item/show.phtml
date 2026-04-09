@@ -8,6 +8,7 @@ $filterLocale = (bool) $this->siteSetting('filter_locale_values');
 $lang = $this->lang();
 $valueLang = $filterLocale ? [$lang, ''] : null;
 $title = $item->displayTitle(null, $valueLang);
+$mediaList = $item->media();
 $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
 
@@ -102,6 +103,48 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
         <?php $this->trigger('view.show.after'); ?>
     </div>
 </section>
+
+<?php if (!empty($mediaList)): ?>
+<section class="archive-section">
+    <div class="archive-section-header">
+        <span class="archive-section-label"><?php echo $translate('Media'); ?></span>
+        <h2><?php echo $translate('Media playback and files'); ?></h2>
+        <p><?php echo $translate('Audio, video, images, and files attached to this record.'); ?></p>
+    </div>
+    <div class="archive-resource-shell">
+        <div class="media-list">
+            <?php foreach ($mediaList as $media): ?>
+            <article class="media resource">
+                <?php echo $media->render(); ?>
+                <?php
+                $mediaData = $media->mediaData();
+                $normalizedFilename = is_array($mediaData) ? (string) ($mediaData['normalized_filename'] ?? '') : '';
+                $mediaChecksum = is_array($mediaData) ? (string) ($mediaData['sha256'] ?? '') : '';
+                $originalFilename = is_array($mediaData) ? (string) ($mediaData['original_filename'] ?? '') : '';
+                $mediaCategory = is_array($mediaData) ? (string) ($mediaData['media_category'] ?? '') : '';
+                ?>
+                <?php if ($normalizedFilename !== '' || $mediaChecksum !== '' || $originalFilename !== '' || $mediaCategory !== ''): ?>
+                <div class="media-meta archive-item-meta-list">
+                    <?php if ($originalFilename !== ''): ?>
+                    <p><strong><?php echo $translate('Original filename'); ?>:</strong> <code><?php echo $escape($originalFilename); ?></code></p>
+                    <?php endif; ?>
+                    <?php if ($normalizedFilename !== ''): ?>
+                    <p><strong><?php echo $translate('Normalized filename'); ?>:</strong> <code><?php echo $escape($normalizedFilename); ?></code></p>
+                    <?php endif; ?>
+                    <?php if ($mediaChecksum !== ''): ?>
+                    <p><strong><?php echo $translate('SHA-256'); ?>:</strong> <code><?php echo $escape($mediaChecksum); ?></code></p>
+                    <?php endif; ?>
+                    <?php if ($mediaCategory !== ''): ?>
+                    <p><strong><?php echo $translate('Category'); ?>:</strong> <code><?php echo $escape($mediaCategory); ?></code></p>
+                    <?php endif; ?>
+                </div>
+                <?php endif; ?>
+            </article>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <!-- Quick Win: Back to Portal CTA at bottom of record -->
 <div class="archive-item-footer-nav">

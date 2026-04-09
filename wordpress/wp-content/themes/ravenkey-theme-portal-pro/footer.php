@@ -11,7 +11,6 @@
           <li><a href="<?php echo esc_url(home_url('/about/')); ?>">About</a></li>
           <li><a href="<?php echo esc_url(home_url('/villages/')); ?>">Villages</a></li>
           <li><a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive</a></li>
-          <li><a href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a></li>
           <li><a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a></li>
           <li><a href="<?php echo esc_url(home_url('/funding-partnerships/')); ?>">Funding & Partnerships</a></li>
         </ul>

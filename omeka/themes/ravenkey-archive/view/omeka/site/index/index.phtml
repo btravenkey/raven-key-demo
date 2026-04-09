@@ -4,6 +4,18 @@ $site = $this->vars()->offsetGet('site');
 $siteTitle = $site ? $site->title() : $translate('Archive');
 $browseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
 $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'search'], [], true);
+$recentItems = [];
+try {
+    $recentResponse = $this->api()->search('items', [
+        'site_id' => $site ? $site->id() : null,
+        'sort_by' => 'created',
+        'sort_order' => 'desc',
+        'limit' => 4,
+    ]);
+    $recentItems = $recentResponse->getContent();
+} catch (\Throwable $e) {
+    $recentItems = [];
+}
 ?>
 <section class="archive-hero archive-hero-home">
     <div class="archive-hero-copy">
@@ -43,3 +55,43 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
         <p><?php echo $translate('The archive keeps a tighter, record-focused interface while preserving the same atmosphere, palette, and pacing as Ravenkey overall.'); ?></p>
     </article>
 </section>
+
+<?php if (!empty($recentItems)): ?>
+<section class="archive-section archive-section-recent">
+    <div class="archive-section-header">
+        <span class="archive-section-label"><?php echo $translate('Recently added'); ?></span>
+        <h2><?php echo $translate('Recently added to the archive'); ?></h2>
+        <p><?php echo $translate('Newly published records are listed here first for quick scanning.'); ?></p>
+    </div>
+    <ul class="archive-card-grid archive-recent-grid">
+        <?php foreach ($recentItems as $item): ?>
+        <?php
+            $title = $item->displayTitle($translate('[Untitled]'));
+            $description = $item->displayDescription();
+            $community = $item->value('dcterms:spatial', ['default' => '']);
+            $recordType = $item->value('dcterms:type', ['default' => '']);
+            $itemUrl = $item->siteUrl($site->slug());
+            $thumb = $this->thumbnail($item, 'medium');
+        ?>
+        <li class="archive-card">
+            <a class="archive-card-media" href="<?php echo $this->escapeHtmlAttr($itemUrl); ?>">
+                <?php echo $thumb; ?>
+            </a>
+            <div class="archive-card-body">
+                <?php if ($community || $recordType): ?>
+                <div class="archive-card-meta">
+                    <?php if ($community): ?><span><?php echo $this->escapeHtml($community); ?></span><?php endif; ?>
+                    <?php if ($recordType): ?><span><?php echo $this->escapeHtml($recordType); ?></span><?php endif; ?>
+                </div>
+                <?php endif; ?>
+                <h2><a href="<?php echo $this->escapeHtmlAttr($itemUrl); ?>"><?php echo $this->escapeHtml($title); ?></a></h2>
+                <?php if ($description): ?>
+                <p><?php echo $this->escapeHtml($description); ?></p>
+                <?php endif; ?>
+                <a class="archive-inline-link" href="<?php echo $this->escapeHtmlAttr($itemUrl); ?>"><?php echo $translate('Open record'); ?></a>
+            </div>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+</section>
+<?php endif; ?>

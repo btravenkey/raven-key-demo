@@ -2,6 +2,7 @@
 function ravenkey_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
+    add_theme_support('site-icon');
     add_theme_support('custom-logo', array(
         'height'      => 120,
         'width'       => 420,
@@ -106,18 +107,33 @@ function ravenkey_assets() {
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
 function ravenkey_logo_url() {
-    return get_template_directory_uri() . '/assets/ravenkey-logo-header.png';
+    $custom_logo_id = (int) get_theme_mod('custom_logo');
+    if ($custom_logo_id > 0) {
+        $custom_logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
+        if (is_string($custom_logo_url) && $custom_logo_url !== '') {
+            return $custom_logo_url;
+        }
+    }
+    return get_template_directory_uri() . '/assets/ravenkey-logo-header.svg';
 }
 
 function ravenkey_favicon_url() {
+    $site_icon = get_site_icon_url(192);
+    if (is_string($site_icon) && $site_icon !== '') {
+        return $site_icon;
+    }
     return get_template_directory_uri() . '/assets/favicon.svg';
 }
 
 function ravenkey_print_favicon_tags() {
+    if (function_exists('has_site_icon') && has_site_icon()) {
+        echo '<meta name="theme-color" content="#005F73">' . "\n";
+        return;
+    }
     $favicon = esc_url(ravenkey_favicon_url());
     echo '<link rel="icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
     echo '<link rel="shortcut icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
-    echo '<meta name="theme-color" content="#000000">' . "\n";
+    echo '<meta name="theme-color" content="#005F73">' . "\n";
 }
 add_action('wp_head', 'ravenkey_print_favicon_tags', 1);
 
@@ -224,7 +240,6 @@ function ravenkey_fallback_menu() {
     echo '<li><a href="' . esc_url(home_url('/about/')) . '">About</a></li>';
     echo '<li><a href="' . esc_url(home_url('/villages/')) . '">Villages</a></li>';
     echo '<li><a href="' . esc_url(home_url('/archive/')) . '">Archive</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/submit/')) . '">Submit</a></li>';
     echo '<li><a href="' . esc_url(home_url('/request-access/')) . '">Request Access</a></li>';
     echo '<li><a href="' . esc_url(home_url('/contact/')) . '">Contact</a></li>';
     echo '</ul>';
@@ -240,6 +255,7 @@ function ravenkey_filter_primary_menu_items($items, $args) {
         trailingslashit(home_url('/photographs/')),
         trailingslashit(home_url('/language/')),
         trailingslashit(home_url('/documents/')),
+        trailingslashit(home_url('/submit/')),
     ];
 
     return array_values(array_filter($items, function ($item) use ($hidden_urls) {
