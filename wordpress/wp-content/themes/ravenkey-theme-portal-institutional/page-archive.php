@@ -47,7 +47,7 @@ $has_archive_sidebar = is_active_sidebar('archive-sidebar');
           <li>This page acts as the main handoff from public storytelling to archival discovery.</li>
         </ul>
         <?php echo do_shortcode('[ravenkey_omeka_item_sets limit="6" heading="Published Community Collections"]'); ?>
-        <hr style="margin: 2rem 0; opacity: 0.1;">
+        <hr class="rk-divider-soft">
         <?php echo do_shortcode('[ravenkey_omeka_items limit="4" heading="Recently Added to the Archive"]'); ?>
       </div>
       <?php if ($has_archive_sidebar) : ?>

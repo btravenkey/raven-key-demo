@@ -35,7 +35,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
     <div class="wrap">
       <div class="grid-2">
         <div>
-          <div class="card my-submissions-card" style="margin-bottom:18px">
+          <div class="card my-submissions-card rk-u-mb-18">
             <?php if (is_user_logged_in()): ?>
             <p>You are signed in. You can track this submission on <a href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>.</p>
             <?php else: ?>
@@ -112,7 +112,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
               <div class="field field-full">
                 <label for="submission_files">Upload file(s) — images, PDF, audio <span aria-hidden="true">*</span></label>
                 <input type="file" id="submission_files" name="submission_files[]" multiple accept="image/*,audio/*,.pdf">
-                <p class="small" style="margin-top:6px">Maximum <?php echo esc_html(size_format($max_upload_size)); ?> per file. Accepted: JPG, PNG, GIF, WEBP, PDF, MP3, WAV, M4A, AAC, FLAC.</p>
+                <p class="small rk-u-mt-6">Maximum <?php echo esc_html(size_format($max_upload_size)); ?> per file. Accepted: JPG, PNG, GIF, WEBP, PDF, MP3, WAV, M4A, AAC, FLAC.</p>
               </div>
               <div class="field field-full">
                 <label for="archivist_notes_public">Optional notes for archivist</label>
@@ -151,7 +151,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
               <li>Approved submissions can later be prepared for archival publication.</li>
             </ul>
           </div>
-          <div class="card" style="margin-top:18px">
+          <div class="card rk-u-mt-18">
             <h3>Respectful handling</h3>
             <ul class="list">
               <li>Ravenkey supports community-led archival stewardship.</li>

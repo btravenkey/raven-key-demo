@@ -21,7 +21,7 @@ final class Ravenkey_Omeka_Api_Client {
 
     public function get(string $resource, array $params, string $keyIdentity = '', string $keyCredential = '', bool $useCache = true) {
         if (($this->options['api_base_url'] ?? '') === '') {
-            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+            return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
         }
 
         if ($keyIdentity !== '' && $keyCredential !== '') {
@@ -54,7 +54,7 @@ final class Ravenkey_Omeka_Api_Client {
         $decoded = json_decode($body, true);
 
         if ($status < 200 || $status >= 300 || !is_array($decoded)) {
-            return new WP_Error('rab_api_error', 'Omeka API request failed.', ['status' => $status, 'body' => $body]);
+            return new WP_Error('rab_api_error', 'Archive API request failed.', ['status' => $status, 'body' => $body]);
         }
 
         if ($useCache) {

@@ -699,7 +699,7 @@ function ravenkey_render_submission_review_meta_box(WP_Post $post): void {
 
     echo '<p><label><input type="checkbox" name="ravenkey_submission_ready_to_sync" value="1"' . checked($ready_to_sync, true, false) . '> Mark as ready to sync</label></p>';
 
-    echo '<p><strong>Omeka sync status:</strong> ' . esc_html($sync_status !== '' ? $sync_status : 'not_synced') . '</p>';
+    echo '<p><strong>Archive sync status:</strong> ' . esc_html($sync_status !== '' ? $sync_status : 'not_synced') . '</p>';
     echo '<p class="description">Submissions are never published automatically. Keep sensitive material in review states until approved.</p>';
 }
 
@@ -814,7 +814,7 @@ class Ravenkey_Omeka_Submission_Sync {
         }
         return new WP_Error(
             'not_implemented',
-            'Omeka submission sync is not implemented yet. This stub is intentionally in place for future integration.'
+            'Archive submission sync is not implemented yet. This stub is intentionally in place for future integration.'
         );
     }
 }

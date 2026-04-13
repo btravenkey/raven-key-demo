@@ -98,7 +98,7 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
             <h3>Review workflow</h3>
             <ul class="list">
               <li>Requests are reviewed by Ravenkey staff.</li>
-              <li>Approved requests provision accounts in WordPress and Omeka.</li>
+              <li>Approved requests provision the portal account and archive access.</li>
               <li>You will receive an email when access is processed.</li>
             </ul>
           </div>

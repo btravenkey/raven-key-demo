@@ -141,7 +141,7 @@ function ravenkey_notify_account_request_provisioned(int $post_id): void {
     wp_mail(
         $email,
         'Ravenkey access approved',
-        "Your access request has been approved.\n\nYour WordPress and Omeka accounts have been provisioned. Please use portal login and archive login links from the Ravenkey site.",
+        "Your access request has been approved.\n\nYour portal and archive accounts have been provisioned. Please use the Ravenkey portal login.",
         ['Content-Type: text/plain; charset=UTF-8']
     );
 }
@@ -458,7 +458,7 @@ function ravenkey_render_account_request_review_meta_box(WP_Post $post): void {
         echo '<p><strong>WP user:</strong> ' . esc_html((string) $wp_user_id) . '</p>';
     }
     if ($omeka_user_id !== '') {
-        echo '<p><strong>Omeka user:</strong> ' . esc_html($omeka_user_id) . '</p>';
+        echo '<p><strong>Archive user:</strong> ' . esc_html($omeka_user_id) . '</p>';
     }
     if ($provision_error !== '') {
         echo '<p class="description" style="color:#b32d2e;"><strong>Provision error:</strong><br>' . esc_html($provision_error) . '</p>';
@@ -577,14 +577,14 @@ function ravenkey_account_request_create_omeka_user(string $name, string $email,
         ? ravenkey_get_archive_base_url()
         : rtrim((string) getenv('OMEKA_URL'), '/');
     if ($base_url === '') {
-        return new WP_Error('omeka_base_missing', 'Omeka base URL is not configured.');
+        return new WP_Error('omeka_base_missing', 'Archive API base URL is not configured.');
     }
 
     $credentials = ravenkey_account_request_get_omeka_api_credentials();
     if ($credentials['identity'] === '' || $credentials['credential'] === '') {
         return new WP_Error(
             'omeka_credentials_missing',
-            'Omeka publish API credentials are not configured for account provisioning.'
+            'Archive publish API credentials are not configured for account provisioning.'
         );
     }
 
@@ -626,7 +626,7 @@ function ravenkey_account_request_create_omeka_user(string $name, string $email,
 
     return new WP_Error(
         'omeka_provision_failed',
-        'Omeka user provisioning failed.',
+        'Archive user provisioning failed.',
         ['status' => $status, 'body' => $body]
     );
 }

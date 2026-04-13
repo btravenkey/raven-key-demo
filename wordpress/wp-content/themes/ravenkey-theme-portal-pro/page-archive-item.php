@@ -8,7 +8,7 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive</span>
       <h1>Archive item</h1>
-      <p>Item detail rendered in the portal from Omeka API data.</p>
+      <p>Item detail rendered in the portal from archive data.</p>
     </div>
   </section>
   <section class="section archive-gateway-main">

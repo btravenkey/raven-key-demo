@@ -8,6 +8,20 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <?php
+$rk_banner_host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$rk_env_banner_class = 'rk-env-banner--production';
+if (strpos($rk_banner_host, 'dev.') !== false) {
+    $rk_env_banner_class = 'rk-env-banner--dev';
+} elseif (strpos($rk_banner_host, 'staging.') !== false) {
+    $rk_env_banner_class = 'rk-env-banner--staging';
+}
+?>
+<div class="rk-env-banner <?php echo esc_attr($rk_env_banner_class); ?>" role="status" aria-live="polite">
+  <div class="wrap">
+    <strong>Development Notice:</strong> Ravenkey portal and archive are currently in active development.
+  </div>
+</div>
+<?php
 $rk_login_status = sanitize_key((string) ($_GET['rk_login'] ?? ''));
 $rk_show_login_modal = !$rk_login_status ? false : in_array($rk_login_status, ['failed', 'missing', 'nonce_failed'], true);
 $rk_current_path = (string) wp_unslash((string) ($_SERVER['REQUEST_URI'] ?? '/'));

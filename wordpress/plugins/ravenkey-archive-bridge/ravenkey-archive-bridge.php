@@ -550,6 +550,7 @@ final class Ravenkey_Archive_Bridge {
         if ($community !== '') {
             $payload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
         }
+        $this->apply_template_values_to_payload($request, $payload);
 
         $created = $this->archive_json_request('item_sets', 'POST', $payload);
         if (is_wp_error($created)) {
@@ -616,6 +617,7 @@ final class Ravenkey_Archive_Bridge {
         if ($contributor !== '') {
             $payload['dcterms:contributor'] = [$this->literal_value($propertyIds['contributor'], $contributor)];
         }
+        $this->apply_template_values_to_payload($request, $payload);
 
         $created = $this->archive_json_request('items', 'POST', $payload);
         if (is_wp_error($created)) {
@@ -650,10 +652,175 @@ final class Ravenkey_Archive_Bridge {
             return $templates;
         }
 
-        $normalized = array_map(static function (array $template): array {
+        $allTemplateProperties = $this->request_with_credentials(
+            'resource_template_properties',
+            [
+                'per_page' => 1000,
+                'sort_by' => 'position',
+                'sort_order' => 'asc',
+            ],
+            $publishCredentials['identity'],
+            $publishCredentials['credential'],
+            true
+        );
+        if (is_wp_error($allTemplateProperties)) {
+            $allTemplateProperties = [];
+        }
+
+        $templatePropertiesByTemplateId = [];
+        if (is_array($allTemplateProperties)) {
+            foreach ($allTemplateProperties as $templateProperty) {
+                if (!is_array($templateProperty)) {
+                    continue;
+                }
+
+                $templateRef = $templateProperty['o:resource_template'] ?? null;
+                if (!is_array($templateRef)) {
+                    continue;
+                }
+
+                $templateId = (int) ($templateRef['o:id'] ?? 0);
+                if ($templateId < 1) {
+                    continue;
+                }
+
+                if (!isset($templatePropertiesByTemplateId[$templateId])) {
+                    $templatePropertiesByTemplateId[$templateId] = [];
+                }
+                $templatePropertiesByTemplateId[$templateId][] = $templateProperty;
+            }
+        }
+
+        $propertyCache = [];
+        $resolveProperty = function (int $propertyId) use (&$propertyCache, $publishCredentials): array {
+            if ($propertyId < 1) {
+                return ['id' => 0, 'term' => '', 'label' => ''];
+            }
+            if (isset($propertyCache[$propertyId])) {
+                return $propertyCache[$propertyId];
+            }
+
+            $resolved = $this->request_with_credentials(
+                'properties/' . $propertyId,
+                [],
+                $publishCredentials['identity'],
+                $publishCredentials['credential'],
+                true
+            );
+
+            if (!is_array($resolved)) {
+                $propertyCache[$propertyId] = ['id' => $propertyId, 'term' => '', 'label' => ''];
+                return $propertyCache[$propertyId];
+            }
+
+            $propertyCache[$propertyId] = [
+                'id' => (int) ($resolved['o:id'] ?? $propertyId),
+                'term' => (string) ($resolved['o:term'] ?? ''),
+                'label' => (string) ($resolved['o:label'] ?? ''),
+            ];
+
+            return $propertyCache[$propertyId];
+        };
+
+        $normalized = array_map(function (array $template) use ($publishCredentials, $templatePropertiesByTemplateId, $resolveProperty): array {
+            $templateId = (int) ($template['o:id'] ?? 0);
+            $templateDetail = $template;
+            if ($templateId > 0) {
+                $resolved = $this->request_with_credentials(
+                    'resource_templates/' . $templateId,
+                    [],
+                    $publishCredentials['identity'],
+                    $publishCredentials['credential'],
+                    true
+                );
+                if (is_array($resolved)) {
+                    $templateDetail = $resolved;
+                }
+            }
+
+            $properties = [];
+            $templateProperties = [];
+            if (!empty($templateDetail['o:resource_template_property']) && is_array($templateDetail['o:resource_template_property'])) {
+                $templateProperties = $templateDetail['o:resource_template_property'];
+            } elseif ($templateId > 0 && isset($templatePropertiesByTemplateId[$templateId])) {
+                $templateProperties = $templatePropertiesByTemplateId[$templateId];
+            }
+
+            if (is_array($templateProperties)) {
+                foreach ($templateProperties as $templateProperty) {
+                    if (!is_array($templateProperty)) {
+                        continue;
+                    }
+
+                    if (!empty($templateProperty['@id']) && is_string($templateProperty['@id'])) {
+                        $templatePropertyId = (int) preg_replace('/\D+/', '', (string) $templateProperty['@id']);
+                        if ($templatePropertyId > 0) {
+                            $resolvedTemplateProperty = $this->request_with_credentials(
+                                'resource_template_properties/' . $templatePropertyId,
+                                [],
+                                $publishCredentials['identity'],
+                                $publishCredentials['credential'],
+                                true
+                            );
+                            if (is_array($resolvedTemplateProperty)) {
+                                $templateProperty = $resolvedTemplateProperty;
+                            }
+                        }
+                    }
+
+                    $property = $templateProperty['o:property'] ?? null;
+                    $propertyId = is_array($property) ? (int) ($property['o:id'] ?? 0) : 0;
+                    if ($propertyId < 1 && isset($templateProperty['o:property']['@id']) && is_string($templateProperty['o:property']['@id'])) {
+                        $propertyId = (int) preg_replace('/\D+/', '', (string) $templateProperty['o:property']['@id']);
+                    }
+                    if ($propertyId < 1) {
+                        continue;
+                    }
+
+                    $propertyTerm = is_array($property) ? (string) ($property['o:term'] ?? '') : '';
+                    $propertyLabel = is_array($property) ? (string) ($property['o:label'] ?? '') : '';
+                    if ($propertyTerm === '' || $propertyLabel === '') {
+                        $resolvedProperty = $resolveProperty($propertyId);
+                        if ($propertyTerm === '') {
+                            $propertyTerm = $resolvedProperty['term'];
+                        }
+                        if ($propertyLabel === '') {
+                            $propertyLabel = $resolvedProperty['label'];
+                        }
+                    }
+                    if ($propertyTerm === '') {
+                        continue;
+                    }
+
+                    $dataTypes = [];
+                    if (!empty($templateProperty['o:data_type']) && is_array($templateProperty['o:data_type'])) {
+                        $dataTypes = array_values(array_filter(array_map(
+                            static fn ($type): string => is_string($type) ? trim($type) : '',
+                            $templateProperty['o:data_type']
+                        ), static fn (string $type): bool => $type !== ''));
+                    }
+
+                    $properties[] = [
+                        'id' => $propertyId,
+                        'term' => $propertyTerm,
+                        'label' => (string) (
+                            $templateProperty['o:alternate_label']
+                            ?? $propertyLabel
+                            ?? $propertyTerm
+                        ),
+                        'required' => !empty($templateProperty['o:is_required']),
+                        'data_types' => $dataTypes,
+                    ];
+                }
+            }
+
             return [
-                'id' => (int) ($template['o:id'] ?? 0),
-                'label' => (string) ($template['o:label'] ?? 'Template'),
+                'id' => $templateId,
+                'label' => (string) ($templateDetail['o:label'] ?? ($template['o:label'] ?? 'Template')),
+                'resource_class_id' => (int) (
+                    (is_array($templateDetail['o:resource_class'] ?? null) ? ($templateDetail['o:resource_class']['o:id'] ?? 0) : 0)
+                ),
+                'properties' => $properties,
             ];
         }, $templates);
 
@@ -1310,7 +1477,7 @@ final class Ravenkey_Archive_Bridge {
     private function request(string $resource, array $params = []) {
         $options = $this->get_options();
         if ($options['api_base_url'] === '') {
-            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+            return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
         }
 
         return $this->request_with_credentials(
@@ -2041,6 +2208,33 @@ final class Ravenkey_Archive_Bridge {
         }
 
         return trim((string) ($options['purge_api_key'] ?? ''));
+    }
+
+    private function apply_template_values_to_payload(WP_REST_Request $request, array &$payload): void {
+        $templateValues = $request->get_param('template_values');
+        if (!is_array($templateValues)) {
+            return;
+        }
+
+        foreach ($templateValues as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $propertyId = (int) ($entry['property_id'] ?? 0);
+            $propertyTerm = trim((string) ($entry['term'] ?? ''));
+            $value = trim((string) ($entry['value'] ?? ''));
+
+            if ($propertyId < 1 || $propertyTerm === '' || $value === '') {
+                continue;
+            }
+            if (isset($payload[$propertyTerm]) && is_array($payload[$propertyTerm]) && $payload[$propertyTerm] !== []) {
+                // Preserve core mapped fields when both static and template values target same term.
+                continue;
+            }
+
+            $payload[$propertyTerm] = [$this->literal_value($propertyId, $value)];
+        }
     }
 
     private static function default_options(): array {

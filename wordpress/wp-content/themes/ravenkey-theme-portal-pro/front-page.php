@@ -12,7 +12,7 @@
         </div>
       </div>
       <aside class="hero-card">
-        <h3 style="margin-top:0;">How Ravenkey works</h3>
+        <h3 class="rk-u-mt-0">How Ravenkey works</h3>
         <p class="small">A single public front door, village-specific pathways, and a structured archive working together behind the scenes.</p>
         <div class="metric-grid">
           <div class="metric"><strong>Portal</strong>A public site for context, discovery, and partnership.</div>
@@ -117,7 +117,7 @@
         <div class="rk-skeleton-card"></div>
         <div class="rk-skeleton-card"></div>
       </div>
-      <div style="margin-top:24px">
+      <div class="rk-u-mt-24">
         <a class="btn btn-secondary" href="<?php echo esc_url(ravenkey_get_archive_url() . '/item'); ?>">Browse all archive records</a>
       </div>
     </div>

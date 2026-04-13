@@ -8,7 +8,7 @@ $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive</span>
       <h1>Archive collection</h1>
-      <p>Collection detail rendered in the portal from Omeka API data.</p>
+      <p>Collection detail rendered in the portal from archive data.</p>
     </div>
   </section>
   <section class="section archive-gateway-main">
@@ -17,7 +17,7 @@ $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
         <p>Loading collection details...</p>
       </div>
       <?php if ($item_set_id > 0): ?>
-      <div style="margin-top:18px">
+      <div class="rk-u-mt-18">
         <?php echo do_shortcode('[ravenkey_omeka_items item_set_id="' . (int) $item_set_id . '" limit="24" heading="Items In This Collection"]'); ?>
       </div>
       <?php endif; ?>
@@ -41,7 +41,7 @@ $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
       html += '<h2>' + esc(data.title || 'Untitled Collection') + '</h2>';
       if (data.community) html += '<p><strong>Community:</strong> ' + esc(data.community) + '</p>';
       if (typeof data.item_count === 'number') html += '<p><strong>Item count:</strong> ' + esc(data.item_count) + '</p>';
-      if (data.thumbnail) html += '<p><img src="' + esc(data.thumbnail) + '" alt="" style="max-width:320px;height:auto;border-radius:12px"></p>';
+      if (data.thumbnail) html += '<p><img src="' + esc(data.thumbnail) + '" alt="" class="rk-archive-thumb"></p>';
       if (data.description) html += '<p>' + esc(data.description) + '</p>';
       html += '<div class="cta-row">';
       html += '<a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Back to Collections</a>';

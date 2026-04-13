@@ -110,13 +110,7 @@ function ravenkey_assets() {
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
 function ravenkey_logo_url() {
-    $custom_logo_id = (int) get_theme_mod('custom_logo');
-    if ($custom_logo_id > 0) {
-        $custom_logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
-        if (is_string($custom_logo_url) && $custom_logo_url !== '') {
-            return $custom_logo_url;
-        }
-    }
+    // Keep all environments visually identical by using the same theme asset.
     return get_template_directory_uri() . '/assets/ravenkey-logo-header.svg';
 }
 

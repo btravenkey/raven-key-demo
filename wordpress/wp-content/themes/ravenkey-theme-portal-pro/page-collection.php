@@ -74,7 +74,7 @@ if ($col['record_type'] !== '') {
         <div class="rk-skeleton-card"></div>
         <div class="rk-skeleton-card"></div>
       </div>
-      <div style="margin-top:28px">
+      <div class="rk-u-mt-28">
         <a class="btn btn-secondary" href="<?php echo esc_url($archive_search); ?>" rel="noopener noreferrer">View all <?php echo esc_html($col['title']); ?> records →</a>
       </div>
     </div>
@@ -85,7 +85,7 @@ if ($col['record_type'] !== '') {
       <div class="card">
         <h3>Submit a <?php echo esc_html(rtrim($col['title'], 's')); ?></h3>
         <p>Do you have <?php echo esc_html(strtolower($col['title'])); ?> to contribute to the community archive? We welcome submissions from community members, families, and partners.</p>
-        <div class="cta-row" style="margin-top:18px">
+        <div class="cta-row rk-u-mt-18">
           <a class="btn btn-primary" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a>
           <a class="btn btn-secondary" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Us First</a>
         </div>

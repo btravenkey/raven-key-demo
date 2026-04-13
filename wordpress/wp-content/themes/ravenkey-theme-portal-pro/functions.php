@@ -107,13 +107,7 @@ function ravenkey_assets() {
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
 function ravenkey_logo_url() {
-    $custom_logo_id = (int) get_theme_mod('custom_logo');
-    if ($custom_logo_id > 0) {
-        $custom_logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
-        if (is_string($custom_logo_url) && $custom_logo_url !== '') {
-            return $custom_logo_url;
-        }
-    }
+    // Keep all environments visually identical by using the same theme asset.
     return get_template_directory_uri() . '/assets/ravenkey-logo-header.svg';
 }
 
@@ -250,17 +244,22 @@ function ravenkey_filter_primary_menu_items($items, $args) {
         return $items;
     }
 
-    $hidden_urls = [
-        trailingslashit(home_url('/oral-histories/')),
-        trailingslashit(home_url('/photographs/')),
-        trailingslashit(home_url('/language/')),
-        trailingslashit(home_url('/documents/')),
-        trailingslashit(home_url('/submit/')),
+    $hidden_paths = [
+        '/oral-histories/',
+        '/photographs/',
+        '/language/',
+        '/documents/',
+        '/submit/',
     ];
 
-    return array_values(array_filter($items, function ($item) use ($hidden_urls) {
-        $item_url = isset($item->url) ? trailingslashit($item->url) : '';
-        return !in_array($item_url, $hidden_urls, true);
+    return array_values(array_filter($items, function ($item) use ($hidden_paths) {
+        $item_url = isset($item->url) ? (string) $item->url : '';
+        if ($item_url === '') {
+            return true;
+        }
+        $path = (string) (wp_parse_url($item_url, PHP_URL_PATH) ?? '');
+        $path = trailingslashit($path);
+        return !in_array($path, $hidden_paths, true);
     }));
 }
 add_filter('wp_nav_menu_objects', 'ravenkey_filter_primary_menu_items', 10, 2);

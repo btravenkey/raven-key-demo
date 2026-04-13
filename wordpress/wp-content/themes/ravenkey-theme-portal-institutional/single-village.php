@@ -16,6 +16,9 @@
             ],
         ];
         $active_sections = $record_type_sections[$village_key] ?? [];
+        $raw_content = (string) get_post_field('post_content', get_the_ID());
+        $has_manual_showcase = has_shortcode($raw_content, 'ravenkey_omeka_village_showcase')
+            || has_shortcode($raw_content, 'ravenkey_omeka_community_showcase');
       ?>
       <div class="village-page-hero-grid">
         <div class="village-page-hero-main">
@@ -62,20 +65,22 @@
     </div>
   </section>
 
-  <section class="section village-page-showcase">
-    <div class="wrap village-page-showcase-shell card">
-      <?php
-        echo do_shortcode(
-            sprintf(
-                '[ravenkey_omeka_village_showcase village_key="%s" community="%s" limit="4" heading="%s"]',
-                esc_attr($village_key),
-                esc_attr(get_the_title()),
-                esc_attr(get_the_title())
-            )
-        );
-      ?>
-    </div>
-  </section>
+  <?php if (!$has_manual_showcase) : ?>
+    <section class="section village-page-showcase">
+      <div class="wrap village-page-showcase-shell card">
+        <?php
+          echo do_shortcode(
+              sprintf(
+                  '[ravenkey_omeka_village_showcase village_key="%s" community="%s" limit="4" heading="%s"]',
+                  esc_attr($village_key),
+                  esc_attr(get_the_title()),
+                  esc_attr(get_the_title())
+              )
+          );
+        ?>
+      </div>
+    </section>
+  <?php endif; ?>
 
   <?php if (!empty($active_sections)) : ?>
   <section class="section village-page-record-types">

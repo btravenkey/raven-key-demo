@@ -682,3 +682,25 @@ h1,h2,h3,h4{line-height:1.08}
   .footer-list{display:block}
   .footer-list a[href]::after{content:" (" attr(href) ")"; font-size:8pt}
 }
+
+.rk-env-banner{
+  background:#fff3bf;
+  border-bottom:1px solid #f0c75e;
+  color:#111 !important;
+  font-size:.88rem;
+  letter-spacing:.01em;
+}
+
+.rk-env-banner strong{ color:#111 !important; }
+.rk-env-banner--dev{ background:#fff3bf; border-bottom-color:#f0c75e; }
+.rk-env-banner--staging{ background:#d8ecff; border-bottom-color:#93c8f8; }
+.rk-env-banner--production{ background:#d9f7e3; border-bottom-color:#8bd3a3; }
+
+.rk-env-banner .wrap{
+  min-height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:6px;
+}

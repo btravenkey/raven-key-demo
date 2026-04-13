@@ -142,3 +142,216 @@ function ravenkey_staff_handle_user_role_update(): void {
     ravenkey_staff_redirect_with_message('/staff-manage-users/', 'success', 'User role updated.');
 }
 add_action('admin_post_rk_staff_user_update', 'ravenkey_staff_handle_user_role_update');
+
+function ravenkey_staff_assignable_roles(): array {
+    $roles = [
+        'ravenkey_submitter' => 'Submitter',
+        'ravenkey_archivist' => 'Archivist',
+        'editor' => 'Editor',
+    ];
+    if (current_user_can('manage_options')) {
+        $roles['administrator'] = 'Administrator';
+    }
+    return $roles;
+}
+
+function ravenkey_staff_handle_user_create(): void {
+    if (!is_user_logged_in() || !current_user_can('edit_users')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'User management permission required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_user_create_nonce'] ?? ''), 'rk_staff_user_create')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Security check failed.');
+    }
+
+    $username = sanitize_user((string) ($_POST['username'] ?? ''), true);
+    $email = sanitize_email((string) ($_POST['email'] ?? ''));
+    $first_name = sanitize_text_field((string) ($_POST['first_name'] ?? ''));
+    $last_name = sanitize_text_field((string) ($_POST['last_name'] ?? ''));
+    $display_name = sanitize_text_field((string) ($_POST['display_name'] ?? ''));
+    $role = sanitize_key((string) ($_POST['user_role'] ?? 'ravenkey_submitter'));
+    $password = (string) ($_POST['password'] ?? '');
+    $password_confirm = (string) ($_POST['password_confirm'] ?? '');
+    $send_reset = !empty($_POST['send_reset_email']);
+
+    $allowed_roles = array_keys(ravenkey_staff_assignable_roles());
+    if ($username === '' || $email === '') {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Username and email are required.');
+    }
+    if (!is_email($email)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Please provide a valid email address.');
+    }
+    if (username_exists($username)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Username already exists.');
+    }
+    if (email_exists($email)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Email already exists.');
+    }
+    if (!in_array($role, $allowed_roles, true)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Invalid role.');
+    }
+    if ($password !== '' || $password_confirm !== '') {
+        if ($password !== $password_confirm) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Password confirmation does not match.');
+        }
+        if (strlen($password) < 10) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Password must be at least 10 characters.');
+        }
+    }
+
+    if ($password === '') {
+        $password = wp_generate_password(24, true, true);
+        $send_reset = true;
+    }
+
+    $user_id = wp_create_user($username, $password, $email);
+    if (is_wp_error($user_id)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Could not create user: ' . $user_id->get_error_message());
+    }
+
+    $update_args = [
+        'ID' => (int) $user_id,
+        'role' => $role,
+    ];
+    if ($first_name !== '') {
+        $update_args['first_name'] = $first_name;
+    }
+    if ($last_name !== '') {
+        $update_args['last_name'] = $last_name;
+    }
+    if ($display_name !== '') {
+        $update_args['display_name'] = $display_name;
+    } elseif ($first_name !== '' || $last_name !== '') {
+        $update_args['display_name'] = trim($first_name . ' ' . $last_name);
+    }
+    wp_update_user($update_args);
+
+    if ($send_reset) {
+        retrieve_password($username);
+    } else {
+        wp_new_user_notification((int) $user_id, null, 'user');
+    }
+
+    ravenkey_staff_redirect_with_message('/staff-manage-users/', 'success', 'User account created.');
+}
+add_action('admin_post_rk_staff_user_create', 'ravenkey_staff_handle_user_create');
+
+function ravenkey_staff_handle_user_details_update(): void {
+    if (!is_user_logged_in() || !current_user_can('edit_users')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'User management permission required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_user_edit_nonce'] ?? ''), 'rk_staff_user_edit')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Security check failed.');
+    }
+
+    $user_id = (int) ($_POST['user_id'] ?? 0);
+    $user = get_user_by('id', $user_id);
+    if (!$user instanceof WP_User) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'User not found.');
+    }
+
+    $email = sanitize_email((string) ($_POST['email'] ?? ''));
+    $first_name = sanitize_text_field((string) ($_POST['first_name'] ?? ''));
+    $last_name = sanitize_text_field((string) ($_POST['last_name'] ?? ''));
+    $display_name = sanitize_text_field((string) ($_POST['display_name'] ?? ''));
+    $role = sanitize_key((string) ($_POST['user_role'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+    $password_confirm = (string) ($_POST['password_confirm'] ?? '');
+    $send_reset = !empty($_POST['send_reset_email']);
+
+    $allowed_roles = array_keys(ravenkey_staff_assignable_roles());
+    if ($email === '' || !is_email($email)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Please provide a valid email address.');
+    }
+    $existing = get_user_by('email', $email);
+    if ($existing instanceof WP_User && (int) $existing->ID !== (int) $user_id) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'That email is already assigned to another account.');
+    }
+    if (!in_array($role, $allowed_roles, true)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Invalid role.');
+    }
+    if ((int) $user_id === (int) get_current_user_id() && $role !== 'administrator' && current_user_can('manage_options')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'You cannot remove your own administrator access.');
+    }
+    if ($password !== '' || $password_confirm !== '') {
+        if ($password !== $password_confirm) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Password confirmation does not match.');
+        }
+        if (strlen($password) < 10) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Password must be at least 10 characters.');
+        }
+    }
+
+    $update_args = [
+        'ID' => $user_id,
+        'user_email' => $email,
+        'first_name' => $first_name,
+        'last_name' => $last_name,
+        'display_name' => $display_name !== '' ? $display_name : trim($first_name . ' ' . $last_name),
+        'role' => $role,
+    ];
+    if ($password !== '') {
+        $update_args['user_pass'] = $password;
+    }
+    $updated = wp_update_user($update_args);
+    if (is_wp_error($updated)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Could not update user: ' . $updated->get_error_message());
+    }
+
+    if ($send_reset) {
+        retrieve_password((string) $user->user_login);
+    }
+
+    ravenkey_staff_redirect_with_message('/staff-manage-users/', 'success', 'User account updated.');
+}
+add_action('admin_post_rk_staff_user_edit', 'ravenkey_staff_handle_user_details_update');
+
+function ravenkey_staff_handle_sync_access_accounts(): void {
+    if (!is_user_logged_in() || !current_user_can('edit_users')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'User management permission required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_sync_nonce'] ?? ''), 'rk_staff_sync_access_accounts')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Security check failed.');
+    }
+    if (!function_exists('ravenkey_account_request_cpt') || !function_exists('ravenkey_provision_account_request')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Account request sync is not available.');
+    }
+
+    $request_type = ravenkey_account_request_cpt();
+    $meta = function_exists('ravenkey_account_request_meta_map') ? ravenkey_account_request_meta_map() : [];
+    $provision_key = (string) ($meta['provision_status'] ?? '');
+    if ($provision_key === '') {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Account request metadata is not configured.');
+    }
+
+    $query = new WP_Query([
+        'post_type' => $request_type,
+        'post_status' => ['approved', 'needs_followup'],
+        'posts_per_page' => 200,
+        'orderby' => 'date',
+        'order' => 'DESC',
+        'fields' => 'ids',
+    ]);
+
+    $synced = 0;
+    $followup = 0;
+    foreach ((array) $query->posts as $request_id) {
+        $current = (string) get_post_meta((int) $request_id, $provision_key, true);
+        if ($current === 'complete') {
+            continue;
+        }
+        ravenkey_provision_account_request((int) $request_id);
+        $after = (string) get_post_meta((int) $request_id, $provision_key, true);
+        if ($after === 'complete') {
+            $synced++;
+        } else {
+            $followup++;
+        }
+    }
+
+    ravenkey_staff_redirect_with_message(
+        '/staff-manage-users/',
+        'success',
+        sprintf('Account sync complete. Synced: %d. Needs follow-up: %d.', $synced, $followup)
+    );
+}
+add_action('admin_post_rk_staff_sync_access_accounts', 'ravenkey_staff_handle_sync_access_accounts');

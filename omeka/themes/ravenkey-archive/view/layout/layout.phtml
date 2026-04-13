@@ -6,6 +6,7 @@ $archiveBrowseUrl = $this->url('site/resource', ['controller' => 'item', 'action
 $portalHomeUrl = getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org';
 $portalHomeUrl = rtrim($portalHomeUrl, '/') . '/';
 $portalArchiveUrl = $portalHomeUrl . 'archive/';
+$portalLogoUrl = $portalHomeUrl . 'wp-content/themes/ravenkey-theme-portal-institutional/assets/ravenkey-logo-header.svg';
 
 $this->htmlElement('html')->setAttribute('lang', $this->lang());
 $this->htmlElement('body')->appendAttribute('class', 'ravenkey-archive-theme');
@@ -13,7 +14,7 @@ $this->headMeta()->setCharset('utf-8');
 $this->headMeta()->appendName('viewport', 'width=device-width, initial-scale=1');
 $this->headTitle($siteTitle)->setSeparator(' · ');
 $this->headTitle()->append('Archive');
-$this->headLink()->prependStylesheet($this->assetUrl('css/style.css') . '?v=1.3.0');
+$this->headLink()->prependStylesheet($this->assetUrl('css/style.css') . '?v=1.3.3');
 $this->headLink()->prependStylesheet($this->assetUrl('css/iconfonts.css', 'Omeka'));
 $this->headLink()->prependStylesheet('//fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
@@ -33,6 +34,14 @@ $userBar = $this->userBar();
 $navDepth = (int) $this->themeSetting('nav_depth', 0);
 $footer = $this->themeSetting('footer');
 $logo = $this->themeSetting('logo') ? $this->themeSettingAssetUrl('logo') : null;
+$headerLogo = $logo ?: $portalLogoUrl;
+$bannerHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$bannerClass = 'rk-env-banner--production';
+if (strpos($bannerHost, 'dev.') !== false) {
+    $bannerClass = 'rk-env-banner--dev';
+} elseif (strpos($bannerHost, 'staging.') !== false) {
+    $bannerClass = 'rk-env-banner--staging';
+}
 
 $this->trigger('view.layout');
 ?>
@@ -47,26 +56,23 @@ $this->trigger('view.layout');
 </head>
 <?php echo $this->htmlElement('body'); ?>
 <?php echo $userBar; ?>
+<div class="rk-env-banner <?php echo $escape($bannerClass); ?>" role="status" aria-live="polite">
+    <div class="wrap">
+        <strong>Development Notice:</strong> Ravenkey portal and archive are currently in active development.
+    </div>
+</div>
 <div class="page-shell">
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="brand" href="<?php echo $escape($siteUrl); ?>">
-                <?php if ($logo): ?>
-                <img src="<?php echo $this->escapeHtmlAttr($logo); ?>" alt="<?php echo $escape($siteTitle); ?>">
-                <?php else: ?>
-                <span class="brand-mark"><?php echo $escape(mb_substr($siteTitle, 0, 1)); ?></span>
-                <span class="brand-copy">
-                    <strong><?php echo $escape($siteTitle); ?></strong>
-                    <small>Archive</small>
-                </span>
-                <?php endif; ?>
+                <img src="<?php echo $this->escapeHtmlAttr($headerLogo); ?>" alt="<?php echo $escape($siteTitle); ?>">
             </a>
             <div class="site-header-actions">
                 <nav class="site-nav" aria-label="<?php echo $escape($this->translate('Primary')); ?>">
                     <?php echo $site->publicNav()->menu()->renderMenu(null, ['maxDepth' => $navDepth ? $navDepth - 1 : null]); ?>
                 </nav>
                 <a class="portal-link" href="<?php echo $escape($portalArchiveUrl); ?>" rel="noopener noreferrer">
-                    <?php echo $escape($this->translate('Portal Archive')); ?>
+                    <?php echo $escape($this->translate('Portal')); ?>
                 </a>
             </div>
         </div>

@@ -59,6 +59,28 @@ img {
   min-height: 100vh;
 }
 
+.rk-env-banner {
+  background: #fff3bf;
+  border-bottom: 1px solid #f0c75e;
+  color: #111 !important;
+  font-size: .88rem;
+  letter-spacing: .01em;
+}
+
+.rk-env-banner strong { color: #111 !important; }
+.rk-env-banner--dev { background: #fff3bf; border-bottom-color: #f0c75e; }
+.rk-env-banner--staging { background: #d8ecff; border-bottom-color: #93c8f8; }
+.rk-env-banner--production { background: #d9f7e3; border-bottom-color: #8bd3a3; }
+
+.rk-env-banner .wrap {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -81,11 +103,13 @@ img {
   align-items: center;
   gap: 14px;
   color: var(--rk-text);
+  width: 100%;
+  max-width: 360px;
 }
 
 .brand img {
-  width: 210px;
-  max-width: 42vw;
+  width: 100%;
+  max-width: min(40vw, 340px);
 }
 
 .brand-mark {
@@ -138,7 +162,7 @@ img {
   padding: 0 16px;
   border-radius: 999px;
   font-weight: 600;
-  color: #dfe8f3;
+  color: #d3deea;
   border: 1px solid transparent;
 }
 
@@ -744,6 +768,65 @@ dd {
   color: var(--rk-accent-strong);
 }
 
+/* Portal visual consistency */
+.site-main a,
+.archive-shell a,
+.archive-card a,
+.archive-info-card a,
+.resource-details a,
+.media-list a,
+.linked-resources a,
+.site-page-blocks a,
+.item-set-items a,
+.footer-list a,
+.footer-contact a {
+  color: #7be7ff;
+}
+
+.site-main a:hover,
+.archive-shell a:hover,
+.archive-card a:hover,
+.archive-info-card a:hover,
+.resource-details a:hover,
+.media-list a:hover,
+.linked-resources a:hover,
+.site-page-blocks a:hover,
+.item-set-items a:hover,
+.footer-list a:hover,
+.footer-contact a:hover {
+  color: #4edcf3;
+}
+
+.archive-shell h1,
+.archive-shell h2,
+.archive-shell h3,
+.archive-shell h4,
+.archive-card h1,
+.archive-card h2,
+.archive-card h3,
+.archive-card h4,
+.archive-info-card h1,
+.archive-info-card h2,
+.archive-info-card h3,
+.archive-info-card h4,
+.resource-details h1,
+.resource-details h2,
+.resource-details h3 {
+  color: #eef4fb;
+}
+
+.archive-shell p,
+.archive-card p,
+.archive-info-card p,
+.resource-details p,
+.resource-details li,
+.values,
+.values li,
+.meta,
+.metadata {
+  color: #c8d7e7;
+}
+
 .footer-meta {
   margin-top: 20px;
   padding-top: 18px;
@@ -1269,4 +1352,56 @@ body {
   .archive-recent-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Final cross-page palette lock: keep archive text/link colors consistent on all pages. */
+.ravenkey-archive-theme .site-main,
+.ravenkey-archive-theme .archive-shell,
+.ravenkey-archive-theme .archive-resource-shell,
+.ravenkey-archive-theme .archive-card,
+.ravenkey-archive-theme .archive-info-card,
+.ravenkey-archive-theme .resource-details,
+.ravenkey-archive-theme .media-render,
+.ravenkey-archive-theme .item-set-items {
+  color: #2f4358;
+}
+
+.ravenkey-archive-theme .site-main h1,
+.ravenkey-archive-theme .site-main h2,
+.ravenkey-archive-theme .site-main h3,
+.ravenkey-archive-theme .site-main h4,
+.ravenkey-archive-theme .site-main h5,
+.ravenkey-archive-theme .site-main h6 {
+  color: #263a50 !important;
+}
+
+.ravenkey-archive-theme .site-main p,
+.ravenkey-archive-theme .site-main li,
+.ravenkey-archive-theme .site-main dd,
+.ravenkey-archive-theme .site-main .meta,
+.ravenkey-archive-theme .site-main .metadata,
+.ravenkey-archive-theme .site-main .values {
+  color: #4f6377 !important;
+}
+
+.ravenkey-archive-theme .site-main a,
+.ravenkey-archive-theme .archive-shell a,
+.ravenkey-archive-theme .archive-card a,
+.ravenkey-archive-theme .archive-info-card a,
+.ravenkey-archive-theme .resource-details a,
+.ravenkey-archive-theme .media-list a,
+.ravenkey-archive-theme .linked-resources a,
+.ravenkey-archive-theme .item-set-items a {
+  color: #0f5874 !important;
+}
+
+.ravenkey-archive-theme .site-main a:hover,
+.ravenkey-archive-theme .archive-shell a:hover,
+.ravenkey-archive-theme .archive-card a:hover,
+.ravenkey-archive-theme .archive-info-card a:hover,
+.ravenkey-archive-theme .resource-details a:hover,
+.ravenkey-archive-theme .media-list a:hover,
+.ravenkey-archive-theme .linked-resources a:hover,
+.ravenkey-archive-theme .item-set-items a:hover {
+  color: #0a7f90 !important;
 }

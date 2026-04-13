@@ -1726,6 +1726,22 @@ a:hover{color:#0a7f90}
   color:#6b2f2f;
 }
 
+/* Shared utility spacing and media helpers for template consistency */
+.rk-u-mt-0{margin-top:0 !important}
+.rk-u-mt-6{margin-top:6px !important}
+.rk-u-mt-14{margin-top:14px !important}
+.rk-u-mt-18{margin-top:18px !important}
+.rk-u-mt-20{margin-top:20px !important}
+.rk-u-mt-24{margin-top:24px !important}
+.rk-u-mt-28{margin-top:28px !important}
+.rk-u-mb-18{margin-bottom:18px !important}
+.rk-divider-soft{margin:2rem 0; opacity:.1}
+.rk-archive-thumb{
+  max-width:320px;
+  height:auto;
+  border-radius:12px;
+}
+
 /* Global readability + link palette consistency */
 .site-main a,
 .page-content-section a,
@@ -1753,6 +1769,37 @@ a:hover{color:#0a7f90}
   color:#0a7f90;
 }
 
+/* Final button text lock: prevent generic link color rules from overriding CTA readability. */
+.site-main a.btn,
+.page-content-section a.btn,
+.card a.btn{
+  color:inherit !important;
+}
+
+.site-main a.btn-primary,
+.page-content-section a.btn-primary,
+.card a.btn-primary,
+.site-main a.btn-primary:visited,
+.page-content-section a.btn-primary:visited,
+.card a.btn-primary:visited,
+.site-main a.btn-primary:hover,
+.page-content-section a.btn-primary:hover,
+.card a.btn-primary:hover,
+.site-main a.btn-primary:focus-visible,
+.page-content-section a.btn-primary:focus-visible,
+.card a.btn-primary:focus-visible{
+  color:#fff !important;
+}
+
+.site-main a.btn-secondary,
+.page-content-section a.btn-secondary,
+.card a.btn-secondary,
+.site-main a.btn-secondary:visited,
+.page-content-section a.btn-secondary:visited,
+.card a.btn-secondary:visited{
+  color:#20415c !important;
+}
+
 .card h2,.card h3,.card h4,
 .archive-card h2,.archive-card h3,.archive-card h4,
 .village-card h2,.village-card h3,.village-card h4,
@@ -1766,4 +1813,36 @@ a:hover{color:#0a7f90}
 .rk-staff-card p,.rk-staff-shell-head p,
 .small,.meta-row,.list,.list li{
   color:#4f6377;
+}
+
+.rk-env-banner{
+  background:#fff3bf;
+  border-bottom:1px solid #f0c75e;
+  color:#111 !important;
+  font-size:.88rem;
+  letter-spacing:.01em;
+}
+
+.rk-env-banner strong{ color:#111 !important; }
+.rk-env-banner--dev{ background:#fff3bf; border-bottom-color:#f0c75e; }
+.rk-env-banner--staging{ background:#d8ecff; border-bottom-color:#93c8f8; }
+.rk-env-banner--production{ background:#d9f7e3; border-bottom-color:#8bd3a3; }
+
+.rk-env-banner .wrap{
+  min-height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:6px;
+}
+
+/* Keep primary action text readable inside staff cards despite global link color rules. */
+.page-template-page-staff-console .btn-primary,
+.page-template-page-staff-console .btn-primary:visited,
+.page-template-page-staff-console .card .btn-primary,
+.page-template-page-staff-console .card .btn-primary:visited,
+.page-template-page-staff-console .btn-primary:hover,
+.page-template-page-staff-console .btn-primary:focus-visible{
+  color:#fff !important;
 }

@@ -16,12 +16,15 @@
             ],
         ];
         $active_sections = $record_type_sections[$village_key] ?? [];
+        $raw_content = (string) get_post_field('post_content', get_the_ID());
+        $has_manual_showcase = has_shortcode($raw_content, 'ravenkey_omeka_village_showcase')
+            || has_shortcode($raw_content, 'ravenkey_omeka_community_showcase');
       ?>
       <span class="kicker"><?php echo esc_html($status); ?></span>
       <h1><?php the_title(); ?></h1>
       <p><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'A village page within Ravenkey focused on local history, community memory, and archival pathways.'); ?></p>
       <div class="meta-row"><span><?php echo esc_html($region); ?></span></div>
-      <div class="cta-row" style="margin-top:20px;">
+      <div class="cta-row rk-u-mt-20">
         <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
         <?php if ($omeka) : ?>
           <a class="btn btn-secondary" href="<?php echo esc_url($omeka); ?>">View Archive Collections</a>
@@ -54,6 +57,7 @@
     </div>
   </section>
 
+  <?php if (!$has_manual_showcase) : ?>
   <section class="section">
     <div class="wrap">
       <?php
@@ -68,6 +72,7 @@
       ?>
     </div>
   </section>
+  <?php endif; ?>
 
   <?php if (!empty($active_sections)) : ?>
   <section class="section">

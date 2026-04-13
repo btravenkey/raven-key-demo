@@ -17,7 +17,7 @@ $counts = function_exists('ravenkey_get_staff_console_counts') ? ravenkey_get_st
     <div class="wrap">
       <span class="kicker">Operations</span>
       <h1>Staff console</h1>
-      <p>Run review workflows from one portal hub while Omeka remains the archival backend.</p>
+      <p>Run review workflows from one portal hub while archive systems run behind the portal.</p>
     </div>
   </section>
 
@@ -39,15 +39,16 @@ $counts = function_exists('ravenkey_get_staff_console_counts') ? ravenkey_get_st
         <div class="card">
           <h3>Create archive records</h3>
           <p>Create collections and items from portal-native staff forms.</p>
-          <div class="cta-row" style="margin-top:14px">
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
+            <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/submit/')); ?>">Open Submit Form</a>
           </div>
         </div>
         <div class="card">
           <h3>Archive review queue</h3>
-          <p>Review unpublished Omeka items and approve directly from the portal workflow.</p>
-          <div class="cta-row" style="margin-top:14px">
+          <p>Review unpublished archive items and approve directly from the portal workflow.</p>
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Open Archive Review</a>
           </div>
         </div>
@@ -55,7 +56,7 @@ $counts = function_exists('ravenkey_get_staff_console_counts') ? ravenkey_get_st
           <h3>Submission review queue</h3>
           <p><strong><?php echo esc_html((string) $counts['submission_pending']); ?></strong> pending review</p>
           <p><strong><?php echo esc_html((string) $counts['submission_followup']); ?></strong> needs follow-up</p>
-          <div class="cta-row" style="margin-top:14px">
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-review-submissions/')); ?>">Review Submissions</a>
           </div>
         </div>
@@ -63,23 +64,23 @@ $counts = function_exists('ravenkey_get_staff_console_counts') ? ravenkey_get_st
           <h3>Access request queue</h3>
           <p><strong><?php echo esc_html((string) $counts['access_pending']); ?></strong> pending review</p>
           <p><strong><?php echo esc_html((string) $counts['access_followup']); ?></strong> needs follow-up</p>
-          <div class="cta-row" style="margin-top:14px">
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access Requests</a>
           </div>
         </div>
       </div>
-      <div class="grid-2" style="margin-top:18px">
+      <div class="grid-2 rk-u-mt-18">
         <div class="card">
           <h3>User administration</h3>
           <p>Manage portal users, roles, and capability assignments.</p>
-          <div class="cta-row" style="margin-top:14px">
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
           </div>
         </div>
         <div class="card">
           <h3>Archive integration status</h3>
-          <p>Omeka operations are routed through the bridge API service layer. Use review queues first, then publish/sync actions as they are enabled.</p>
-          <div class="cta-row" style="margin-top:14px">
+          <p>Archive operations are routed through the bridge API service layer. Use review queues first, then publish and sync actions as they are enabled.</p>
+          <div class="cta-row rk-u-mt-14">
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive/')); ?>">Open Archive Portal</a>
           </div>
         </div>
