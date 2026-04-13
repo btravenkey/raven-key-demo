@@ -18,11 +18,15 @@ if (file_exists($omekaApiClientClass)) {
 final class Ravenkey_Archive_Bridge {
     private const OPTION_NAME = 'ravenkey_archive_bridge_options';
     private const CACHE_GROUP = 'ravenkey_archive_bridge_v2';
+    private const BETA_LOGIN_PATH = 'beta-login';
 
     public function __construct() {
+        add_action('init', [$this, 'handle_beta_login_submission']);
         add_action('admin_menu', [$this, 'register_settings_page']);
         add_action('admin_init', [$this, 'register_settings']);
         add_action('rest_api_init', [$this, 'register_rest_routes']);
+        add_action('template_redirect', [$this, 'handle_beta_login_route'], 0);
+        add_action('template_redirect', [$this, 'enforce_beta_access_gate'], 1);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
         add_shortcode('ravenkey_omeka_items', [$this, 'render_items_shortcode']);
         add_shortcode('ravenkey_omeka_item_sets', [$this, 'render_item_sets_shortcode']);
@@ -35,6 +39,173 @@ final class Ravenkey_Archive_Bridge {
         if (!get_option(self::OPTION_NAME)) {
             add_option(self::OPTION_NAME, self::default_options());
         }
+    }
+
+    public function handle_beta_login_submission(): void {
+        if (!$this->is_beta_lock_enabled()) {
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            return;
+        }
+        if (!$this->is_beta_login_request()) {
+            return;
+        }
+        if (($_POST['ravenkey_beta_login_action'] ?? '') !== '1') {
+            return;
+        }
+        if (!isset($_POST['ravenkey_beta_login_nonce']) || !wp_verify_nonce((string) $_POST['ravenkey_beta_login_nonce'], 'ravenkey_beta_login')) {
+            wp_safe_redirect($this->build_beta_login_url($this->get_login_redirect_target(), 'nonce_failed'));
+            exit;
+        }
+
+        $loginIdentifier = trim((string) ($_POST['ravenkey_login_identifier'] ?? ''));
+        $password = (string) ($_POST['ravenkey_login_password'] ?? '');
+        $remember = !empty($_POST['ravenkey_login_remember']);
+        $redirectTo = $this->get_login_redirect_target();
+
+        if ($loginIdentifier === '' || $password === '') {
+            wp_safe_redirect($this->build_beta_login_url($redirectTo, 'missing'));
+            exit;
+        }
+
+        $resolvedLogin = $loginIdentifier;
+        if (is_email($loginIdentifier)) {
+            $user = get_user_by('email', $loginIdentifier);
+            if ($user instanceof WP_User) {
+                $resolvedLogin = $user->user_login;
+            }
+        }
+
+        $result = wp_signon(
+            [
+                'user_login' => $resolvedLogin,
+                'user_password' => $password,
+                'remember' => $remember,
+            ],
+            is_ssl()
+        );
+
+        if (is_wp_error($result)) {
+            wp_safe_redirect($this->build_beta_login_url($redirectTo, 'failed'));
+            exit;
+        }
+
+        wp_safe_redirect($redirectTo);
+        exit;
+    }
+
+    public function handle_beta_login_route(): void {
+        if (!$this->is_beta_login_request()) {
+            return;
+        }
+        if (!$this->is_beta_lock_enabled()) {
+            wp_safe_redirect($this->get_login_redirect_target());
+            exit;
+        }
+        if (is_user_logged_in()) {
+            wp_safe_redirect($this->get_login_redirect_target());
+            exit;
+        }
+
+        $loginStatus = sanitize_key((string) ($_GET['rk_beta_login'] ?? ''));
+        $loginError = '';
+        if ($loginStatus === 'failed') {
+            $loginError = 'Login failed. Check your username/email and password.';
+        } elseif ($loginStatus === 'missing') {
+            $loginError = 'Please enter your username/email and password.';
+        } elseif ($loginStatus === 'nonce_failed') {
+            $loginError = 'Security check failed. Please try again.';
+        }
+
+        $logoUrl = get_template_directory_uri() . '/assets/ravenkey-logo-header.svg';
+        $redirectTo = $this->get_login_redirect_target();
+        $homeUrl = home_url('/');
+        $forgotPasswordUrl = wp_lostpassword_url($this->build_beta_login_url($redirectTo));
+        status_header(200);
+        nocache_headers();
+        header('Content-Type: text/html; charset=' . get_bloginfo('charset'));
+        ?>
+<!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?php echo esc_html(get_bloginfo('name') . ' | BETA Access'); ?></title>
+  <style>
+    :root{--rk-bg:#071019;--rk-bg-soft:#10202f;--rk-card:rgba(11,21,32,.92);--rk-text:#ecf2f9;--rk-muted:#b2c2d6;--rk-accent:#4edcf3;--rk-accent-strong:#81e9ff;--rk-line:rgba(255,255,255,.12);--rk-danger:#ffb3b3;}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 0%,rgba(78,220,243,.14),transparent 32%),linear-gradient(180deg,var(--rk-bg) 0%,var(--rk-bg-soft) 100%);font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--rk-text)}
+    .rk-card{width:min(100%,470px);border:1px solid var(--rk-line);background:var(--rk-card);backdrop-filter:blur(12px);border-radius:18px;padding:28px;box-shadow:0 22px 48px rgba(0,0,0,.35)}
+    .rk-logo{display:block;width:min(100%,260px);margin:0 0 22px}
+    .rk-kicker{margin:0 0 8px;color:var(--rk-accent);font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+    h1{margin:0 0 10px;font-size:1.5rem;line-height:1.2}
+    .rk-copy{margin:0 0 18px;color:var(--rk-muted)}
+    .rk-note{margin:0 0 20px;color:var(--rk-muted);font-size:.94rem}
+    .rk-error{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,179,179,.5);background:rgba(129,16,16,.22);color:var(--rk-danger);font-size:.92rem}
+    .rk-field{margin:0 0 12px}
+    label{display:block;margin:0 0 6px;font-size:.92rem;color:var(--rk-muted)}
+    input[type=text],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:var(--rk-text);font:inherit}
+    input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--rk-accent)}
+    .rk-remember{display:flex;align-items:center;gap:8px;margin:8px 0 18px;color:var(--rk-muted);font-size:.9rem}
+    .rk-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .rk-submit{appearance:none;border:none;border-radius:10px;padding:12px 16px;background:var(--rk-accent);color:#041016;font-weight:700;cursor:pointer}
+    .rk-submit:hover{background:var(--rk-accent-strong)}
+    .rk-link{color:var(--rk-accent)}
+    .rk-link:hover{color:var(--rk-accent-strong)}
+  </style>
+</head>
+<body>
+  <main class="rk-card" role="main">
+    <img class="rk-logo" src="<?php echo esc_url($logoUrl); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+    <p class="rk-kicker">BETA Access Required</p>
+    <h1>This site is not yet available during development without a login.</h1>
+    <p class="rk-copy">Sign in with your Ravenkey account to continue.</p>
+    <p class="rk-note">Authorized users only during development.</p>
+    <?php if ($loginError !== '') : ?>
+      <p class="rk-error"><?php echo esc_html($loginError); ?></p>
+    <?php endif; ?>
+    <form method="post" action="<?php echo esc_url($this->build_beta_login_url($redirectTo)); ?>">
+      <input type="hidden" name="ravenkey_beta_login_action" value="1">
+      <?php wp_nonce_field('ravenkey_beta_login', 'ravenkey_beta_login_nonce'); ?>
+      <input type="hidden" name="redirect_to" value="<?php echo esc_url($redirectTo); ?>">
+      <p class="rk-field">
+        <label for="rk-login-identifier">Username or Email</label>
+        <input id="rk-login-identifier" name="ravenkey_login_identifier" type="text" required autocomplete="username">
+      </p>
+      <p class="rk-field">
+        <label for="rk-login-password">Password</label>
+        <input id="rk-login-password" name="ravenkey_login_password" type="password" required autocomplete="current-password">
+      </p>
+      <label class="rk-remember">
+        <input type="checkbox" name="ravenkey_login_remember" value="1">
+        Keep me signed in
+      </label>
+      <div class="rk-actions">
+        <button class="rk-submit" type="submit">Login</button>
+        <a class="rk-link" href="<?php echo esc_url($forgotPasswordUrl); ?>">Forgot password?</a>
+        <a class="rk-link" href="<?php echo esc_url($homeUrl); ?>">Back to home</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
+        <?php
+        exit;
+    }
+
+    public function enforce_beta_access_gate(): void {
+        if (!$this->is_beta_lock_enabled()) {
+            return;
+        }
+        if (is_user_logged_in()) {
+            return;
+        }
+        if ($this->is_exempt_beta_gate_request()) {
+            return;
+        }
+
+        wp_safe_redirect($this->build_beta_login_url($this->get_current_request_url()));
+        exit;
     }
 
     public function register_settings_page(): void {
@@ -2208,6 +2379,99 @@ final class Ravenkey_Archive_Bridge {
         }
 
         return trim((string) ($options['purge_api_key'] ?? ''));
+    }
+
+    private function is_beta_lock_enabled(): bool {
+        return $this->env_flag_enabled('RAVENKEY_BETA_LOCK_ENABLED', false);
+    }
+
+    private function env_flag_enabled(string $name, bool $default = false): bool {
+        $raw = getenv($name);
+        if ($raw === false) {
+            return $default;
+        }
+        $value = strtolower(trim((string) $raw));
+        if ($value === '') {
+            return $default;
+        }
+        return in_array($value, ['1', 'true', 'yes', 'on'], true);
+    }
+
+    private function get_current_request_path(): string {
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $path = (string) wp_parse_url($uri, PHP_URL_PATH);
+        return '/' . ltrim($path, '/');
+    }
+
+    private function get_current_request_url(): string {
+        $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $normalized = $requestUri === '' ? '/' : $requestUri;
+        if (str_starts_with($normalized, 'http://') || str_starts_with($normalized, 'https://')) {
+            return $normalized;
+        }
+        return home_url($normalized);
+    }
+
+    private function is_beta_login_request(): bool {
+        return untrailingslashit($this->get_current_request_path()) === '/' . self::BETA_LOGIN_PATH;
+    }
+
+    private function build_beta_login_url(string $redirectTo = '', string $status = ''): string {
+        $args = [];
+        if ($redirectTo !== '') {
+            $args['redirect_to'] = $this->validate_redirect_target($redirectTo);
+        }
+        if ($status !== '') {
+            $args['rk_beta_login'] = sanitize_key($status);
+        }
+        return add_query_arg($args, home_url('/' . self::BETA_LOGIN_PATH . '/'));
+    }
+
+    private function get_login_redirect_target(): string {
+        $raw = (string) ($_REQUEST['redirect_to'] ?? home_url('/'));
+        return $this->validate_redirect_target($raw);
+    }
+
+    private function validate_redirect_target(string $candidate): string {
+        $fallback = home_url('/');
+        $candidate = trim($candidate);
+        if ($candidate === '') {
+            return $fallback;
+        }
+        if (str_starts_with($candidate, '/')) {
+            $candidate = home_url($candidate);
+        }
+        return wp_validate_redirect($candidate, $fallback);
+    }
+
+    private function is_exempt_beta_gate_request(): bool {
+        if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+            return true;
+        }
+        if (defined('REST_REQUEST') && REST_REQUEST) {
+            return true;
+        }
+        if (defined('WP_CLI') && WP_CLI) {
+            return true;
+        }
+        if (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST) {
+            return true;
+        }
+        if ($this->is_beta_login_request()) {
+            return true;
+        }
+
+        $path = $this->get_current_request_path();
+        if (str_starts_with($path, '/wp-json/')) {
+            return true;
+        }
+        if (in_array($path, ['/wp-login.php', '/wp-register.php', '/wp-cron.php'], true)) {
+            return true;
+        }
+        if (str_starts_with($path, '/wp-admin/')) {
+            return true;
+        }
+        return false;
     }
 
     private function apply_template_values_to_payload(WP_REST_Request $request, array &$payload): void {

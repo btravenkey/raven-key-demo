@@ -8,6 +8,15 @@ $portalHomeUrl = rtrim($portalHomeUrl, '/') . '/';
 $portalArchiveUrl = $portalHomeUrl . 'archive/';
 $portalLogoUrl = $portalHomeUrl . 'wp-content/themes/ravenkey-theme-portal-institutional/assets/ravenkey-logo-header.svg';
 
+$betaLockRaw = strtolower(trim((string) (getenv('RAVENKEY_BETA_LOCK_ENABLED') ?: '0')));
+$betaLockEnabled = in_array($betaLockRaw, ['1', 'true', 'yes', 'on'], true);
+if ($betaLockEnabled && !$this->identity()) {
+    $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+    \Laminas\Session\Container::getDefaultManager()->getStorage()->offsetSet('redirect_url', $requestUri);
+    header('Location: /login', true, 302);
+    exit;
+}
+
 $this->htmlElement('html')->setAttribute('lang', $this->lang());
 $this->htmlElement('body')->appendAttribute('class', 'ravenkey-archive-theme');
 $this->headMeta()->setCharset('utf-8');

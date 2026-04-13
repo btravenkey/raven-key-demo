@@ -8,7 +8,7 @@ use Omeka\Module\Manager;
 
 require '/var/www/html/bootstrap.php';
 
-$required = trim((string) (getenv('OMEKA_REQUIRED_MODULES') ?: 'RavenkeyIngestEnhancer'));
+$required = trim((string) (getenv('OMEKA_REQUIRED_MODULES') ?: 'RavenkeyIngestEnhancer,RavenkeyBetaGate'));
 if ($required === '') {
     echo json_encode(['status' => 'no_required_modules']) . PHP_EOL;
     exit(0);

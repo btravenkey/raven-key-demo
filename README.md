@@ -144,6 +144,15 @@ Notes:
 - `ENV_FILE` can be used to overlay `.env` with environment-specific values.
 - Omeka media can be switched to environment-specific GCS buckets via `OMEKA_MEDIA_STORAGE_DRIVER=gcs` in environment overlays.
 - The VM startup script is intentionally minimal after recovery; deployment is driven by the repo scripts, not by boot-time image rebuilds.
+- BETA access lock can be enabled with `RAVENKEY_BETA_LOCK_ENABLED=1` to require login on WordPress and Omeka public pages.
+
+## BETA Access Gate
+
+- Set `RAVENKEY_BETA_LOCK_ENABLED=1` in an environment overlay to force unauthenticated users to login before browsing WordPress or Omeka public routes.
+- WordPress uses a branded login page at `/beta-login/` and authenticates with native WordPress sessions.
+- Omeka keeps native Omeka authentication and branded login styling while preserving redirect-back after login.
+- Set `RAVENKEY_BETA_LOCK_ENABLED=0` to disable the gate for public launch.
+- Full implementation details and validation steps: `docs/beta-access-gate.md`.
 
 ## Portal Integration
 

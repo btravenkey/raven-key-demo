@@ -1,0 +1,43 @@
+<?php
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$this->headLink()->appendStylesheet($this->assetUrl('css/beta-gate.css', 'RavenkeyBetaGate'));
+$this->htmlElement('body')->appendAttribute('class', 'rk-beta-login-page');
+$form->prepare();
+$emailElement = $form->get('email');
+$passwordElement = $form->get('password');
+$submitElement = $form->get('submit');
+$submitElement->setAttribute('class', 'rk-beta-submit');
+?>
+<div class="rk-beta-login-shell">
+    <main class="rk-beta-login-card" role="main">
+        <p class="rk-beta-kicker"><?php echo $escape($translate('BETA Access Required')); ?></p>
+        <h1><?php echo $escape($translate('This site is not yet available during development without a login.')); ?></h1>
+        <p class="rk-beta-copy"><?php echo $escape($translate('Sign in with your authorized Ravenkey account to continue.')); ?></p>
+        <p class="rk-beta-note"><?php echo $escape($translate('Authorized users only during development.')); ?></p>
+
+        <?php echo $this->messages(); ?>
+
+        <?php echo $this->form()->openTag($form->setAttribute('class', 'rk-beta-login-form')); ?>
+            <div class="rk-beta-field">
+                <?php echo $this->formLabel($emailElement, $translate('Username or Email')); ?>
+                <?php echo $this->formElement($emailElement); ?>
+            </div>
+            <div class="rk-beta-field">
+                <?php echo $this->formLabel($passwordElement); ?>
+                <?php echo $this->formElement($passwordElement); ?>
+            </div>
+            <?php foreach ($form as $element): ?>
+                <?php if (in_array($element->getName(), ['email', 'password', 'submit'], true)): ?>
+                    <?php continue; ?>
+                <?php endif; ?>
+                <?php if ($element instanceof \Laminas\Form\Element\Hidden || $element instanceof \Laminas\Form\Element\Csrf): ?>
+                    <?php echo $this->formElement($element); ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <?php echo $this->formSubmit($submitElement); ?>
+        <?php echo $this->form()->closeTag(); ?>
+
+        <p class="rk-beta-forgot"><?php echo $this->hyperlink($translate('Forgot password?'), $this->url('forgot-password')); ?></p>
+    </main>
+</div>

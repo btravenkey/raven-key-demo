@@ -16,6 +16,7 @@ WORKDIR /var/www/html
 
 COPY wordpress/plugins/ravenkey-archive-bridge /usr/src/wordpress/wp-content/plugins/ravenkey-archive-bridge
 COPY wordpress/wp-content/themes/ravenkey-theme-portal-pro /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-pro
+COPY wordpress/wp-content/themes/ravenkey-theme-portal-institutional /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-institutional
 COPY docker/wordpress/ravenkey-start.sh /usr/local/bin/ravenkey-start.sh
 
 RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
@@ -25,6 +26,7 @@ RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
     && find /usr/src/wordpress/wp-content/themes -mindepth 1 -maxdepth 1 \
       ! -name index.php \
       ! -name ravenkey-theme-portal-pro \
+      ! -name ravenkey-theme-portal-institutional \
       -exec rm -rf {} + \
     && chmod +x /usr/local/bin/ravenkey-start.sh
 
