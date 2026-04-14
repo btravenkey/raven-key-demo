@@ -797,7 +797,7 @@ class Ravenkey_Omeka_Submission_Sync {
      */
     public function get_config(): array {
         return [
-            'base_url' => rtrim((string) (getenv('OMEKA_URL') ?: get_option('ravenkey_omeka_submission_base_url', '')), '/'),
+            'base_url' => rtrim((string) (getenv('OMEKA_INTERNAL_URL') ?: getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL') ?: get_option('ravenkey_omeka_submission_base_url', '')), '/'),
             'api_key' => (string) (getenv('OMEKA_SUBMISSION_API_KEY') ?: get_option('ravenkey_omeka_submission_api_key', '')),
             'item_set_map' => (string) (getenv('OMEKA_SUBMISSION_ITEM_SET_MAP') ?: get_option('ravenkey_omeka_submission_item_set_map', '')),
             'resource_template_map' => (string) (getenv('OMEKA_SUBMISSION_TEMPLATE_MAP') ?: get_option('ravenkey_omeka_submission_template_map', '')),

@@ -5,7 +5,7 @@ STAGING_ENV_FILE ?= .env.staging
 PROD_ENV_FILE ?= .env.prod
 TAG ?=
 
-.PHONY: dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild build deploy-staging deploy-prod promote
+.PHONY: dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-sync-omeka-files test-compose build deploy-staging deploy-prod promote
 
 dev-up:
 	mkdir -p wordpress/plugins wordpress/themes wordpress/uploads omeka/modules omeka/themes omeka/files omeka/config
@@ -25,6 +25,13 @@ dev-reset:
 
 dev-rebuild:
 	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml build --no-cache wordpress omeka
+
+dev-verify:
+	./scripts/verify-dev-refresh.sh --env-file $(DEV_ENV_FILE)
+
+dev-sync-omeka-files:
+	@if [ -z "$(OMEKA_FILES_SRC)" ]; then echo "OMEKA_FILES_SRC is required. Example: make dev-sync-omeka-files OMEKA_FILES_SRC=/path/to/omeka-files.tar.gz"; exit 1; fi
+	./scripts/sync-omeka-files-from-backup.sh --env-file $(DEV_ENV_FILE) --omeka-files $(OMEKA_FILES_SRC) --yes
 
 test-compose:
 	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml config >/dev/null

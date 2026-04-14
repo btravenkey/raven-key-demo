@@ -573,9 +573,9 @@ function ravenkey_account_request_get_omeka_api_credentials(): array {
 }
 
 function ravenkey_account_request_create_omeka_user(string $name, string $email, string $requested_role) {
-    $base_url = function_exists('ravenkey_get_archive_base_url')
-        ? ravenkey_get_archive_base_url()
-        : rtrim((string) getenv('OMEKA_URL'), '/');
+    $base_url = function_exists('ravenkey_get_archive_internal_base_url')
+        ? ravenkey_get_archive_internal_base_url()
+        : rtrim((string) (getenv('OMEKA_INTERNAL_URL') ?: getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL')), '/');
     if ($base_url === '') {
         return new WP_Error('omeka_base_missing', 'Archive API base URL is not configured.');
     }

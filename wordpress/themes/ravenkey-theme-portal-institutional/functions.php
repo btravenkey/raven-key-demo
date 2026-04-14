@@ -374,12 +374,18 @@ function ravenkey_get_bridge_options() {
     $options = get_option('ravenkey_archive_bridge_options', array());
     $defaults = array(
         'api_base_url' => '',
+        'api_internal_base_url' => '',
         'site_slug' => 'archive',
         'village_key_property_term' => 'dcterms:identifier',
     );
     $parsed = wp_parse_args($options, $defaults);
-    if (getenv('OMEKA_URL')) {
-        $parsed['api_base_url'] = rtrim(getenv('OMEKA_URL'), '/');
+    $public_base = trim((string) (getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL')));
+    if ($public_base !== '') {
+        $parsed['api_base_url'] = rtrim($public_base, '/');
+    }
+    $internal_base = trim((string) getenv('OMEKA_INTERNAL_URL'));
+    if ($internal_base !== '') {
+        $parsed['api_internal_base_url'] = rtrim($internal_base, '/');
     }
     return $parsed;
 }
@@ -401,6 +407,15 @@ function ravenkey_get_archive_base_url(): string {
     $options = ravenkey_get_bridge_options();
     $url = trim((string) ($options['api_base_url'] ?? ''));
     return $url !== '' ? rtrim($url, '/') : 'https://archive.ravenkey.org';
+}
+
+function ravenkey_get_archive_internal_base_url(): string {
+    $options = ravenkey_get_bridge_options();
+    $internal = trim((string) ($options['api_internal_base_url'] ?? ''));
+    if ($internal !== '') {
+        return rtrim($internal, '/');
+    }
+    return ravenkey_get_archive_base_url();
 }
 
 function ravenkey_get_archive_admin_url(): string {
@@ -676,7 +691,7 @@ add_action('admin_notices', 'ravenkey_village_onboarding_admin_notice');
 function ravenkey_get_archive_item_count_label(string $village_key): string {
     // Returns a formatted count string from the REST API for display on village pages
     $options   = ravenkey_get_bridge_options();
-    $api_base  = rtrim($options['api_base_url'], '/');
+    $api_base  = rtrim((string) ($options['api_internal_base_url'] ?: $options['api_base_url']), '/');
     $village_key = sanitize_title($village_key);
     if ($api_base === '') {
         return '';

@@ -38,7 +38,7 @@ if ((!isset($site) || !$site) && $betaLockEnabled) {
 $siteTitle = $site->title();
 $siteUrl = $site->url();
 $archiveBrowseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
-$portalHomeUrl = getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org';
+$portalHomeUrl = getenv('PORTAL_HOME_URL') ?: getenv('WORDPRESS_PUBLIC_URL') ?: 'https://www.ravenkey.org';
 $portalHomeUrl = rtrim($portalHomeUrl, '/') . '/';
 $portalArchiveUrl = $portalHomeUrl . 'archive/';
 $portalLogoUrl = $portalHomeUrl . 'wp-content/themes/ravenkey-theme-portal-institutional/assets/ravenkey-logo-header.svg';

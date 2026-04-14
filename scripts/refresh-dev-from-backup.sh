@@ -16,6 +16,10 @@ Usage:
     [--env-file .env.dev] \
     [--source-wordpress-url https://www.ravenkey.org] \
     [--source-omeka-url https://archive.ravenkey.org] \
+    [--rewrite-only] \
+    [--dry-run-omeka-rewrite] \
+    [--replace-wordpress-uploads] \
+    [--replace-omeka-files] \
     --yes
 
 Inputs can be .sql/.sql.gz and tar.gz or directory paths.
@@ -34,6 +38,10 @@ ENV_FILE=".env.dev"
 SOURCE_WORDPRESS_URL="https://www.ravenkey.org"
 SOURCE_OMEKA_URL="https://archive.ravenkey.org"
 CONFIRM="false"
+REWRITE_ONLY="false"
+DRY_RUN_OMEKA_REWRITE="false"
+REPLACE_WORDPRESS_UPLOADS="false"
+REPLACE_OMEKA_FILES="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -69,6 +77,22 @@ while [[ $# -gt 0 ]]; do
       CONFIRM="true"
       shift
       ;;
+    --rewrite-only)
+      REWRITE_ONLY="true"
+      shift
+      ;;
+    --dry-run-omeka-rewrite)
+      DRY_RUN_OMEKA_REWRITE="true"
+      shift
+      ;;
+    --replace-wordpress-uploads)
+      REPLACE_WORDPRESS_UPLOADS="true"
+      shift
+      ;;
+    --replace-omeka-files)
+      REPLACE_OMEKA_FILES="true"
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -86,10 +110,12 @@ done
   exit 1
 }
 
-for p in "$WORDPRESS_SQL" "$OMEKA_SQL" "$WORDPRESS_UPLOADS_SRC" "$OMEKA_FILES_SRC"; do
-  [[ -n "$p" ]] || { echo "Missing required input argument." >&2; usage; exit 1; }
-  [[ -e "$p" ]] || { echo "Missing file/path: $p" >&2; exit 1; }
-done
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  for p in "$WORDPRESS_SQL" "$OMEKA_SQL" "$WORDPRESS_UPLOADS_SRC" "$OMEKA_FILES_SRC"; do
+    [[ -n "$p" ]] || { echo "Missing required input argument." >&2; usage; exit 1; }
+    [[ -e "$p" ]] || { echo "Missing file/path: $p" >&2; exit 1; }
+  done
+fi
 
 [[ -f "$ENV_FILE" ]] || { echo "Missing env file: $ENV_FILE" >&2; exit 1; }
 
@@ -112,6 +138,7 @@ require_var OMEKA_DB_PASSWORD
 require_var OMEKA_DB_ROOT_PASSWORD
 require_var WORDPRESS_PUBLIC_URL
 require_var OMEKA_PUBLIC_URL
+require_var OMEKA_INTERNAL_URL
 
 mkdir -p wordpress/uploads omeka/files omeka/config
 
@@ -127,41 +154,54 @@ for c in "$WP_DB_CONTAINER" "$OMEKA_DB_CONTAINER" "$WP_APP_CONTAINER"; do
 done
 
 TIMESTAMP="$(date -u +%Y%m%d-%H%M%S)"
-BACKUP_DIR="backups/dev-refresh-${TIMESTAMP}"
-mkdir -p "$BACKUP_DIR"
-
-echo "Creating local pre-refresh safety backup at $BACKUP_DIR ..."
-docker exec "$WP_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" > "$BACKUP_DIR/wordpress-dev-pre-refresh.sql"
-docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" > "$BACKUP_DIR/omeka-dev-pre-refresh.sql"
-rsync -a wordpress/uploads/ "$BACKUP_DIR/wordpress-uploads/"
-rsync -a omeka/files/ "$BACKUP_DIR/omeka-files/"
-
-echo "Resetting and importing WordPress DB ..."
-docker exec "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${WORDPRESS_DB_NAME}\\\`; CREATE DATABASE \\\`${WORDPRESS_DB_NAME}\\\`;\""
-if [[ "$WORDPRESS_SQL" == *.gz ]]; then
-  gzip -dc "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
-else
-  cat "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
+BACKUP_DIR=""
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  BACKUP_DIR="backups/dev-refresh-${TIMESTAMP}"
+  mkdir -p "$BACKUP_DIR"
 fi
 
-echo "Resetting and importing Omeka DB ..."
-docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${OMEKA_DB_NAME}\\\`; CREATE DATABASE \\\`${OMEKA_DB_NAME}\\\`; GRANT ALL PRIVILEGES ON \\\`${OMEKA_DB_NAME}\\\`.* TO '${OMEKA_DB_USER}'@'%'; FLUSH PRIVILEGES;\""
-if [[ "$OMEKA_SQL" == *.gz ]]; then
-  gzip -dc "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
-else
-  cat "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  echo "Creating local pre-refresh safety backup at $BACKUP_DIR ..."
+  docker exec "$WP_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" > "$BACKUP_DIR/wordpress-dev-pre-refresh.sql"
+  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" > "$BACKUP_DIR/omeka-dev-pre-refresh.sql"
+  rsync -a wordpress/uploads/ "$BACKUP_DIR/wordpress-uploads/"
+  rsync -a omeka/files/ "$BACKUP_DIR/omeka-files/"
+fi
+
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  echo "Resetting and importing WordPress DB ..."
+  docker exec "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${WORDPRESS_DB_NAME}\\\`; CREATE DATABASE \\\`${WORDPRESS_DB_NAME}\\\`;\""
+  if [[ "$WORDPRESS_SQL" == *.gz ]]; then
+    gzip -dc "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
+  else
+    cat "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
+  fi
+fi
+
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  echo "Resetting and importing Omeka DB ..."
+  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${OMEKA_DB_NAME}\\\`; CREATE DATABASE \\\`${OMEKA_DB_NAME}\\\`; GRANT ALL PRIVILEGES ON \\\`${OMEKA_DB_NAME}\\\`.* TO '${OMEKA_DB_USER}'@'%'; FLUSH PRIVILEGES;\""
+  if [[ "$OMEKA_SQL" == *.gz ]]; then
+    gzip -dc "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
+  else
+    cat "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
+  fi
 fi
 
 extract_sync_path() {
   local src="$1"
   local target_name="$2"
   local destination="$3"
+  local replace_mode="$4"
 
-  rm -rf "$destination"
   mkdir -p "$destination"
 
   if [[ -d "$src" ]]; then
-    rsync -a --delete "$src"/ "$destination"/
+    if [[ "$replace_mode" == "true" ]]; then
+      rsync -a --delete "$src"/ "$destination"/
+    else
+      rsync -a "$src"/ "$destination"/
+    fi
     return 0
   fi
 
@@ -197,15 +237,29 @@ extract_sync_path() {
     exit 1
   fi
 
-  rsync -a --delete "$candidate"/ "$destination"/
+  if [[ "$replace_mode" == "true" ]]; then
+    rsync -a --delete "$candidate"/ "$destination"/
+  else
+    rsync -a "$candidate"/ "$destination"/
+  fi
   rm -rf "$tmpdir"
 }
 
-echo "Refreshing wordpress/uploads ..."
-extract_sync_path "$WORDPRESS_UPLOADS_SRC" "wordpress_uploads" "wordpress/uploads"
+if [[ "$REWRITE_ONLY" != "true" ]]; then
+  if [[ "$REPLACE_WORDPRESS_UPLOADS" == "true" ]]; then
+    echo "Refreshing wordpress/uploads (replace mode) ..."
+  else
+    echo "Refreshing wordpress/uploads (safe merge mode) ..."
+  fi
+  extract_sync_path "$WORDPRESS_UPLOADS_SRC" "wordpress_uploads" "wordpress/uploads" "$REPLACE_WORDPRESS_UPLOADS"
 
-echo "Refreshing omeka/files ..."
-extract_sync_path "$OMEKA_FILES_SRC" "omeka_files" "omeka/files"
+  if [[ "$REPLACE_OMEKA_FILES" == "true" ]]; then
+    echo "Refreshing omeka/files (replace mode) ..."
+  else
+    echo "Refreshing omeka/files (safe merge mode) ..."
+  fi
+  extract_sync_path "$OMEKA_FILES_SRC" "omeka_files" "omeka/files" "$REPLACE_OMEKA_FILES"
+fi
 
 replace_wp_url() {
   local old_url="$1"
@@ -219,6 +273,8 @@ replace_wp_url() {
 }
 
 echo "Applying WordPress URL rewrites ..."
+echo "Bridge public URL target: ${OMEKA_PUBLIC_URL}"
+echo "Bridge internal URL target: ${OMEKA_INTERNAL_URL}"
 replace_wp_url "$SOURCE_WORDPRESS_URL" "$WORDPRESS_PUBLIC_URL"
 replace_wp_url "${SOURCE_WORDPRESS_URL/https:\/\//http://}" "$WORDPRESS_PUBLIC_URL"
 replace_wp_url "$SOURCE_OMEKA_URL" "$OMEKA_PUBLIC_URL"
@@ -226,62 +282,79 @@ replace_wp_url "${SOURCE_OMEKA_URL/https:\/\//http://}" "$OMEKA_PUBLIC_URL"
 
 docker exec "$WP_APP_CONTAINER" wp option update home "$WORDPRESS_PUBLIC_URL" --allow-root --path=/var/www/html >/dev/null
 docker exec "$WP_APP_CONTAINER" wp option update siteurl "$WORDPRESS_PUBLIC_URL" --allow-root --path=/var/www/html >/dev/null
-docker exec "$WP_APP_CONTAINER" wp option patch update ravenkey_archive_bridge_options api_base_url "$OMEKA_PUBLIC_URL" --allow-root --path=/var/www/html >/dev/null 2>&1 || true
+docker exec "$WP_APP_CONTAINER" wp eval "
+\$opts = get_option('ravenkey_archive_bridge_options', []);
+if (!is_array(\$opts)) { \$opts = []; }
+\$opts['api_base_url'] = '${OMEKA_PUBLIC_URL}';
+\$opts['api_internal_base_url'] = '${OMEKA_INTERNAL_URL}';
+update_option('ravenkey_archive_bridge_options', \$opts);
+" --allow-root --path=/var/www/html >/dev/null 2>&1 || true
 docker exec "$WP_APP_CONTAINER" wp rewrite flush --hard --allow-root --path=/var/www/html >/dev/null 2>&1 || true
 
-replace_omeka_url() {
+sql_escape_literal() {
+  printf "%s" "$1" | sed "s/'/''/g"
+}
+
+rewrite_omeka_url_in_all_text_columns() {
   local old_url="$1"
   local new_url="$2"
-  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}' <<'SQL'
-DELIMITER $$
-DROP PROCEDURE IF EXISTS replace_in_all_text$$
-CREATE PROCEDURE replace_in_all_text(IN oldstr TEXT, IN newstr TEXT)
-BEGIN
-  DECLARE done INT DEFAULT FALSE;
-  DECLARE t VARCHAR(255);
-  DECLARE c VARCHAR(255);
-  DECLARE cur CURSOR FOR
-    SELECT TABLE_NAME, COLUMN_NAME
-    FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND DATA_TYPE IN ('char','varchar','text','mediumtext','longtext');
-  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
 
-  OPEN cur;
-  read_loop: LOOP
-    FETCH cur INTO t, c;
-    IF done THEN
-      LEAVE read_loop;
-    END IF;
-    SET @q = CONCAT('UPDATE `', t, '` SET `', c, '` = REPLACE(`', c, '`, ?, ?) WHERE `', c, '` LIKE ?');
-    PREPARE stmt FROM @q;
-    SET @p1 = oldstr;
-    SET @p2 = newstr;
-    SET @p3 = CONCAT('%', oldstr, '%');
-    EXECUTE stmt USING @p1, @p2, @p3;
-    DEALLOCATE PREPARE stmt;
-  END LOOP;
-  CLOSE cur;
-END$$
-DELIMITER ;
-CALL replace_in_all_text('${old_url}', '${new_url}');
-DROP PROCEDURE replace_in_all_text;
-SQL"
+  local old_esc new_esc
+  old_esc="$(sql_escape_literal "$old_url")"
+  new_esc="$(sql_escape_literal "$new_url")"
+
+  local targets
+  targets="$(docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='${OMEKA_DB_NAME}' AND DATA_TYPE IN ('char','varchar','text','mediumtext','longtext') ORDER BY TABLE_NAME, COLUMN_NAME;")"
+
+  if [[ -z "$targets" ]]; then
+    echo "Omeka rewrite failed: no text columns found in database ${OMEKA_DB_NAME}" >&2
+    exit 1
+  fi
+
+  local count=0
+  while IFS=$'\t' read -r table_name column_name; do
+    [[ -n "${table_name:-}" ]] || { echo "Omeka rewrite failed: empty table identifier." >&2; exit 1; }
+    [[ -n "${column_name:-}" ]] || { echo "Omeka rewrite failed: empty column identifier for table ${table_name}." >&2; exit 1; }
+    [[ "$table_name" =~ ^[A-Za-z0-9_]+$ ]] || { echo "Omeka rewrite failed: unsafe table identifier '${table_name}'." >&2; exit 1; }
+    [[ "$column_name" =~ ^[A-Za-z0-9_]+$ ]] || { echo "Omeka rewrite failed: unsafe column identifier '${column_name}'." >&2; exit 1; }
+
+    count=$((count + 1))
+    echo "Omeka rewrite target [$count]: ${table_name}.${column_name}"
+
+    if [[ "$DRY_RUN_OMEKA_REWRITE" == "true" ]]; then
+      continue
+    fi
+
+    docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "UPDATE \`${table_name}\` SET \`${column_name}\` = REPLACE(\`${column_name}\`, '${old_esc}', '${new_esc}') WHERE \`${column_name}\` LIKE '%${old_esc}%'; SELECT ROW_COUNT();"
+  done <<< "$targets"
+
+  if (( count == 0 )); then
+    echo "Omeka rewrite failed: no rewrite targets iterated." >&2
+    exit 1
+  fi
+
+  if [[ "$DRY_RUN_OMEKA_REWRITE" == "true" ]]; then
+    echo "Omeka rewrite dry-run completed with ${count} target columns."
+  else
+    echo "Omeka rewrite completed with ${count} target columns."
+  fi
 }
 
 echo "Applying Omeka URL rewrites ..."
-replace_omeka_url "$SOURCE_OMEKA_URL" "$OMEKA_PUBLIC_URL"
-replace_omeka_url "${SOURCE_OMEKA_URL/https:\/\//http://}" "$OMEKA_PUBLIC_URL"
-replace_omeka_url "$SOURCE_WORDPRESS_URL" "$WORDPRESS_PUBLIC_URL"
-replace_omeka_url "${SOURCE_WORDPRESS_URL/https:\/\//http://}" "$WORDPRESS_PUBLIC_URL"
+rewrite_omeka_url_in_all_text_columns "$SOURCE_OMEKA_URL" "$OMEKA_PUBLIC_URL"
+rewrite_omeka_url_in_all_text_columns "${SOURCE_OMEKA_URL/https:\/\//http://}" "$OMEKA_PUBLIC_URL"
+rewrite_omeka_url_in_all_text_columns "$SOURCE_WORDPRESS_URL" "$WORDPRESS_PUBLIC_URL"
+rewrite_omeka_url_in_all_text_columns "${SOURCE_WORDPRESS_URL/https:\/\//http://}" "$WORDPRESS_PUBLIC_URL"
 
 echo "Restarting app containers ..."
 docker compose --env-file "$ENV_FILE" -f docker/docker-compose.dev.yml restart wordpress omeka >/dev/null
 
+echo "Running strict Omeka media integrity check ..."
+./scripts/verify-dev-refresh.sh --env-file "$ENV_FILE"
+
 cat <<EOF
 Dev refresh complete.
-Safety backup:
-  $BACKUP_DIR
+Safety backup: ${BACKUP_DIR:-not-created (rewrite-only mode)}
 
 Run verification:
   ./scripts/verify-dev-refresh.sh --env-file $ENV_FILE

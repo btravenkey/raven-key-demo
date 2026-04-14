@@ -15,16 +15,19 @@ restore_wordpress_files() {
     )
   fi
 
-  echo "Syncing bundled plugins and themes ..."
+  echo "Ensuring bundled plugins and themes exist without overwriting local bind-mounted edits ..."
   for content_dir in plugins themes; do
     mkdir -p "/var/www/html/wp-content/${content_dir}"
-    (
-      cd "/usr/src/wordpress/wp-content/${content_dir}"
-      tar -cf - .
-    ) | (
-      cd "/var/www/html/wp-content/${content_dir}"
-      tar xf -
-    )
+    shopt -s nullglob dotglob
+    for src_entry in "/usr/src/wordpress/wp-content/${content_dir}"/*; do
+      entry_name="$(basename "${src_entry}")"
+      dest_entry="/var/www/html/wp-content/${content_dir}/${entry_name}"
+      if [[ -e "${dest_entry}" ]]; then
+        continue
+      fi
+      cp -a "${src_entry}" "${dest_entry}"
+    done
+    shopt -u nullglob dotglob
   done
 
   if [[ "${WORDPRESS_PRUNE_CONTENT:-1}" == "1" ]]; then

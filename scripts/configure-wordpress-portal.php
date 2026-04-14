@@ -9,6 +9,7 @@ require_once '/var/www/html/wp-admin/includes/plugin.php';
 $options = getopt('', [
     'site-url:',
     'api-base-url:',
+    'api-internal-base-url::',
     'key-identity:',
     'key-credential:',
     'publish-key-identity::',
@@ -28,6 +29,7 @@ activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
 
 update_option('ravenkey_archive_bridge_options', [
     'api_base_url' => $options['api-base-url'],
+    'api_internal_base_url' => $options['api-internal-base-url'] ?? '',
     'site_slug' => 'archive',
     'community_property_term' => 'dcterms:spatial',
     'village_key_property_term' => 'dcterms:identifier',

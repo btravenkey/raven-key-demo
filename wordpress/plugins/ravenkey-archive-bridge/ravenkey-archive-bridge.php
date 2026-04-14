@@ -239,6 +239,7 @@ final class Ravenkey_Archive_Bridge {
 
         $fields = [
             'api_base_url' => 'API Base URL',
+            'api_internal_base_url' => 'API Internal Base URL',
             'site_slug' => 'Site Slug',
             'community_property_term' => 'Community Property Term',
             'village_key_property_term' => 'Village Key Property Term',
@@ -284,6 +285,7 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $output['api_base_url'] = untrailingslashit($output['api_base_url']);
+        $output['api_internal_base_url'] = untrailingslashit($output['api_internal_base_url']);
         $output['search_path'] = '/' . ltrim($output['search_path'], '/');
 
         return $output;
@@ -303,6 +305,9 @@ final class Ravenkey_Archive_Bridge {
 
         if ($key === 'community_property_term') {
             echo '<p class="description">Default is <code>dcterms:spatial</code>.</p>';
+        }
+        if ($key === 'api_internal_base_url') {
+            echo '<p class="description">Optional internal URL for server-side API requests (for Docker dev use <code>http://omeka</code>).</p>';
         }
         if ($key === 'village_key_property_term') {
             echo '<p class="description">Default is <code>dcterms:identifier</code>.</p>';
@@ -2329,8 +2334,13 @@ final class Ravenkey_Archive_Bridge {
     private function get_options(): array {
         $options = get_option(self::OPTION_NAME, []);
         $parsed = wp_parse_args(is_array($options) ? $options : [], self::default_options());
-        if (getenv('OMEKA_URL')) {
-            $parsed['api_base_url'] = rtrim(getenv('OMEKA_URL'), '/');
+        $publicBase = trim((string) (getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL')));
+        if ($publicBase !== '') {
+            $parsed['api_base_url'] = rtrim($publicBase, '/');
+        }
+        $internalBase = trim((string) getenv('OMEKA_INTERNAL_URL'));
+        if ($internalBase !== '') {
+            $parsed['api_internal_base_url'] = rtrim($internalBase, '/');
         }
         return $parsed;
     }
@@ -2504,6 +2514,7 @@ final class Ravenkey_Archive_Bridge {
     private static function default_options(): array {
         return [
             'api_base_url' => '',
+            'api_internal_base_url' => '',
             'site_slug' => 'archive',
             'community_property_term' => 'dcterms:spatial',
             'village_key_property_term' => 'dcterms:identifier',

@@ -41,6 +41,8 @@ services:
         define('WP_HOME', '${WORDPRESS_PUBLIC_URL}');
         define('WP_SITEURL', '${WORDPRESS_PUBLIC_URL}');
         define('RAVENKEY_BETA_LOCK_ENABLED', '${RAVENKEY_BETA_LOCK_ENABLED}');
+      OMEKA_PUBLIC_URL: ${OMEKA_PUBLIC_URL}
+      OMEKA_INTERNAL_URL: ${OMEKA_INTERNAL_URL:-http://omeka}
       WORDPRESS_PRUNE_CONTENT: "0"
     volumes:
       - ../wordpress/themes:/var/www/html/wp-content/themes
@@ -70,6 +72,7 @@ services:
       DB_USER: ${OMEKA_DB_USER}
       DB_PASSWORD: ${OMEKA_DB_PASSWORD}
       DB_NAME: ${OMEKA_DB_NAME}
+      PORTAL_HOME_URL: ${WORDPRESS_PUBLIC_URL}
       OMEKA_SITE_SLUG: ${OMEKA_SITE_SLUG}
       OMEKA_SYNC_BUNDLED_ASSETS: "0"
       RAVENKEY_BETA_LOCK_ENABLED: ${RAVENKEY_BETA_LOCK_ENABLED}

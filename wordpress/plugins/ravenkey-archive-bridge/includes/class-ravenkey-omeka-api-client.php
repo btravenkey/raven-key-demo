@@ -20,7 +20,8 @@ final class Ravenkey_Omeka_Api_Client {
     }
 
     public function get(string $resource, array $params, string $keyIdentity = '', string $keyCredential = '', bool $useCache = true) {
-        if (($this->options['api_base_url'] ?? '') === '') {
+        $requestBaseUrl = $this->get_request_base_url();
+        if ($requestBaseUrl === '') {
             return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
         }
 
@@ -29,7 +30,7 @@ final class Ravenkey_Omeka_Api_Client {
             $params['key_credential'] = $keyCredential;
         }
 
-        $url = add_query_arg($params, rtrim((string) $this->options['api_base_url'], '/') . '/api/' . ltrim($resource, '/'));
+        $url = add_query_arg($params, rtrim($requestBaseUrl, '/') . '/api/' . ltrim($resource, '/'));
         $cacheKey = md5($url);
         if ($useCache) {
             $cached = get_transient($this->cacheGroup . '_' . $cacheKey);
@@ -62,14 +63,19 @@ final class Ravenkey_Omeka_Api_Client {
             set_transient($this->cacheGroup . '_' . $cacheKey, $decoded, $ttl);
         }
 
-        return $decoded;
+        return $this->normalize_response_urls($decoded);
     }
 
     public function request_json(string $resource, string $method, array $payload, string $keyIdentity, string $keyCredential) {
+        $requestBaseUrl = $this->get_request_base_url();
+        if ($requestBaseUrl === '') {
+            return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
+        }
+
         $url = add_query_arg([
             'key_identity' => $keyIdentity,
             'key_credential' => $keyCredential,
-        ], rtrim((string) $this->options['api_base_url'], '/') . '/api/' . ltrim($resource, '/'));
+        ], rtrim($requestBaseUrl, '/') . '/api/' . ltrim($resource, '/'));
 
         $response = wp_remote_request($url, [
             'method' => $method,
@@ -85,10 +91,15 @@ final class Ravenkey_Omeka_Api_Client {
     }
 
     public function request_multipart(string $resource, array $payload, array $uploadFiles, string $keyIdentity, string $keyCredential) {
+        $requestBaseUrl = $this->get_request_base_url();
+        if ($requestBaseUrl === '') {
+            return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
+        }
+
         $url = add_query_arg([
             'key_identity' => $keyIdentity,
             'key_credential' => $keyCredential,
-        ], rtrim((string) $this->options['api_base_url'], '/') . '/api/' . ltrim($resource, '/'));
+        ], rtrim($requestBaseUrl, '/') . '/api/' . ltrim($resource, '/'));
 
         $boundary = 'RavenKeyBoundary' . wp_generate_password(16, false, false);
         $body = '';
@@ -158,7 +169,43 @@ final class Ravenkey_Omeka_Api_Client {
             );
         }
 
-        return $decoded;
+        return $this->normalize_response_urls($decoded);
+    }
+
+    private function get_request_base_url(): string {
+        $internal = trim((string) ($this->options['api_internal_base_url'] ?? ''));
+        if ($internal !== '') {
+            return rtrim($internal, '/');
+        }
+
+        $public = trim((string) ($this->options['api_base_url'] ?? ''));
+        return $public !== '' ? rtrim($public, '/') : '';
+    }
+
+    private function normalize_response_urls($value) {
+        $internal = trim((string) ($this->options['api_internal_base_url'] ?? ''));
+        $public = trim((string) ($this->options['api_base_url'] ?? ''));
+
+        if ($internal === '' || $public === '' || rtrim($internal, '/') === rtrim($public, '/')) {
+            return $value;
+        }
+
+        return $this->replace_url_prefix_recursive($value, rtrim($internal, '/'), rtrim($public, '/'));
+    }
+
+    private function replace_url_prefix_recursive($value, string $fromPrefix, string $toPrefix) {
+        if (is_array($value)) {
+            foreach ($value as $key => $nested) {
+                $value[$key] = $this->replace_url_prefix_recursive($nested, $fromPrefix, $toPrefix);
+            }
+            return $value;
+        }
+
+        if (is_string($value) && str_starts_with($value, $fromPrefix)) {
+            return $toPrefix . substr($value, strlen($fromPrefix));
+        }
+
+        return $value;
     }
 
     private function extract_archive_error_message(string $body): string {
