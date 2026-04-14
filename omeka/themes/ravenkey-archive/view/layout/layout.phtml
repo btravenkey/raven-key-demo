@@ -1,5 +1,40 @@
 <?php
 $escape = $this->plugin('escapeHtml');
+$betaLockRaw = strtolower(trim((string) (getenv('RAVENKEY_BETA_LOCK_ENABLED') ?: '0')));
+$betaLockEnabled = in_array($betaLockRaw, ['1', 'true', 'yes', 'on'], true);
+
+if ((!isset($site) || !$site) && $betaLockEnabled) {
+    http_response_code(200);
+    ?>
+<!doctype html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ravenkey Archive</title>
+    <style>
+        body { margin:0; font-family: "Instrument Sans", "Lato", sans-serif; background:#0f1a24; color:#f4f7fb; }
+        .shell { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+        .card { max-width:560px; background:rgba(13,26,38,.88); border:1px solid rgba(144,188,224,.24); border-radius:16px; padding:28px; }
+        h1 { margin:0 0 12px; font-size:1.6rem; line-height:1.25; }
+        p { margin:0 0 14px; color:#d1dfeb; line-height:1.5; }
+        a { display:inline-block; margin-top:6px; background:#58a6d8; color:#0a1620; text-decoration:none; font-weight:600; padding:10px 14px; border-radius:10px; }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <main class="card" role="main">
+            <h1>This site is not yet available during development without a login.</h1>
+            <p>Authorized users only during development.</p>
+            <a href="/login">Open Login</a>
+        </main>
+    </div>
+</body>
+</html>
+<?php
+    return;
+}
+
 $siteTitle = $site->title();
 $siteUrl = $site->url();
 $archiveBrowseUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 'browse'], [], true);
@@ -7,15 +42,6 @@ $portalHomeUrl = getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org';
 $portalHomeUrl = rtrim($portalHomeUrl, '/') . '/';
 $portalArchiveUrl = $portalHomeUrl . 'archive/';
 $portalLogoUrl = $portalHomeUrl . 'wp-content/themes/ravenkey-theme-portal-institutional/assets/ravenkey-logo-header.svg';
-
-$betaLockRaw = strtolower(trim((string) (getenv('RAVENKEY_BETA_LOCK_ENABLED') ?: '0')));
-$betaLockEnabled = in_array($betaLockRaw, ['1', 'true', 'yes', 'on'], true);
-if ($betaLockEnabled && !$this->identity()) {
-    $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
-    \Laminas\Session\Container::getDefaultManager()->getStorage()->offsetSet('redirect_url', $requestUri);
-    header('Location: /login', true, 302);
-    exit;
-}
 
 $this->htmlElement('html')->setAttribute('lang', $this->lang());
 $this->htmlElement('body')->appendAttribute('class', 'ravenkey-archive-theme');
