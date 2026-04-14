@@ -26,22 +26,22 @@ echo ""
 echo "2) PHP lint checks"
 if command -v php >/dev/null 2>&1; then
   php -l wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php
-  php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/functions.php
-  if [[ -f wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
-    php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-collection.php
+  php -l wordpress/themes/ravenkey-theme-portal-pro/functions.php
+  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
+    php -l wordpress/themes/ravenkey-theme-portal-pro/page-collection.php
   fi
-  if [[ -f wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
-    php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-submit.php
+  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
+    php -l wordpress/themes/ravenkey-theme-portal-pro/page-submit.php
   fi
   echo "PASS: php lint (local php)"
 elif command -v docker >/dev/null 2>&1; then
   docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php
-  docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/functions.php
-  if [[ -f wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
-    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-collection.php
+  docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/functions.php
+  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
+    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/page-collection.php
   fi
-  if [[ -f wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
-    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/wp-content/themes/ravenkey-theme-portal-pro/page-submit.php
+  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
+    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/page-submit.php
   fi
   echo "PASS: php lint (docker php:8.2-cli)"
 else

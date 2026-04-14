@@ -8,7 +8,7 @@ TAG ?=
 .PHONY: dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild build deploy-staging deploy-prod promote
 
 dev-up:
-	mkdir -p wordpress/plugins wordpress/themes wordpress/uploads omeka/modules omeka/themes omeka/files
+	mkdir -p wordpress/plugins wordpress/themes wordpress/uploads omeka/modules omeka/themes omeka/files omeka/config
 	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml up -d
 
 dev-down:

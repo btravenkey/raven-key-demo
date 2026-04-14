@@ -39,6 +39,39 @@ Phase 1 -first stack for:
    ./scripts/deploy-to-vms.sh
    ```
 
+## Local Compose Dev Loop
+
+Use the compose-based local workflow for fast PHP iteration:
+
+1. Copy the local env template:
+   ```bash
+   cp .env.dev.example .env.dev
+   ```
+2. Start local dev:
+   ```bash
+   make dev-up
+   ```
+3. Open:
+   - `http://localhost:8080` (WordPress)
+   - `http://localhost:8081` (Omeka)
+
+Canonical local directories are:
+
+- `wordpress/plugins`
+- `wordpress/themes`
+- `wordpress/uploads`
+- `omeka/modules`
+- `omeka/themes`
+- `omeka/files`
+- `omeka/config`
+
+Deprecated repo paths:
+
+- `wordpress/wp-content/themes`
+- `wordpress/wp-content/plugins`
+
+Detailed migration/path notes: `docs/dev-compose-migration-notes.md`.
+
 ## Recommended Pipeline
 
 Use explicit environment overlays and promote in order:

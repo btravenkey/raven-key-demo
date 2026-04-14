@@ -91,6 +91,23 @@ sync_bundled_modules() {
   chown -R www-data:www-data "$target_root"
 }
 
+sync_bundled_config() {
+  bundled_root="/opt/ravenkey/omeka-bundled-config"
+  target_root="/var/www/html/config"
+
+  [ -d "$bundled_root" ] || return 0
+
+  mkdir -p "$target_root"
+  echo "Syncing bundled Omeka config ..."
+  for config_file in "$bundled_root"/*; do
+    [ -f "$config_file" ] || continue
+    config_name="$(basename "$config_file")"
+    [ "$config_name" = "database.ini" ] && continue
+    cp -a "$config_file" "$target_root/$config_name"
+  done
+  chown -R www-data:www-data "$target_root"
+}
+
 wait_for_database() {
   if [ -z "${DB_HOST:-}" ] || [ -z "${DB_USER:-}" ] || [ -z "${DB_NAME:-}" ]; then
     return 0
@@ -130,8 +147,9 @@ reconcile_required_modules() {
 if [ "${OMEKA_SYNC_BUNDLED_ASSETS:-1}" = "1" ]; then
   sync_bundled_themes
   sync_bundled_modules
+  sync_bundled_config
 else
-  echo "Skipping bundled Omeka theme/module sync (OMEKA_SYNC_BUNDLED_ASSETS=${OMEKA_SYNC_BUNDLED_ASSETS:-0})."
+  echo "Skipping bundled Omeka theme/module/config sync (OMEKA_SYNC_BUNDLED_ASSETS=${OMEKA_SYNC_BUNDLED_ASSETS:-0})."
 fi
 reconcile_primary_site
 reconcile_required_modules

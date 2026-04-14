@@ -5,15 +5,17 @@
 
 :80 {
   encode zstd gzip
+  reverse_proxy wordpress:80
 
-  @archive host {$OMEKA_DEV_HOST}
-  handle @archive {
-    reverse_proxy omeka:80
+  log {
+    output stdout
+    format console
   }
+}
 
-  handle {
-    reverse_proxy wordpress:80
-  }
+:8091 {
+  encode zstd gzip
+  reverse_proxy omeka:80
 
   log {
     output stdout
