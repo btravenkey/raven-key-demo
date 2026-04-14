@@ -1,0 +1,111 @@
+services:
+  caddy:
+    image: caddy:2.8.4
+    container_name: ravenkey-caddy-staging
+    restart: unless-stopped
+    env_file:
+      - ../.env.staging
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - caddy_data_staging:/data
+      - caddy_config_staging:/config
+    depends_on:
+      wordpress:
+        condition: service_healthy
+      omeka:
+        condition: service_healthy
+
+  wordpress:
+    container_name: ravenkey-wordpress-staging
+    image: ${WORDPRESS_IMAGE}
+    restart: unless-stopped
+    env_file:
+      - ../.env.staging
+    environment:
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-0}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', '${WORDPRESS_PUBLIC_URL}');
+        define('WP_SITEURL', '${WORDPRESS_PUBLIC_URL}');
+        define('RAVENKEY_BETA_LOCK_ENABLED', '${RAVENKEY_BETA_LOCK_ENABLED}');
+      WORDPRESS_PRUNE_CONTENT: "1"
+    volumes:
+      - wordpress_uploads_staging:/var/www/html/wp-content/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/wp-login.php >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  omeka:
+    container_name: ravenkey-omeka-staging
+    image: ${OMEKA_IMAGE}
+    restart: unless-stopped
+    env_file:
+      - ../.env.staging
+    environment:
+      DB_HOST: ${OMEKA_DB_HOST}
+      DB_USER: ${OMEKA_DB_USER}
+      DB_PASSWORD: ${OMEKA_DB_PASSWORD}
+      DB_NAME: ${OMEKA_DB_NAME}
+      OMEKA_SITE_SLUG: ${OMEKA_SITE_SLUG}
+      OMEKA_SYNC_BUNDLED_ASSETS: "1"
+      RAVENKEY_BETA_LOCK_ENABLED: ${RAVENKEY_BETA_LOCK_ENABLED}
+    volumes:
+      - omeka_files_staging:/var/www/html/files
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  wp_db:
+    image: mysql:8.4
+    container_name: ravenkey-wp-db-staging
+    restart: unless-stopped
+    profiles: ["with-db"]
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME}
+      MYSQL_USER: ${WORDPRESS_DB_USER}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${WORDPRESS_DB_ROOT_PASSWORD}
+    volumes:
+      - wp_db_data_staging:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${WORDPRESS_DB_ROOT_PASSWORD} --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  omeka_db:
+    image: mysql:8.4
+    container_name: ravenkey-omeka-db-staging
+    restart: unless-stopped
+    profiles: ["with-db"]
+    environment:
+      MYSQL_DATABASE: ${OMEKA_DB_NAME}
+      MYSQL_USER: ${OMEKA_DB_USER}
+      MYSQL_PASSWORD: ${OMEKA_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${OMEKA_DB_ROOT_PASSWORD}
+    volumes:
+      - omeka_db_data_staging:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${OMEKA_DB_ROOT_PASSWORD} --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  caddy_data_staging:
+  caddy_config_staging:
+  wordpress_uploads_staging:
+  omeka_files_staging:
+  wp_db_data_staging:
+  omeka_db_data_staging:

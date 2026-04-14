@@ -1,0 +1,124 @@
+services:
+  caddy:
+    image: caddy:2.8.4
+    container_name: ravenkey-caddy-dev
+    restart: unless-stopped
+    env_file:
+      - ../.env.dev
+    ports:
+      - "${DEV_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - caddy_data_dev:/data
+      - caddy_config_dev:/config
+    depends_on:
+      wordpress:
+        condition: service_healthy
+      omeka:
+        condition: service_healthy
+
+  wordpress:
+    container_name: ravenkey-wordpress-dev
+    image: ${WORDPRESS_DEV_IMAGE:-ravenkey-wordpress:dev-local}
+    build:
+      context: ..
+      dockerfile: docker/wordpress/Dockerfile
+      args:
+        WORDPRESS_BASE_IMAGE: ${WORDPRESS_BASE_IMAGE:-wordpress:php8.2-apache}
+    restart: unless-stopped
+    env_file:
+      - ../.env.dev
+    environment:
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST:-wp_db:3306}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-1}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', '${WORDPRESS_PUBLIC_URL}');
+        define('WP_SITEURL', '${WORDPRESS_PUBLIC_URL}');
+        define('RAVENKEY_BETA_LOCK_ENABLED', '${RAVENKEY_BETA_LOCK_ENABLED}');
+      WORDPRESS_PRUNE_CONTENT: "0"
+    volumes:
+      - ../wordpress/themes:/var/www/html/wp-content/themes
+      - ../wordpress/plugins:/var/www/html/wp-content/plugins
+      - ../wordpress/uploads:/var/www/html/wp-content/uploads
+    depends_on:
+      wp_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/wp-login.php >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  omeka:
+    container_name: ravenkey-omeka-dev
+    image: ${OMEKA_DEV_IMAGE:-ravenkey-omeka:dev-local}
+    build:
+      context: ..
+      dockerfile: docker/omeka/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../.env.dev
+    environment:
+      DB_HOST: ${OMEKA_DB_HOST:-omeka_db:3306}
+      DB_USER: ${OMEKA_DB_USER}
+      DB_PASSWORD: ${OMEKA_DB_PASSWORD}
+      DB_NAME: ${OMEKA_DB_NAME}
+      OMEKA_SITE_SLUG: ${OMEKA_SITE_SLUG}
+      OMEKA_SYNC_BUNDLED_ASSETS: "0"
+      RAVENKEY_BETA_LOCK_ENABLED: ${RAVENKEY_BETA_LOCK_ENABLED}
+    volumes:
+      - ../omeka/themes:/var/www/html/themes
+      - ../omeka/modules:/var/www/html/modules
+      - ../omeka/files:/var/www/html/files
+    depends_on:
+      omeka_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  wp_db:
+    image: mysql:8.4
+    container_name: ravenkey-wp-db-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME}
+      MYSQL_USER: ${WORDPRESS_DB_USER}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${WORDPRESS_DB_ROOT_PASSWORD}
+    volumes:
+      - wp_db_data_dev:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${WORDPRESS_DB_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  omeka_db:
+    image: mysql:8.4
+    container_name: ravenkey-omeka-db-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${OMEKA_DB_NAME}
+      MYSQL_USER: ${OMEKA_DB_USER}
+      MYSQL_PASSWORD: ${OMEKA_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${OMEKA_DB_ROOT_PASSWORD}
+    volumes:
+      - omeka_db_data_dev:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${OMEKA_DB_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  caddy_data_dev:
+  caddy_config_dev:
+  wp_db_data_dev:
+  omeka_db_data_dev:

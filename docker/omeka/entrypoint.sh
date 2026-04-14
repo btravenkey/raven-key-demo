@@ -127,8 +127,12 @@ reconcile_required_modules() {
   php /usr/local/bin/omeka-reconcile-modules.php || true
 }
 
-sync_bundled_themes
-sync_bundled_modules
+if [ "${OMEKA_SYNC_BUNDLED_ASSETS:-1}" = "1" ]; then
+  sync_bundled_themes
+  sync_bundled_modules
+else
+  echo "Skipping bundled Omeka theme/module sync (OMEKA_SYNC_BUNDLED_ASSETS=${OMEKA_SYNC_BUNDLED_ASSETS:-0})."
+fi
 reconcile_primary_site
 reconcile_required_modules
 

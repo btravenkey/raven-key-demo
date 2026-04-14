@@ -1,0 +1,22 @@
+{
+  auto_https off
+  admin off
+}
+
+:80 {
+  encode zstd gzip
+
+  @archive host {$OMEKA_DEV_HOST}
+  handle @archive {
+    reverse_proxy omeka:80
+  }
+
+  handle {
+    reverse_proxy wordpress:80
+  }
+
+  log {
+    output stdout
+    format console
+  }
+}

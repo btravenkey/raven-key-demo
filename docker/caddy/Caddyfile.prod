@@ -1,0 +1,21 @@
+{
+  email {$CADDY_ACME_EMAIL}
+}
+
+{$WORDPRESS_PUBLIC_HOST} {
+  encode zstd gzip
+  reverse_proxy wordpress:80
+  log {
+    output stdout
+    format console
+  }
+}
+
+{$OMEKA_PUBLIC_HOST} {
+  encode zstd gzip
+  reverse_proxy omeka:80
+  log {
+    output stdout
+    format console
+  }
+}
