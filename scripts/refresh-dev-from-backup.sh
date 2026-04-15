@@ -139,6 +139,7 @@ require_var OMEKA_DB_ROOT_PASSWORD
 require_var WORDPRESS_PUBLIC_URL
 require_var OMEKA_PUBLIC_URL
 require_var OMEKA_INTERNAL_URL
+require_var OMEKA_SITE_SLUG
 
 mkdir -p wordpress/uploads omeka/files omeka/config
 
@@ -162,29 +163,53 @@ fi
 
 if [[ "$REWRITE_ONLY" != "true" ]]; then
   echo "Creating local pre-refresh safety backup at $BACKUP_DIR ..."
-  docker exec "$WP_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" > "$BACKUP_DIR/wordpress-dev-pre-refresh.sql"
-  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" > "$BACKUP_DIR/omeka-dev-pre-refresh.sql"
+  docker exec "$WP_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" 2>/dev/null > "$BACKUP_DIR/wordpress-dev-pre-refresh.sql"
+  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysqldump -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" 2>/dev/null > "$BACKUP_DIR/omeka-dev-pre-refresh.sql"
   rsync -a wordpress/uploads/ "$BACKUP_DIR/wordpress-uploads/"
   rsync -a omeka/files/ "$BACKUP_DIR/omeka-files/"
 fi
 
 if [[ "$REWRITE_ONLY" != "true" ]]; then
   echo "Resetting and importing WordPress DB ..."
-  docker exec "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${WORDPRESS_DB_NAME}\\\`; CREATE DATABASE \\\`${WORDPRESS_DB_NAME}\\\`;\""
+  docker exec "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${WORDPRESS_DB_NAME}\\\`; CREATE DATABASE \\\`${WORDPRESS_DB_NAME}\\\`;\"" 2>/dev/null
   if [[ "$WORDPRESS_SQL" == *.gz ]]; then
-    gzip -dc "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
+    gzip -dc "$WORDPRESS_SQL" \
+      | awk -v db="$WORDPRESS_DB_NAME" '
+          /^CREATE DATABASE / { next }
+          /^USE `.*`;$/ { printf "USE `%s`;\n", db; next }
+          { print }
+        ' \
+      | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" 2>/dev/null
   else
-    cat "$WORDPRESS_SQL" | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'"
+    cat "$WORDPRESS_SQL" \
+      | awk -v db="$WORDPRESS_DB_NAME" '
+          /^CREATE DATABASE / { next }
+          /^USE `.*`;$/ { printf "USE `%s`;\n", db; next }
+          { print }
+        ' \
+      | docker exec -i "$WP_DB_CONTAINER" sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' '${WORDPRESS_DB_NAME}'" 2>/dev/null
   fi
 fi
 
 if [[ "$REWRITE_ONLY" != "true" ]]; then
   echo "Resetting and importing Omeka DB ..."
-  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${OMEKA_DB_NAME}\\\`; CREATE DATABASE \\\`${OMEKA_DB_NAME}\\\`; GRANT ALL PRIVILEGES ON \\\`${OMEKA_DB_NAME}\\\`.* TO '${OMEKA_DB_USER}'@'%'; FLUSH PRIVILEGES;\""
+  docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -e \"DROP DATABASE IF EXISTS \\\`${OMEKA_DB_NAME}\\\`; CREATE DATABASE \\\`${OMEKA_DB_NAME}\\\`; GRANT ALL PRIVILEGES ON \\\`${OMEKA_DB_NAME}\\\`.* TO '${OMEKA_DB_USER}'@'%'; FLUSH PRIVILEGES;\"" 2>/dev/null
   if [[ "$OMEKA_SQL" == *.gz ]]; then
-    gzip -dc "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
+    gzip -dc "$OMEKA_SQL" \
+      | awk -v db="$OMEKA_DB_NAME" '
+          /^CREATE DATABASE / { next }
+          /^USE `.*`;$/ { printf "USE `%s`;\n", db; next }
+          { print }
+        ' \
+      | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" 2>/dev/null
   else
-    cat "$OMEKA_SQL" | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'"
+    cat "$OMEKA_SQL" \
+      | awk -v db="$OMEKA_DB_NAME" '
+          /^CREATE DATABASE / { next }
+          /^USE `.*`;$/ { printf "USE `%s`;\n", db; next }
+          { print }
+        ' \
+      | docker exec -i "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}'" 2>/dev/null
   fi
 fi
 
@@ -304,7 +329,7 @@ rewrite_omeka_url_in_all_text_columns() {
   new_esc="$(sql_escape_literal "$new_url")"
 
   local targets
-  targets="$(docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='${OMEKA_DB_NAME}' AND DATA_TYPE IN ('char','varchar','text','mediumtext','longtext') ORDER BY TABLE_NAME, COLUMN_NAME;")"
+  targets="$(docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='${OMEKA_DB_NAME}' AND DATA_TYPE IN ('char','varchar','text','mediumtext','longtext') ORDER BY TABLE_NAME, COLUMN_NAME;" 2>/dev/null)"
 
   if [[ -z "$targets" ]]; then
     echo "Omeka rewrite failed: no text columns found in database ${OMEKA_DB_NAME}" >&2
@@ -325,7 +350,7 @@ rewrite_omeka_url_in_all_text_columns() {
       continue
     fi
 
-    docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "UPDATE \`${table_name}\` SET \`${column_name}\` = REPLACE(\`${column_name}\`, '${old_esc}', '${new_esc}') WHERE \`${column_name}\` LIKE '%${old_esc}%'; SELECT ROW_COUNT();"
+    docker exec "$OMEKA_DB_CONTAINER" mysql -uroot -p"${OMEKA_DB_ROOT_PASSWORD}" -N "$OMEKA_DB_NAME" -e "UPDATE \`${table_name}\` SET \`${column_name}\` = REPLACE(\`${column_name}\`, '${old_esc}', '${new_esc}') WHERE \`${column_name}\` LIKE '%${old_esc}%';" >/dev/null 2>&1
   done <<< "$targets"
 
   if (( count == 0 )); then
@@ -346,11 +371,55 @@ rewrite_omeka_url_in_all_text_columns "${SOURCE_OMEKA_URL/https:\/\//http://}" "
 rewrite_omeka_url_in_all_text_columns "$SOURCE_WORDPRESS_URL" "$WORDPRESS_PUBLIC_URL"
 rewrite_omeka_url_in_all_text_columns "${SOURCE_WORDPRESS_URL/https:\/\//http://}" "$WORDPRESS_PUBLIC_URL"
 
+echo "Enforcing Omeka site slug for DEV ..."
+docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}' -e \"UPDATE site SET slug='${OMEKA_SITE_SLUG}' WHERE id=(SELECT id FROM (SELECT id FROM site ORDER BY id ASC LIMIT 1) AS s);\"" 2>/dev/null
+
 echo "Restarting app containers ..."
 docker compose --env-file "$ENV_FILE" -f docker/docker-compose.dev.yml restart wordpress omeka >/dev/null
 
+wait_for_http_ready() {
+  local label="$1"
+  local url="$2"
+  local attempts="${3:-45}"
+  local sleep_seconds="${4:-2}"
+  local code=""
+  local n
+
+  for n in $(seq 1 "$attempts"); do
+    code="$(curl -sS -o /dev/null -w '%{http_code}' "$url" || true)"
+    if [[ "$code" =~ ^(200|301|302|303|307|308)$ ]]; then
+      echo "PASS: ${label} became reachable (${code})"
+      return 0
+    fi
+    sleep "$sleep_seconds"
+  done
+
+  echo "WARN: ${label} did not become reachable after restart yet (last code: ${code:-000})"
+  return 1
+}
+
+echo "Waiting for WordPress and Omeka to settle after restart ..."
+wait_for_http_ready "WordPress" "${WORDPRESS_PUBLIC_URL%/}/" || true
+wait_for_http_ready "Omeka" "${OMEKA_PUBLIC_URL%/}/" || true
+
 echo "Running strict Omeka media integrity check ..."
-./scripts/verify-dev-refresh.sh --env-file "$ENV_FILE"
+verify_ok="false"
+for attempt in 1 2 3; do
+  echo "Verification attempt ${attempt}/3 ..."
+  if ./scripts/verify-dev-refresh.sh --env-file "$ENV_FILE"; then
+    verify_ok="true"
+    break
+  fi
+  if (( attempt < 3 )); then
+    echo "Verification failed on attempt ${attempt}; waiting 20s before retry ..."
+    sleep 20
+  fi
+done
+
+if [[ "$verify_ok" != "true" ]]; then
+  echo "Dev refresh failed: verification did not pass after retries." >&2
+  exit 1
+fi
 
 cat <<EOF
 Dev refresh complete.

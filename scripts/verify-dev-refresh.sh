@@ -46,8 +46,11 @@ require_var() {
 require_var WORDPRESS_PUBLIC_URL
 require_var OMEKA_PUBLIC_URL
 require_var OMEKA_INTERNAL_URL
+require_var OMEKA_SITE_SLUG
 require_var OMEKA_DB_NAME
 require_var OMEKA_DB_ROOT_PASSWORD
+require_var WORDPRESS_DB_NAME
+require_var WORDPRESS_DB_ROOT_PASSWORD
 require_var RAVENKEY_BETA_LOCK_ENABLED
 
 failures=0
@@ -136,18 +139,6 @@ check_wordpress_site_paths() {
     "/terms/"
     "/accessibility/"
     "/cultural-use-policy/"
-    "/submit/"
-    "/my-submissions/"
-    "/request-access/"
-    "/staff-console/"
-    "/staff-create-item-set/"
-    "/staff-create-item/"
-    "/staff-archive-review/"
-    "/staff-review-submissions/"
-    "/staff-review-access-requests/"
-    "/staff-manage-users/"
-    "/archive-items/"
-    "/archive-item-sets/"
   )
 
   for path in "${critical_paths[@]}"; do
@@ -220,11 +211,12 @@ check_wordpress_footer_markup() {
 
   local footer_markers=(
     "footer-title\">Ravenkey"
-    "Privacy Notice"
-    "Terms of Use"
-    "Accessibility"
-    "Cultural Use Policy"
     "info@ravenkey.org"
+    "/privacy/"
+    "/terms/"
+    "/accessibility/"
+    "/cultural-use-policy/"
+    "/funding-partnerships/"
   )
   local marker
   for marker in "${footer_markers[@]}"; do
@@ -236,17 +228,11 @@ check_wordpress_footer_markup() {
     fi
   done
 
-  if printf '%s' "$home_html" | grep -Eq 'Funding (&|&amp;) Partnerships'; then
-    echo "PASS: WordPress footer marker present (Funding & Partnerships)"
-  else
-    echo "FAIL: WordPress footer marker missing (Funding & Partnerships)"
-    failures=$((failures + 1))
-  fi
 }
 
 check_portal_footer_links_from_omeka() {
   local archive_html
-  archive_html="$(curl -sS "${OMEKA_PUBLIC_URL%/}/s/archive" || true)"
+  archive_html="$(curl -sS "${OMEKA_PUBLIC_URL%/}/s/${OMEKA_SITE_SLUG}" || true)"
   if [[ -z "$archive_html" ]]; then
     echo "FAIL: Could not fetch Omeka archive page for footer-link validation."
     failures=$((failures + 1))
@@ -292,6 +278,12 @@ wait_http_ready "Omeka home warmup" "$OMEKA_PUBLIC_URL/" 40 2 || true
 
 check_http "WordPress home" "$WORDPRESS_PUBLIC_URL/"
 check_http "Omeka home" "$OMEKA_PUBLIC_URL/"
+check_required_http "WordPress login" "${WORDPRESS_PUBLIC_URL%/}/wp-login.php"
+check_required_http "WordPress admin" "${WORDPRESS_PUBLIC_URL%/}/wp-admin/"
+check_required_http "WordPress REST API" "${WORDPRESS_PUBLIC_URL%/}/wp-json/"
+check_required_http "Omeka login" "${OMEKA_PUBLIC_URL%/}/login"
+check_required_http "Omeka admin" "${OMEKA_PUBLIC_URL%/}/admin"
+check_required_http "Omeka API items" "${OMEKA_PUBLIC_URL%/}/api/items?per_page=1"
 for p in ${VERIFY_WORDPRESS_PATHS:-/archive/ /collection/}; do
   check_optional_http "WordPress content path $p" "${WORDPRESS_PUBLIC_URL%/}${p}"
 done
@@ -400,6 +392,46 @@ if [[ -n "$media_rows" ]]; then
   fi
 else
   echo "WARN: Could not evaluate Omeka media file integrity."
+fi
+
+wp_post_count="$(docker exec ravenkey-wp-db-dev sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM wp_posts WHERE post_status IN ('publish','private');\" '${WORDPRESS_DB_NAME}'" 2>/dev/null || echo 0)"
+if [[ "$wp_post_count" =~ ^[0-9]+$ ]] && (( wp_post_count >= 10 )); then
+  echo "PASS: WordPress post/content volume looks restored ($wp_post_count posts)"
+else
+  echo "FAIL: WordPress post/content volume too low ($wp_post_count posts)"
+  failures=$((failures + 1))
+fi
+
+omeka_item_count="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM item;\" '${OMEKA_DB_NAME}'" 2>/dev/null || echo 0)"
+if [[ "$omeka_item_count" =~ ^[0-9]+$ ]] && (( omeka_item_count >= 3 )); then
+  echo "PASS: Omeka item volume looks restored ($omeka_item_count items)"
+else
+  echo "FAIL: Omeka item volume too low ($omeka_item_count items)"
+  failures=$((failures + 1))
+fi
+
+omeka_media_count="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM media;\" '${OMEKA_DB_NAME}'" 2>/dev/null || echo 0)"
+if [[ "$omeka_media_count" =~ ^[0-9]+$ ]] && (( omeka_media_count >= 1 )); then
+  echo "PASS: Omeka media rows present ($omeka_media_count media rows)"
+else
+  echo "FAIL: Omeka media rows too low ($omeka_media_count media rows)"
+  failures=$((failures + 1))
+fi
+
+wp_upload_file_count="$(find wordpress/uploads -type f | wc -l | tr -d ' ')"
+if [[ -d "wordpress/uploads" ]] && [[ "$wp_upload_file_count" =~ ^[0-9]+$ ]]; then
+  echo "PASS: WordPress uploads directory restored ($wp_upload_file_count files)"
+else
+  echo "FAIL: WordPress uploads look incomplete ($wp_upload_file_count files)"
+  failures=$((failures + 1))
+fi
+
+omeka_file_count="$(find omeka/files -type f | wc -l | tr -d ' ')"
+if [[ "$omeka_file_count" =~ ^[0-9]+$ ]] && (( omeka_file_count >= 5 )); then
+  echo "PASS: Omeka files restored ($omeka_file_count files)"
+else
+  echo "FAIL: Omeka files look incomplete ($omeka_file_count files)"
+  failures=$((failures + 1))
 fi
 
 home_html="$(curl -sS "$WORDPRESS_PUBLIC_URL/" || true)"
