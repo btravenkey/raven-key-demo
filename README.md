@@ -146,6 +146,15 @@ Notes:
 - The VM startup script is intentionally minimal after recovery; deployment is driven by the repo scripts, not by boot-time image rebuilds.
 - BETA access lock can be enabled with `RAVENKEY_BETA_LOCK_ENABLED=1` to require login on WordPress and Omeka public pages.
 
+## License Header Policy
+
+- New or modified custom source/config/docs files must include a top-of-file header with:
+  - `Copyright (c) 2026 RavenKey. All rights reserved.`
+  - `Use of this source code is governed by the Business Source License 1.1 included in the LICENSE file at the root of this repository.`
+  - An `Author:` line in the same header block.
+- CI enforces this policy for changed files via `scripts/check-license-headers.sh` in `.github/workflows/platform-pipeline.yml`.
+- JSON files are explicitly exempt from top-of-file header comments because JSON has no native comment syntax. JSON files remain governed by the root [`LICENSE`](./LICENSE).
+
 ## BETA Access Gate
 
 - Set `RAVENKEY_BETA_LOCK_ENABLED=1` in an environment overlay to force unauthenticated users to login before browsing WordPress or Omeka public routes.
