@@ -1,3 +1,7 @@
+-- Copyright (c) 2026 RavenKey. All rights reserved.
+-- Use of this source code is governed by the Business Source License 1.1
+-- included in the LICENSE file at the root of this repository.
+-- Author: RavenKey Engineering Team
 DELETE FROM value
 WHERE resource_id IN (1, 2, 3, 4)
   AND property_id IN (6, 7, 8, 10, 15);

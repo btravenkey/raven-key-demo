@@ -1,4 +1,10 @@
 <?php
+/*
+ * Copyright (c) 2026 RavenKey. All rights reserved.
+ * Use of this source code is governed by the Business Source License 1.1
+ * included in the LICENSE file at the root of this repository.
+ * Author: RavenKey Engineering Team
+ */
 require "/var/www/html/wp-load.php";
 
 $username = getenv('RK_TEST_USERNAME') ?: 'ravenkey_mobile_tester';

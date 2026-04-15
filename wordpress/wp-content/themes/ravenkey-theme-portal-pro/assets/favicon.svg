@@ -1,3 +1,9 @@
+<!--
+Copyright (c) 2026 RavenKey. All rights reserved.
+Use of this source code is governed by the Business Source License 1.1
+included in the LICENSE file at the root of this repository.
+Author: RavenKey Engineering Team
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ravenkey favicon">
   <rect width="64" height="64" rx="14" fill="#000000"/>
   <path d="M15 50 L28 20 L33 20 L20 50 Z" fill="#f3f7fb"/>
