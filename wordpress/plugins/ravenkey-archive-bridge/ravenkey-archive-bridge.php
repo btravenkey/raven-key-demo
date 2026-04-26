@@ -621,6 +621,10 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_review_items(WP_REST_Request $request) {
         $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
         $items = $this->request_with_credentials(
             'items',
             [
@@ -628,8 +632,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'created',
                 'sort_order' => 'desc',
             ],
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options),
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
             false
         );
         if (is_wp_error($items)) {
@@ -670,6 +674,10 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_item_sets_list(WP_REST_Request $request) {
         $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
         $itemSets = $this->request_with_credentials(
             'item_sets',
             [
@@ -677,8 +685,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'created',
                 'sort_order' => 'desc',
             ],
-            $this->get_publish_api_key_identity($options),
-            $this->get_publish_api_key_credential($options),
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
             false
         );
         if (is_wp_error($itemSets)) {
@@ -809,9 +817,9 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_resource_templates(WP_REST_Request $request) {
         $options = $this->get_options();
-        $publishCredentials = $this->require_publish_credentials($options);
-        if (is_wp_error($publishCredentials)) {
-            return $publishCredentials;
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
         }
         $templates = $this->request_with_credentials(
             'resource_templates',
@@ -820,8 +828,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'label',
                 'sort_order' => 'asc',
             ],
-            $publishCredentials['identity'],
-            $publishCredentials['credential'],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
             true
         );
         if (is_wp_error($templates)) {
@@ -835,8 +843,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'position',
                 'sort_order' => 'asc',
             ],
-            $publishCredentials['identity'],
-            $publishCredentials['credential'],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
             true
         );
         if (is_wp_error($allTemplateProperties)) {
@@ -868,7 +876,7 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $propertyCache = [];
-        $resolveProperty = function (int $propertyId) use (&$propertyCache, $publishCredentials): array {
+        $resolveProperty = function (int $propertyId) use (&$propertyCache, $lookupCredentials): array {
             if ($propertyId < 1) {
                 return ['id' => 0, 'term' => '', 'label' => ''];
             }
@@ -879,8 +887,8 @@ final class Ravenkey_Archive_Bridge {
             $resolved = $this->request_with_credentials(
                 'properties/' . $propertyId,
                 [],
-                $publishCredentials['identity'],
-                $publishCredentials['credential'],
+                $lookupCredentials['identity'],
+                $lookupCredentials['credential'],
                 true
             );
 
@@ -898,15 +906,15 @@ final class Ravenkey_Archive_Bridge {
             return $propertyCache[$propertyId];
         };
 
-        $normalized = array_map(function (array $template) use ($publishCredentials, $templatePropertiesByTemplateId, $resolveProperty): array {
+        $normalized = array_map(function (array $template) use ($lookupCredentials, $templatePropertiesByTemplateId, $resolveProperty): array {
             $templateId = (int) ($template['o:id'] ?? 0);
             $templateDetail = $template;
             if ($templateId > 0) {
                 $resolved = $this->request_with_credentials(
                     'resource_templates/' . $templateId,
                     [],
-                    $publishCredentials['identity'],
-                    $publishCredentials['credential'],
+                    $lookupCredentials['identity'],
+                    $lookupCredentials['credential'],
                     true
                 );
                 if (is_array($resolved)) {
@@ -934,8 +942,8 @@ final class Ravenkey_Archive_Bridge {
                             $resolvedTemplateProperty = $this->request_with_credentials(
                                 'resource_template_properties/' . $templatePropertyId,
                                 [],
-                                $publishCredentials['identity'],
-                                $publishCredentials['credential'],
+                                $lookupCredentials['identity'],
+                                $lookupCredentials['credential'],
                                 true
                             );
                             if (is_array($resolvedTemplateProperty)) {
@@ -1005,9 +1013,9 @@ final class Ravenkey_Archive_Bridge {
 
     public function handle_staff_archive_resource_classes(WP_REST_Request $request) {
         $options = $this->get_options();
-        $publishCredentials = $this->require_publish_credentials($options);
-        if (is_wp_error($publishCredentials)) {
-            return $publishCredentials;
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
         }
         $classes = $this->request_with_credentials(
             'resource_classes',
@@ -1016,8 +1024,8 @@ final class Ravenkey_Archive_Bridge {
                 'sort_by' => 'label',
                 'sort_order' => 'asc',
             ],
-            $publishCredentials['identity'],
-            $publishCredentials['credential'],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
             true
         );
         if (is_wp_error($classes)) {
@@ -2372,6 +2380,32 @@ final class Ravenkey_Archive_Bridge {
             'identity' => $identity,
             'credential' => $credential,
         ];
+    }
+
+    private function require_staff_lookup_credentials(array $options) {
+        $publishIdentity = trim((string) ($options['publish_api_key_identity'] ?? ''));
+        $publishCredential = trim((string) ($options['publish_api_key_credential'] ?? ''));
+        if ($publishIdentity !== '' && $publishCredential !== '') {
+            return [
+                'identity' => $publishIdentity,
+                'credential' => $publishCredential,
+            ];
+        }
+
+        $readIdentity = trim((string) ($options['api_key_identity'] ?? ''));
+        $readCredential = trim((string) ($options['api_key_credential'] ?? ''));
+        if ($readIdentity !== '' && $readCredential !== '') {
+            return [
+                'identity' => $readIdentity,
+                'credential' => $readCredential,
+            ];
+        }
+
+        return new WP_Error(
+            'rab_staff_lookup_api_not_configured',
+            'Archive lookup API credentials are not configured. Set the Ravenkey Archive Bridge read or publish API credentials.',
+            ['status' => 500]
+        );
     }
 
     private function get_publish_api_key_identity(array $options): string {

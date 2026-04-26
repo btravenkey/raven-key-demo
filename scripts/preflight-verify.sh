@@ -24,25 +24,45 @@ echo "PASS: shell syntax"
 
 echo ""
 echo "2) PHP lint checks"
+lint_with_php() {
+  local target="$1"
+  php -l "$target"
+}
+
+lint_with_docker() {
+  local target="$1"
+  docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l "$target"
+}
+
+run_theme_lints() {
+  local lint_fn="$1"
+  "$lint_fn" wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php
+  local theme_dir
+  for theme_dir in wordpress/themes/ravenkey-theme-portal-*; do
+    if [[ ! -d "$theme_dir" ]]; then
+      continue
+    fi
+    "$lint_fn" "$theme_dir/functions.php"
+    if [[ -f "$theme_dir/page-collection.php" ]]; then
+      "$lint_fn" "$theme_dir/page-collection.php"
+    fi
+    if [[ -f "$theme_dir/page-submit.php" ]]; then
+      "$lint_fn" "$theme_dir/page-submit.php"
+    fi
+    if [[ -f "$theme_dir/page-staff-create-item.php" ]]; then
+      "$lint_fn" "$theme_dir/page-staff-create-item.php"
+    fi
+    if [[ -f "$theme_dir/page-staff-create-item-set.php" ]]; then
+      "$lint_fn" "$theme_dir/page-staff-create-item-set.php"
+    fi
+  done
+}
+
 if command -v php >/dev/null 2>&1; then
-  php -l wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php
-  php -l wordpress/themes/ravenkey-theme-portal-pro/functions.php
-  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
-    php -l wordpress/themes/ravenkey-theme-portal-pro/page-collection.php
-  fi
-  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
-    php -l wordpress/themes/ravenkey-theme-portal-pro/page-submit.php
-  fi
+  run_theme_lints lint_with_php
   echo "PASS: php lint (local php)"
 elif command -v docker >/dev/null 2>&1; then
-  docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/plugins/ravenkey-archive-bridge/ravenkey-archive-bridge.php
-  docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/functions.php
-  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-collection.php ]]; then
-    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/page-collection.php
-  fi
-  if [[ -f wordpress/themes/ravenkey-theme-portal-pro/page-submit.php ]]; then
-    docker run --rm -v "$PROJECT_ROOT:/workspace" -w /workspace php:8.2-cli php -l wordpress/themes/ravenkey-theme-portal-pro/page-submit.php
-  fi
+  run_theme_lints lint_with_docker
   echo "PASS: php lint (docker php:8.2-cli)"
 else
   echo "WARN: php and docker are unavailable; skipped php lint"

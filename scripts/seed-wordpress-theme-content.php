@@ -11,9 +11,10 @@ $archiveBase = getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL') ?: 'https://arc
 $archiveBase = rtrim($archiveBase, '/');
 $archiveInternalBase = getenv('OMEKA_INTERNAL_URL') ?: $archiveBase;
 $archiveInternalBase = rtrim($archiveInternalBase, '/');
+$portalThemeSlug = getenv('PORTAL_THEME_SLUG') ?: 'ravenkey-theme-portal-institutional';
 
 activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
-switch_theme('ravenkey-theme-portal-pro');
+switch_theme($portalThemeSlug);
 
 $bridgeOptions = get_option('ravenkey_archive_bridge_options', []);
 $bridgeOptions = wp_parse_args(
