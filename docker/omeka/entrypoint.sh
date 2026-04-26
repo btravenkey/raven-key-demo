@@ -120,7 +120,15 @@ wait_for_database() {
   fi
 
   attempt=0
-  until mysqladmin ping -h"$host_name" -P"$host_port" -u"${DB_USER}" "-p${DB_PASSWORD:-}" --silent >/dev/null 2>&1; do
+  until mysql \
+    --protocol=TCP \
+    --skip-ssl \
+    -h"$host_name" \
+    -P"$host_port" \
+    -u"${DB_USER}" \
+    "-p${DB_PASSWORD:-}" \
+    -D"${DB_NAME}" \
+    -e "SELECT 1" >/dev/null 2>&1; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge 30 ]; then
       echo "Database not ready after $attempt attempts; skipping Omeka site reconciliation." >&2

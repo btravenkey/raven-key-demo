@@ -52,8 +52,30 @@ Use the compose-based local workflow for fast PHP iteration:
    make dev-up
    ```
 3. Open:
-   - `http://localhost:8080` (WordPress)
-   - `http://localhost:8081` (Omeka)
+   - `http://localhost:8090` (WordPress)
+   - `http://localhost:8091` (Omeka)
+
+### Laptop demo bootstrap
+
+To rebuild a complete local demo from the committed snapshot artifacts and run verification:
+
+```bash
+make demo-bootstrap
+```
+
+This will:
+
+- rebuild the local Docker images
+- restore WordPress + Omeka SQL/content from `backups/live-snapshot-*`
+- rewrite URLs for localhost
+- run backend verification
+- run Playwright end-to-end tests
+
+If you only want to re-check an already-running local stack:
+
+```bash
+make demo-verify
+```
 
 Canonical local directories are:
 
