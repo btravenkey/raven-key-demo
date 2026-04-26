@@ -16,12 +16,12 @@ set -Eeuo pipefail
 #   ./ravenkey-regression-check.sh --env all
 #
 # Optional overrides:
-#   EXPECT_WP_THEME="ravenkey-theme-portal-pro" EXPECT_OMEKA_THEME="ravenkey-archive" ./ravenkey-regression-check.sh --env all
+#   EXPECT_WP_THEME="ravenkey-theme-portal-institutional" EXPECT_OMEKA_THEME="ravenkey-archive" ./ravenkey-regression-check.sh --env all
 
 ENVIRONMENT="all"
 TIMEOUT=20
 
-EXPECT_WP_THEME="${EXPECT_WP_THEME:-ravenkey-theme-portal-pro}"
+EXPECT_WP_THEME="${EXPECT_WP_THEME:-ravenkey-theme-portal-institutional}"
 EXPECT_OMEKA_THEME="${EXPECT_OMEKA_THEME:-ravenkey-archive}"
 EXPECT_OMEKA_SLUG="${EXPECT_OMEKA_SLUG:-archive}"
 EXPECT_ARCHIVE_TITLE="${EXPECT_ARCHIVE_TITLE:-Nulato Archive}"
@@ -163,6 +163,7 @@ check_wordpress_basic() {
   check_status_200 "$wp_base/wp-json" "$env_name WordPress REST index"
   check_status_200 "$wp_base/wp-json/wp/v2/types" "$env_name WordPress type API"
   check_contains "$wp_base/" "$EXPECT_PORTAL_TEXT" "$env_name WordPress homepage"
+  check_contains "$wp_base/" "/wp-content/themes/$EXPECT_WP_THEME/" "$env_name WordPress homepage active theme assets"
 
   local body
   body="$(fetch "$wp_base/" || true)"

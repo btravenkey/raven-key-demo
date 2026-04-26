@@ -1,10 +1,4 @@
 #!/usr/bin/env php
-/*
- * Copyright (c) 2026 RavenKey. All rights reserved.
- * Use of this source code is governed by the Business Source License 1.1
- * included in the LICENSE file at the root of this repository.
- * Author: RavenKey Engineering Team
- */
 <?php
 
 declare(strict_types=1);
@@ -13,17 +7,21 @@ require '/var/www/html/wp-load.php';
 require_once '/var/www/html/wp-admin/includes/plugin.php';
 require_once '/var/www/html/wp-admin/includes/nav-menu.php';
 
-$archiveBase = getenv('OMEKA_URL') ?: 'https://archive.ravenkey.org';
+$archiveBase = getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL') ?: 'https://archive.ravenkey.org';
 $archiveBase = rtrim($archiveBase, '/');
+$archiveInternalBase = getenv('OMEKA_INTERNAL_URL') ?: $archiveBase;
+$archiveInternalBase = rtrim($archiveInternalBase, '/');
+$portalThemeSlug = getenv('PORTAL_THEME_SLUG') ?: 'ravenkey-theme-portal-institutional';
 
 activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
-switch_theme('ravenkey-theme-portal-pro');
+switch_theme($portalThemeSlug);
 
 $bridgeOptions = get_option('ravenkey_archive_bridge_options', []);
 $bridgeOptions = wp_parse_args(
     is_array($bridgeOptions) ? $bridgeOptions : [],
     [
         'api_base_url' => $archiveBase,
+        'api_internal_base_url' => $archiveInternalBase,
         'site_slug' => 'archive',
         'community_property_term' => 'dcterms:spatial',
         'search_path' => '/s/archive/item',
@@ -33,6 +31,7 @@ $bridgeOptions = wp_parse_args(
     ]
 );
 $bridgeOptions['api_base_url'] = $archiveBase;
+$bridgeOptions['api_internal_base_url'] = $archiveInternalBase;
 update_option('ravenkey_archive_bridge_options', $bridgeOptions);
 
 function upsert_page(array $page): int

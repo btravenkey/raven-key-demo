@@ -1,10 +1,4 @@
 <?php
-/*
- * Copyright (c) 2026 RavenKey. All rights reserved.
- * Use of this source code is governed by the Business Source License 1.1
- * included in the LICENSE file at the root of this repository.
- * Author: RavenKey Engineering Team
- */
 /**
  * Plugin Name: Ravenkey Archive Bridge
  * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Omeka S archive API.
@@ -16,14 +10,23 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+$omekaApiClientClass = __DIR__ . '/includes/class-ravenkey-omeka-api-client.php';
+if (file_exists($omekaApiClientClass)) {
+    require_once $omekaApiClientClass;
+}
+
 final class Ravenkey_Archive_Bridge {
     private const OPTION_NAME = 'ravenkey_archive_bridge_options';
     private const CACHE_GROUP = 'ravenkey_archive_bridge_v2';
+    private const BETA_LOGIN_PATH = 'beta-login';
 
     public function __construct() {
+        add_action('init', [$this, 'handle_beta_login_submission']);
         add_action('admin_menu', [$this, 'register_settings_page']);
         add_action('admin_init', [$this, 'register_settings']);
         add_action('rest_api_init', [$this, 'register_rest_routes']);
+        add_action('template_redirect', [$this, 'handle_beta_login_route'], 0);
+        add_action('template_redirect', [$this, 'enforce_beta_access_gate'], 1);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_assets']);
         add_shortcode('ravenkey_omeka_items', [$this, 'render_items_shortcode']);
         add_shortcode('ravenkey_omeka_item_sets', [$this, 'render_item_sets_shortcode']);
@@ -36,6 +39,173 @@ final class Ravenkey_Archive_Bridge {
         if (!get_option(self::OPTION_NAME)) {
             add_option(self::OPTION_NAME, self::default_options());
         }
+    }
+
+    public function handle_beta_login_submission(): void {
+        if (!$this->is_beta_lock_enabled()) {
+            return;
+        }
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            return;
+        }
+        if (!$this->is_beta_login_request()) {
+            return;
+        }
+        if (($_POST['ravenkey_beta_login_action'] ?? '') !== '1') {
+            return;
+        }
+        if (!isset($_POST['ravenkey_beta_login_nonce']) || !wp_verify_nonce((string) $_POST['ravenkey_beta_login_nonce'], 'ravenkey_beta_login')) {
+            wp_safe_redirect($this->build_beta_login_url($this->get_login_redirect_target(), 'nonce_failed'));
+            exit;
+        }
+
+        $loginIdentifier = trim((string) ($_POST['ravenkey_login_identifier'] ?? ''));
+        $password = (string) ($_POST['ravenkey_login_password'] ?? '');
+        $remember = !empty($_POST['ravenkey_login_remember']);
+        $redirectTo = $this->get_login_redirect_target();
+
+        if ($loginIdentifier === '' || $password === '') {
+            wp_safe_redirect($this->build_beta_login_url($redirectTo, 'missing'));
+            exit;
+        }
+
+        $resolvedLogin = $loginIdentifier;
+        if (is_email($loginIdentifier)) {
+            $user = get_user_by('email', $loginIdentifier);
+            if ($user instanceof WP_User) {
+                $resolvedLogin = $user->user_login;
+            }
+        }
+
+        $result = wp_signon(
+            [
+                'user_login' => $resolvedLogin,
+                'user_password' => $password,
+                'remember' => $remember,
+            ],
+            is_ssl()
+        );
+
+        if (is_wp_error($result)) {
+            wp_safe_redirect($this->build_beta_login_url($redirectTo, 'failed'));
+            exit;
+        }
+
+        wp_safe_redirect($redirectTo);
+        exit;
+    }
+
+    public function handle_beta_login_route(): void {
+        if (!$this->is_beta_login_request()) {
+            return;
+        }
+        if (!$this->is_beta_lock_enabled()) {
+            wp_safe_redirect($this->get_login_redirect_target());
+            exit;
+        }
+        if (is_user_logged_in()) {
+            wp_safe_redirect($this->get_login_redirect_target());
+            exit;
+        }
+
+        $loginStatus = sanitize_key((string) ($_GET['rk_beta_login'] ?? ''));
+        $loginError = '';
+        if ($loginStatus === 'failed') {
+            $loginError = 'Login failed. Check your username/email and password.';
+        } elseif ($loginStatus === 'missing') {
+            $loginError = 'Please enter your username/email and password.';
+        } elseif ($loginStatus === 'nonce_failed') {
+            $loginError = 'Security check failed. Please try again.';
+        }
+
+        $logoUrl = get_template_directory_uri() . '/assets/ravenkey-logo-header.svg';
+        $redirectTo = $this->get_login_redirect_target();
+        $homeUrl = home_url('/');
+        $forgotPasswordUrl = wp_lostpassword_url($this->build_beta_login_url($redirectTo));
+        status_header(200);
+        nocache_headers();
+        header('Content-Type: text/html; charset=' . get_bloginfo('charset'));
+        ?>
+<!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?php echo esc_html(get_bloginfo('name') . ' | BETA Access'); ?></title>
+  <style>
+    :root{--rk-bg:#071019;--rk-bg-soft:#10202f;--rk-card:rgba(11,21,32,.92);--rk-text:#ecf2f9;--rk-muted:#b2c2d6;--rk-accent:#4edcf3;--rk-accent-strong:#81e9ff;--rk-line:rgba(255,255,255,.12);--rk-danger:#ffb3b3;}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 0%,rgba(78,220,243,.14),transparent 32%),linear-gradient(180deg,var(--rk-bg) 0%,var(--rk-bg-soft) 100%);font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--rk-text)}
+    .rk-card{width:min(100%,470px);border:1px solid var(--rk-line);background:var(--rk-card);backdrop-filter:blur(12px);border-radius:18px;padding:28px;box-shadow:0 22px 48px rgba(0,0,0,.35)}
+    .rk-logo{display:block;width:min(100%,260px);margin:0 0 22px}
+    .rk-kicker{margin:0 0 8px;color:var(--rk-accent);font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+    h1{margin:0 0 10px;font-size:1.5rem;line-height:1.2}
+    .rk-copy{margin:0 0 18px;color:var(--rk-muted)}
+    .rk-note{margin:0 0 20px;color:var(--rk-muted);font-size:.94rem}
+    .rk-error{margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,179,179,.5);background:rgba(129,16,16,.22);color:var(--rk-danger);font-size:.92rem}
+    .rk-field{margin:0 0 12px}
+    label{display:block;margin:0 0 6px;font-size:.92rem;color:var(--rk-muted)}
+    input[type=text],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:var(--rk-text);font:inherit}
+    input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--rk-accent)}
+    .rk-remember{display:flex;align-items:center;gap:8px;margin:8px 0 18px;color:var(--rk-muted);font-size:.9rem}
+    .rk-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .rk-submit{appearance:none;border:none;border-radius:10px;padding:12px 16px;background:var(--rk-accent);color:#041016;font-weight:700;cursor:pointer}
+    .rk-submit:hover{background:var(--rk-accent-strong)}
+    .rk-link{color:var(--rk-accent)}
+    .rk-link:hover{color:var(--rk-accent-strong)}
+  </style>
+</head>
+<body>
+  <main class="rk-card" role="main">
+    <img class="rk-logo" src="<?php echo esc_url($logoUrl); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+    <p class="rk-kicker">BETA Access Required</p>
+    <h1>This site is not yet available during development without a login.</h1>
+    <p class="rk-copy">Sign in with your Ravenkey account to continue.</p>
+    <p class="rk-note">Authorized users only during development.</p>
+    <?php if ($loginError !== '') : ?>
+      <p class="rk-error"><?php echo esc_html($loginError); ?></p>
+    <?php endif; ?>
+    <form method="post" action="<?php echo esc_url($this->build_beta_login_url($redirectTo)); ?>">
+      <input type="hidden" name="ravenkey_beta_login_action" value="1">
+      <?php wp_nonce_field('ravenkey_beta_login', 'ravenkey_beta_login_nonce'); ?>
+      <input type="hidden" name="redirect_to" value="<?php echo esc_url($redirectTo); ?>">
+      <p class="rk-field">
+        <label for="rk-login-identifier">Username or Email</label>
+        <input id="rk-login-identifier" name="ravenkey_login_identifier" type="text" required autocomplete="username">
+      </p>
+      <p class="rk-field">
+        <label for="rk-login-password">Password</label>
+        <input id="rk-login-password" name="ravenkey_login_password" type="password" required autocomplete="current-password">
+      </p>
+      <label class="rk-remember">
+        <input type="checkbox" name="ravenkey_login_remember" value="1">
+        Keep me signed in
+      </label>
+      <div class="rk-actions">
+        <button class="rk-submit" type="submit">Login</button>
+        <a class="rk-link" href="<?php echo esc_url($forgotPasswordUrl); ?>">Forgot password?</a>
+        <a class="rk-link" href="<?php echo esc_url($homeUrl); ?>">Back to home</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
+        <?php
+        exit;
+    }
+
+    public function enforce_beta_access_gate(): void {
+        if (!$this->is_beta_lock_enabled()) {
+            return;
+        }
+        if (is_user_logged_in()) {
+            return;
+        }
+        if ($this->is_exempt_beta_gate_request()) {
+            return;
+        }
+
+        wp_safe_redirect($this->build_beta_login_url($this->get_current_request_url()));
+        exit;
     }
 
     public function register_settings_page(): void {
@@ -69,6 +239,7 @@ final class Ravenkey_Archive_Bridge {
 
         $fields = [
             'api_base_url' => 'API Base URL',
+            'api_internal_base_url' => 'API Internal Base URL',
             'site_slug' => 'Site Slug',
             'community_property_term' => 'Community Property Term',
             'village_key_property_term' => 'Village Key Property Term',
@@ -114,6 +285,7 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $output['api_base_url'] = untrailingslashit($output['api_base_url']);
+        $output['api_internal_base_url'] = untrailingslashit($output['api_internal_base_url']);
         $output['search_path'] = '/' . ltrim($output['search_path'], '/');
 
         return $output;
@@ -133,6 +305,9 @@ final class Ravenkey_Archive_Bridge {
 
         if ($key === 'community_property_term') {
             echo '<p class="description">Default is <code>dcterms:spatial</code>.</p>';
+        }
+        if ($key === 'api_internal_base_url') {
+            echo '<p class="description">Optional internal URL for server-side API requests (for Docker dev use <code>http://omeka</code>).</p>';
         }
         if ($key === 'village_key_property_term') {
             echo '<p class="description">Default is <code>dcterms:identifier</code>.</p>';
@@ -234,6 +409,60 @@ final class Ravenkey_Archive_Bridge {
                     'sanitize_callback' => 'absint',
                 ],
             ],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/archive-item/(?P<id>\d+)', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_archive_item_detail'],
+            'permission_callback' => '__return_true',
+        ]);
+
+        register_rest_route('ravenkey/v1', '/archive-item-set/(?P<id>\d+)', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_archive_item_set_detail'],
+            'permission_callback' => '__return_true',
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-review-items', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_review_items'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-review-items/(?P<id>\d+)/approve', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_staff_archive_review_approve'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-item-sets', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_item_sets_list'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-item-sets', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_staff_archive_item_sets_create'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-items', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_staff_archive_items_create'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-resource-templates', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_resource_templates'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-resource-classes', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_resource_classes'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
         ]);
 
         // #4 Cache Invalidation: Omeka webhook or admin can call this to purge transient cache
@@ -350,6 +579,468 @@ final class Ravenkey_Archive_Bridge {
             'query'   => $q,
             'scope'   => $archiveOnly ? 'archive' : 'all',
         ]);
+    }
+
+    public function handle_archive_item_detail(WP_REST_Request $request) {
+        $id = (int) $request->get_param('id');
+        if ($id < 1) {
+            return new WP_Error('rab_invalid_id', 'Item id is required.', ['status' => 400]);
+        }
+
+        $resource = $this->request('items/' . $id, []);
+        if (is_wp_error($resource) || !is_array($resource)) {
+            return new WP_Error('rab_item_not_found', 'Archive item not found.', ['status' => 404]);
+        }
+
+        return rest_ensure_response($this->normalize_archive_resource_detail($resource, 'item'));
+    }
+
+    public function handle_archive_item_set_detail(WP_REST_Request $request) {
+        $id = (int) $request->get_param('id');
+        if ($id < 1) {
+            return new WP_Error('rab_invalid_id', 'Item set id is required.', ['status' => 400]);
+        }
+
+        $resource = $this->request('item_sets/' . $id, []);
+        if (is_wp_error($resource) || !is_array($resource)) {
+            return new WP_Error('rab_item_set_not_found', 'Archive collection not found.', ['status' => 404]);
+        }
+
+        return rest_ensure_response($this->normalize_archive_resource_detail($resource, 'item_set'));
+    }
+
+    public function verify_staff_archive_permission(WP_REST_Request $request): bool {
+        if (!is_user_logged_in()) {
+            return false;
+        }
+        if (function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console()) {
+            return true;
+        }
+        return current_user_can('manage_options') || current_user_can('edit_others_posts') || current_user_can('edit_pages');
+    }
+
+    public function handle_staff_archive_review_items(WP_REST_Request $request) {
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+        $items = $this->request_with_credentials(
+            'items',
+            [
+                'limit' => 25,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            false
+        );
+        if (is_wp_error($items)) {
+            return $items;
+        }
+
+        $pending = array_values(array_filter($items, static function ($item): bool {
+            return is_array($item) && array_key_exists('o:is_public', $item) && empty($item['o:is_public']);
+        }));
+
+        $normalized = array_map(function (array $item): array {
+            return [
+                'id' => (int) ($item['o:id'] ?? 0),
+                'title' => (string) ($item['o:title'] ?? 'Untitled'),
+                'community' => $this->extract_value($item, $this->get_options()['community_property_term']),
+                'type' => $this->extract_value($item, 'dcterms:type'),
+                'date' => $this->extract_value($item, 'dcterms:date'),
+                'portal_url' => $this->get_resource_url($item),
+            ];
+        }, $pending);
+
+        return rest_ensure_response(['items' => $normalized]);
+    }
+
+    public function handle_staff_archive_review_approve(WP_REST_Request $request) {
+        $itemId = (int) $request->get_param('id');
+        if ($itemId < 1) {
+            return new WP_Error('rab_staff_review_invalid_item', 'A valid item id is required.', ['status' => 400]);
+        }
+
+        $updated = $this->archive_json_request('items/' . $itemId, 'PATCH', ['o:is_public' => true]);
+        if (is_wp_error($updated)) {
+            return $updated;
+        }
+        $this->clear_archive_cache();
+        return rest_ensure_response(['ok' => true, 'item' => $updated]);
+    }
+
+    public function handle_staff_archive_item_sets_list(WP_REST_Request $request) {
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+        $itemSets = $this->request_with_credentials(
+            'item_sets',
+            [
+                'per_page' => 200,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            false
+        );
+        if (is_wp_error($itemSets)) {
+            return $itemSets;
+        }
+
+        $normalized = array_map(function (array $itemSet): array {
+            return [
+                'id' => (int) ($itemSet['o:id'] ?? 0),
+                'title' => (string) ($itemSet['o:title'] ?? 'Untitled Collection'),
+                'community' => $this->extract_value($itemSet, $this->get_options()['community_property_term']),
+                'portal_url' => $this->get_resource_url($itemSet),
+            ];
+        }, $itemSets);
+
+        return rest_ensure_response(['item_sets' => $normalized]);
+    }
+
+    public function handle_staff_archive_item_sets_create(WP_REST_Request $request) {
+        $title = trim((string) $request->get_param('title'));
+        if ($title === '') {
+            return new WP_Error('rab_staff_item_set_title_required', 'Title is required.', ['status' => 400]);
+        }
+
+        $description = trim((string) $request->get_param('description'));
+        $community = trim((string) $request->get_param('community'));
+        $isPublic = !empty($request->get_param('is_public'));
+        $resourceTemplateId = (int) $request->get_param('resource_template_id');
+
+        $propertyIds = $this->get_archive_property_ids();
+        if (is_wp_error($propertyIds)) {
+            return $propertyIds;
+        }
+
+        $payload = [
+            'o:title' => $title,
+            'o:is_public' => $isPublic,
+        ];
+        if ($resourceTemplateId > 0) {
+            $payload['o:resource_template'] = ['o:id' => $resourceTemplateId];
+        }
+        if ($description !== '') {
+            $payload['dcterms:description'] = [$this->literal_value($propertyIds['description'], $description)];
+        }
+        if ($community !== '') {
+            $payload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
+        }
+        $this->apply_template_values_to_payload($request, $payload);
+
+        $created = $this->archive_json_request('item_sets', 'POST', $payload);
+        if (is_wp_error($created)) {
+            return $created;
+        }
+        $this->clear_archive_cache();
+
+        return rest_ensure_response([
+            'ok' => true,
+            'item_set' => $this->normalize_archive_resource_detail($created, 'item_set'),
+        ]);
+    }
+
+    public function handle_staff_archive_items_create(WP_REST_Request $request) {
+        $title = trim((string) $request->get_param('title'));
+        if ($title === '') {
+            return new WP_Error('rab_staff_item_title_required', 'Title is required.', ['status' => 400]);
+        }
+
+        $description = trim((string) $request->get_param('description'));
+        $community = trim((string) $request->get_param('community'));
+        $type = trim((string) $request->get_param('type'));
+        $date = trim((string) $request->get_param('date'));
+        $creator = trim((string) $request->get_param('creator'));
+        $contributor = trim((string) $request->get_param('contributor'));
+        $itemSetId = (int) $request->get_param('item_set_id');
+        $isPublic = !empty($request->get_param('is_public'));
+        $resourceTemplateId = (int) $request->get_param('resource_template_id');
+        $resourceClassId = (int) $request->get_param('resource_class_id');
+
+        $propertyIds = $this->get_archive_property_ids();
+        if (is_wp_error($propertyIds)) {
+            return $propertyIds;
+        }
+
+        $payload = [
+            'o:title' => $title,
+            'o:is_public' => $isPublic,
+        ];
+        if ($resourceTemplateId > 0) {
+            $payload['o:resource_template'] = ['o:id' => $resourceTemplateId];
+        }
+        if ($resourceClassId > 0) {
+            $payload['o:resource_class'] = ['o:id' => $resourceClassId];
+        }
+        if ($itemSetId > 0) {
+            $payload['o:item_set'] = [['o:id' => $itemSetId]];
+        }
+        if ($description !== '') {
+            $payload['dcterms:description'] = [$this->literal_value($propertyIds['description'], $description)];
+        }
+        if ($community !== '') {
+            $payload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
+        }
+        if ($type !== '') {
+            $payload['dcterms:type'] = [$this->literal_value($propertyIds['type'], $type)];
+        }
+        if ($date !== '') {
+            $payload['dcterms:date'] = [$this->literal_value($propertyIds['date'], $date)];
+        }
+        if ($creator !== '') {
+            $payload['dcterms:creator'] = [$this->literal_value($propertyIds['creator'], $creator)];
+        }
+        if ($contributor !== '') {
+            $payload['dcterms:contributor'] = [$this->literal_value($propertyIds['contributor'], $contributor)];
+        }
+        $this->apply_template_values_to_payload($request, $payload);
+
+        $created = $this->archive_json_request('items', 'POST', $payload);
+        if (is_wp_error($created)) {
+            return $created;
+        }
+        $this->clear_archive_cache();
+
+        return rest_ensure_response([
+            'ok' => true,
+            'item' => $this->normalize_archive_resource_detail($created, 'item'),
+        ]);
+    }
+
+    public function handle_staff_archive_resource_templates(WP_REST_Request $request) {
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+        $templates = $this->request_with_credentials(
+            'resource_templates',
+            [
+                'per_page' => 200,
+                'sort_by' => 'label',
+                'sort_order' => 'asc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            true
+        );
+        if (is_wp_error($templates)) {
+            return $templates;
+        }
+
+        $allTemplateProperties = $this->request_with_credentials(
+            'resource_template_properties',
+            [
+                'per_page' => 1000,
+                'sort_by' => 'position',
+                'sort_order' => 'asc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            true
+        );
+        if (is_wp_error($allTemplateProperties)) {
+            $allTemplateProperties = [];
+        }
+
+        $templatePropertiesByTemplateId = [];
+        if (is_array($allTemplateProperties)) {
+            foreach ($allTemplateProperties as $templateProperty) {
+                if (!is_array($templateProperty)) {
+                    continue;
+                }
+
+                $templateRef = $templateProperty['o:resource_template'] ?? null;
+                if (!is_array($templateRef)) {
+                    continue;
+                }
+
+                $templateId = (int) ($templateRef['o:id'] ?? 0);
+                if ($templateId < 1) {
+                    continue;
+                }
+
+                if (!isset($templatePropertiesByTemplateId[$templateId])) {
+                    $templatePropertiesByTemplateId[$templateId] = [];
+                }
+                $templatePropertiesByTemplateId[$templateId][] = $templateProperty;
+            }
+        }
+
+        $propertyCache = [];
+        $resolveProperty = function (int $propertyId) use (&$propertyCache, $lookupCredentials): array {
+            if ($propertyId < 1) {
+                return ['id' => 0, 'term' => '', 'label' => ''];
+            }
+            if (isset($propertyCache[$propertyId])) {
+                return $propertyCache[$propertyId];
+            }
+
+            $resolved = $this->request_with_credentials(
+                'properties/' . $propertyId,
+                [],
+                $lookupCredentials['identity'],
+                $lookupCredentials['credential'],
+                true
+            );
+
+            if (!is_array($resolved)) {
+                $propertyCache[$propertyId] = ['id' => $propertyId, 'term' => '', 'label' => ''];
+                return $propertyCache[$propertyId];
+            }
+
+            $propertyCache[$propertyId] = [
+                'id' => (int) ($resolved['o:id'] ?? $propertyId),
+                'term' => (string) ($resolved['o:term'] ?? ''),
+                'label' => (string) ($resolved['o:label'] ?? ''),
+            ];
+
+            return $propertyCache[$propertyId];
+        };
+
+        $normalized = array_map(function (array $template) use ($lookupCredentials, $templatePropertiesByTemplateId, $resolveProperty): array {
+            $templateId = (int) ($template['o:id'] ?? 0);
+            $templateDetail = $template;
+            if ($templateId > 0) {
+                $resolved = $this->request_with_credentials(
+                    'resource_templates/' . $templateId,
+                    [],
+                    $lookupCredentials['identity'],
+                    $lookupCredentials['credential'],
+                    true
+                );
+                if (is_array($resolved)) {
+                    $templateDetail = $resolved;
+                }
+            }
+
+            $properties = [];
+            $templateProperties = [];
+            if (!empty($templateDetail['o:resource_template_property']) && is_array($templateDetail['o:resource_template_property'])) {
+                $templateProperties = $templateDetail['o:resource_template_property'];
+            } elseif ($templateId > 0 && isset($templatePropertiesByTemplateId[$templateId])) {
+                $templateProperties = $templatePropertiesByTemplateId[$templateId];
+            }
+
+            if (is_array($templateProperties)) {
+                foreach ($templateProperties as $templateProperty) {
+                    if (!is_array($templateProperty)) {
+                        continue;
+                    }
+
+                    if (!empty($templateProperty['@id']) && is_string($templateProperty['@id'])) {
+                        $templatePropertyId = (int) preg_replace('/\D+/', '', (string) $templateProperty['@id']);
+                        if ($templatePropertyId > 0) {
+                            $resolvedTemplateProperty = $this->request_with_credentials(
+                                'resource_template_properties/' . $templatePropertyId,
+                                [],
+                                $lookupCredentials['identity'],
+                                $lookupCredentials['credential'],
+                                true
+                            );
+                            if (is_array($resolvedTemplateProperty)) {
+                                $templateProperty = $resolvedTemplateProperty;
+                            }
+                        }
+                    }
+
+                    $property = $templateProperty['o:property'] ?? null;
+                    $propertyId = is_array($property) ? (int) ($property['o:id'] ?? 0) : 0;
+                    if ($propertyId < 1 && isset($templateProperty['o:property']['@id']) && is_string($templateProperty['o:property']['@id'])) {
+                        $propertyId = (int) preg_replace('/\D+/', '', (string) $templateProperty['o:property']['@id']);
+                    }
+                    if ($propertyId < 1) {
+                        continue;
+                    }
+
+                    $propertyTerm = is_array($property) ? (string) ($property['o:term'] ?? '') : '';
+                    $propertyLabel = is_array($property) ? (string) ($property['o:label'] ?? '') : '';
+                    if ($propertyTerm === '' || $propertyLabel === '') {
+                        $resolvedProperty = $resolveProperty($propertyId);
+                        if ($propertyTerm === '') {
+                            $propertyTerm = $resolvedProperty['term'];
+                        }
+                        if ($propertyLabel === '') {
+                            $propertyLabel = $resolvedProperty['label'];
+                        }
+                    }
+                    if ($propertyTerm === '') {
+                        continue;
+                    }
+
+                    $dataTypes = [];
+                    if (!empty($templateProperty['o:data_type']) && is_array($templateProperty['o:data_type'])) {
+                        $dataTypes = array_values(array_filter(array_map(
+                            static fn ($type): string => is_string($type) ? trim($type) : '',
+                            $templateProperty['o:data_type']
+                        ), static fn (string $type): bool => $type !== ''));
+                    }
+
+                    $properties[] = [
+                        'id' => $propertyId,
+                        'term' => $propertyTerm,
+                        'label' => (string) (
+                            $templateProperty['o:alternate_label']
+                            ?? $propertyLabel
+                            ?? $propertyTerm
+                        ),
+                        'required' => !empty($templateProperty['o:is_required']),
+                        'data_types' => $dataTypes,
+                    ];
+                }
+            }
+
+            return [
+                'id' => $templateId,
+                'label' => (string) ($templateDetail['o:label'] ?? ($template['o:label'] ?? 'Template')),
+                'resource_class_id' => (int) (
+                    (is_array($templateDetail['o:resource_class'] ?? null) ? ($templateDetail['o:resource_class']['o:id'] ?? 0) : 0)
+                ),
+                'properties' => $properties,
+            ];
+        }, $templates);
+
+        return rest_ensure_response(['resource_templates' => $normalized]);
+    }
+
+    public function handle_staff_archive_resource_classes(WP_REST_Request $request) {
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+        $classes = $this->request_with_credentials(
+            'resource_classes',
+            [
+                'per_page' => 300,
+                'sort_by' => 'label',
+                'sort_order' => 'asc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            true
+        );
+        if (is_wp_error($classes)) {
+            return $classes;
+        }
+
+        $normalized = array_map(static function (array $class): array {
+            return [
+                'id' => (int) ($class['o:id'] ?? 0),
+                'label' => (string) ($class['o:label'] ?? 'Class'),
+                'term' => (string) ($class['o:term'] ?? ''),
+            ];
+        }, $classes);
+
+        return rest_ensure_response(['resource_classes' => $normalized]);
     }
 
     /**
@@ -970,7 +1661,7 @@ final class Ravenkey_Archive_Bridge {
     private function request(string $resource, array $params = []) {
         $options = $this->get_options();
         if ($options['api_base_url'] === '') {
-            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+            return new WP_Error('rab_missing_api_base', 'Archive API base URL is not configured.');
         }
 
         return $this->request_with_credentials(
@@ -978,56 +1669,33 @@ final class Ravenkey_Archive_Bridge {
             $params,
             (string) $options['api_key_identity'],
             (string) $options['api_key_credential'],
-            true
+            $this->should_cache_resource_request($resource, $params)
         );
     }
 
     private function request_with_credentials(string $resource, array $params, string $keyIdentity, string $keyCredential, bool $useCache = true) {
-        $options = $this->get_options();
-        if ($options['api_base_url'] === '') {
-            return new WP_Error('rab_missing_api_base', 'Omeka API Base URL is not configured.');
+        return $this->get_omeka_api_client()->get($resource, $params, $keyIdentity, $keyCredential, $useCache);
+    }
+
+    /**
+     * Keep portal-facing archive cards and searches live to avoid stale links.
+     * We still allow caching for low-churn endpoints such as properties.
+     */
+    private function should_cache_resource_request(string $resource, array $params): bool {
+        $resource = strtolower(trim($resource, '/'));
+        if ($resource === '') {
+            return true;
         }
 
-        if ($keyIdentity !== '' && $keyCredential !== '') {
-            $params['key_identity'] = $keyIdentity;
-            $params['key_credential'] = $keyCredential;
+        if (preg_match('#^items(?:/|$)#', $resource) === 1 || preg_match('#^item_sets(?:/|$)#', $resource) === 1) {
+            return false;
         }
 
-        $url = add_query_arg($params, $options['api_base_url'] . '/api/' . ltrim($resource, '/'));
-        $cache_key = md5($url);
-        if ($useCache) {
-            $cached = get_transient(self::CACHE_GROUP . '_' . $cache_key);
-            if (is_array($cached)) {
-                return $cached;
-            }
+        if (array_key_exists('fulltext_search', $params)) {
+            return false;
         }
 
-        $response = wp_remote_get(
-            $url,
-            [
-                'timeout' => 15,
-                'headers' => [
-                    'Accept' => 'application/json',
-                ],
-            ]
-        );
-
-        if (is_wp_error($response)) {
-            return $response;
-        }
-
-        $status = wp_remote_retrieve_response_code($response);
-        $body = wp_remote_retrieve_body($response);
-        $decoded = json_decode($body, true);
-
-        if ($status < 200 || $status >= 300 || !is_array($decoded)) {
-            return new WP_Error('rab_api_error', 'Omeka API request failed.', ['status' => $status, 'body' => $body]);
-        }
-
-        if ($useCache) {
-            set_transient(self::CACHE_GROUP . '_' . $cache_key, $decoded, (int) $options['cache_ttl']);
-        }
-        return $decoded;
+        return true;
     }
 
     private function clear_archive_cache(): void {
@@ -1180,83 +1848,36 @@ final class Ravenkey_Archive_Bridge {
 
     private function archive_json_request(string $resource, string $method, array $payload) {
         $options = $this->get_options();
-        $url = add_query_arg(
-            [
-                'key_identity' => $this->get_publish_api_key_identity($options),
-                'key_credential' => $this->get_publish_api_key_credential($options),
-            ],
-            $options['api_base_url'] . '/api/' . ltrim($resource, '/')
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
+        }
+        return $this->get_omeka_api_client()->request_json(
+            $resource,
+            $method,
+            $payload,
+            $publishCredentials['identity'],
+            $publishCredentials['credential']
         );
-
-        $response = wp_remote_request($url, [
-            'method' => $method,
-            'timeout' => 30,
-            'headers' => [
-                'Accept' => 'application/json',
-                'Content-Type' => 'application/json',
-            ],
-            'body' => wp_json_encode($payload),
-        ]);
-
-        return $this->decode_archive_response($response, $resource);
     }
 
     private function archive_multipart_request(string $resource, array $payload, array $uploadFiles) {
         $options = $this->get_options();
-        $url = add_query_arg(
-            [
-                'key_identity' => $this->get_publish_api_key_identity($options),
-                'key_credential' => $this->get_publish_api_key_credential($options),
-            ],
-            $options['api_base_url'] . '/api/' . ltrim($resource, '/')
-        );
-
-        $boundary = 'RavenKeyBoundary' . wp_generate_password(16, false, false);
-        $body = '';
-        $body .= "--{$boundary}\r\n";
-        $body .= "Content-Disposition: form-data; name=\"data\"\r\n";
-        $body .= "Content-Type: application/json; charset=UTF-8\r\n\r\n";
-        $body .= wp_json_encode($payload) . "\r\n";
-
-        $count = count($uploadFiles['name']);
-        for ($index = 0; $index < $count; $index++) {
-            if ((int) ($uploadFiles['error'][$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-                continue;
-            }
-            $tmpName = (string) ($uploadFiles['tmp_name'][$index] ?? '');
-            $fileName = sanitize_file_name((string) ($uploadFiles['name'][$index] ?? ('upload_' . $index)));
-            $mimeType = (string) ($uploadFiles['type'][$index] ?? 'application/octet-stream');
-            $contents = file_get_contents($tmpName);
-            if ($contents === false) {
-                return new WP_Error(
-                    'rab_mobile_publish_file_read_failed',
-                    sprintf('Could not read uploaded file %s.', $fileName),
-                    ['status' => 500]
-                );
-            }
-
-            $body .= "--{$boundary}\r\n";
-            $body .= sprintf(
-                "Content-Disposition: form-data; name=\"file[%d]\"; filename=\"%s\"\r\n",
-                $index,
-                $fileName
-            );
-            $body .= "Content-Type: {$mimeType}\r\n\r\n";
-            $body .= $contents . "\r\n";
+        $publishCredentials = $this->require_publish_credentials($options);
+        if (is_wp_error($publishCredentials)) {
+            return $publishCredentials;
         }
-        $body .= "--{$boundary}--\r\n";
+        return $this->get_omeka_api_client()->request_multipart(
+            $resource,
+            $payload,
+            $uploadFiles,
+            $publishCredentials['identity'],
+            $publishCredentials['credential']
+        );
+    }
 
-        $response = wp_remote_request($url, [
-            'method' => 'POST',
-            'timeout' => 60,
-            'headers' => [
-                'Accept' => 'application/json',
-                'Content-Type' => 'multipart/form-data; boundary=' . $boundary,
-            ],
-            'body' => $body,
-        ]);
-
-        return $this->decode_archive_response($response, $resource);
+    private function get_omeka_api_client(): Ravenkey_Omeka_Api_Client {
+        return new Ravenkey_Omeka_Api_Client($this->get_options(), self::CACHE_GROUP);
     }
 
     private function decode_archive_response($response, string $resource) {
@@ -1533,7 +2154,7 @@ final class Ravenkey_Archive_Bridge {
 
         echo '<div class="rab-card-grid">';
         foreach ($resources as $resource) {
-            $title = $resource['o:title'] ?? 'Untitled';
+            $title = $this->resolve_resource_title($resource);
             $url = $this->get_resource_url($resource);
             $summary = $this->extract_value($resource, 'dcterms:description');
             $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
@@ -1583,6 +2204,21 @@ final class Ravenkey_Archive_Bridge {
     private function get_resource_url(array $resource): string {
         $resourceType = $resource['@type'] ?? '';
         $resourceId = isset($resource['o:id']) ? (int) $resource['o:id'] : 0;
+        if ($resourceId < 1) {
+            return '#';
+        }
+
+        $isItemSet = is_array($resourceType) ? in_array('o:ItemSet', $resourceType, true) : $resourceType === 'o:ItemSet';
+        if ($isItemSet) {
+            return home_url('/archive-item-set/?id=' . $resourceId);
+        }
+
+        return home_url('/archive-item/?id=' . $resourceId);
+    }
+
+    private function get_native_archive_resource_url(array $resource): string {
+        $resourceType = $resource['@type'] ?? '';
+        $resourceId = isset($resource['o:id']) ? (int) $resource['o:id'] : 0;
         $siteSlug = trim((string) $this->get_options()['site_slug'], '/');
         $apiBaseUrl = trim((string) $this->get_options()['api_base_url']);
 
@@ -1599,6 +2235,83 @@ final class Ravenkey_Archive_Bridge {
         }
 
         return $base . '/item/' . $resourceId;
+    }
+
+    private function normalize_archive_resource_detail(array $resource, string $resourceKind): array {
+        $title = $this->resolve_resource_title($resource);
+        $description = $this->extract_value($resource, 'dcterms:description');
+        $type = $this->extract_value($resource, 'dcterms:type');
+        $date = $this->extract_value($resource, 'dcterms:date');
+        $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
+        $thumbnail = (string) ($resource['thumbnail_display_urls']['large'] ?? $resource['thumbnail_display_urls']['medium'] ?? '');
+        $itemCount = isset($resource['o:item_count']) ? (int) $resource['o:item_count'] : null;
+        $media = [];
+
+        if ($resourceKind === 'item' && !empty($resource['o:media']) && is_array($resource['o:media'])) {
+            foreach ($resource['o:media'] as $mediaRef) {
+                if (!is_array($mediaRef)) {
+                    continue;
+                }
+                $mediaId = isset($mediaRef['o:id']) ? (int) $mediaRef['o:id'] : 0;
+                if ($mediaId < 1) {
+                    continue;
+                }
+                $mediaResource = $this->request('media/' . $mediaId, []);
+                if (is_wp_error($mediaResource) || !is_array($mediaResource)) {
+                    continue;
+                }
+                $media[] = $this->normalize_archive_media_detail($mediaResource);
+            }
+        }
+
+        return [
+            'id' => (int) ($resource['o:id'] ?? 0),
+            'resource' => $resourceKind,
+            'title' => $title,
+            'description' => $description,
+            'type' => $type,
+            'date' => $date,
+            'community' => $community,
+            'thumbnail' => $thumbnail,
+            'item_count' => $itemCount,
+            'portal_url' => $this->get_resource_url($resource),
+            'archive_url' => $this->get_native_archive_resource_url($resource),
+            'media' => $media,
+        ];
+    }
+
+    private function normalize_archive_media_detail(array $media): array {
+        $mediaType = strtolower((string) ($media['o:media_type'] ?? ''));
+        $originalUrl = (string) ($media['o:original_url'] ?? '');
+        $thumbLarge = (string) ($media['thumbnail_display_urls']['large'] ?? '');
+        $thumbMedium = (string) ($media['thumbnail_display_urls']['medium'] ?? '');
+        $title = trim((string) ($media['o:title'] ?? ''));
+        $data = is_array($media['data'] ?? null) ? $media['data'] : [];
+
+        return [
+            'id' => (int) ($media['o:id'] ?? 0),
+            'title' => $title !== '' ? $title : 'Media',
+            'media_type' => $mediaType,
+            'original_url' => $originalUrl,
+            'thumbnail' => $thumbLarge !== '' ? $thumbLarge : $thumbMedium,
+            'is_audio' => str_starts_with($mediaType, 'audio/'),
+            'is_image' => str_starts_with($mediaType, 'image/'),
+            'is_video' => str_starts_with($mediaType, 'video/'),
+            'normalized_filename' => (string) ($data['normalized_filename'] ?? ''),
+            'original_filename' => (string) ($data['original_filename'] ?? ''),
+            'sha256' => (string) ($data['sha256'] ?? ($media['o:sha256'] ?? '')),
+            'category' => (string) ($data['media_category'] ?? ''),
+        ];
+    }
+
+    private function resolve_resource_title(array $resource): string {
+        $title = trim((string) ($resource['o:title'] ?? ''));
+        if ($title !== '') {
+            return $title;
+        }
+
+        $literalTitle = trim((string) $this->extract_value($resource, 'dcterms:title'));
+        return $literalTitle !== '' ? $literalTitle : 'Untitled';
     }
 
     private function extract_value(array $resource, string $term): string {
@@ -1629,8 +2342,13 @@ final class Ravenkey_Archive_Bridge {
     private function get_options(): array {
         $options = get_option(self::OPTION_NAME, []);
         $parsed = wp_parse_args(is_array($options) ? $options : [], self::default_options());
-        if (getenv('OMEKA_URL')) {
-            $parsed['api_base_url'] = rtrim(getenv('OMEKA_URL'), '/');
+        $publicBase = trim((string) (getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL')));
+        if ($publicBase !== '') {
+            $parsed['api_base_url'] = rtrim($publicBase, '/');
+        }
+        $internalBase = trim((string) getenv('OMEKA_INTERNAL_URL'));
+        if ($internalBase !== '') {
+            $parsed['api_internal_base_url'] = rtrim($internalBase, '/');
         }
         return $parsed;
     }
@@ -1647,14 +2365,55 @@ final class Ravenkey_Archive_Bridge {
         });
     }
 
+    private function require_publish_credentials(array $options) {
+        $identity = trim((string) ($options['publish_api_key_identity'] ?? ''));
+        $credential = trim((string) ($options['publish_api_key_credential'] ?? ''));
+        if ($identity === '' || $credential === '') {
+            return new WP_Error(
+                'rab_publish_api_not_configured',
+                'Archive publish API credentials are not configured. Set Mobile Publish API Key Identity/Credential in Ravenkey Archive Bridge settings.',
+                ['status' => 500]
+            );
+        }
+
+        return [
+            'identity' => $identity,
+            'credential' => $credential,
+        ];
+    }
+
+    private function require_staff_lookup_credentials(array $options) {
+        $publishIdentity = trim((string) ($options['publish_api_key_identity'] ?? ''));
+        $publishCredential = trim((string) ($options['publish_api_key_credential'] ?? ''));
+        if ($publishIdentity !== '' && $publishCredential !== '') {
+            return [
+                'identity' => $publishIdentity,
+                'credential' => $publishCredential,
+            ];
+        }
+
+        $readIdentity = trim((string) ($options['api_key_identity'] ?? ''));
+        $readCredential = trim((string) ($options['api_key_credential'] ?? ''));
+        if ($readIdentity !== '' && $readCredential !== '') {
+            return [
+                'identity' => $readIdentity,
+                'credential' => $readCredential,
+            ];
+        }
+
+        return new WP_Error(
+            'rab_staff_lookup_api_not_configured',
+            'Archive lookup API credentials are not configured. Set the Ravenkey Archive Bridge read or publish API credentials.',
+            ['status' => 500]
+        );
+    }
+
     private function get_publish_api_key_identity(array $options): string {
-        $publishKey = trim((string) ($options['publish_api_key_identity'] ?? ''));
-        return $publishKey !== '' ? $publishKey : trim((string) ($options['api_key_identity'] ?? ''));
+        return trim((string) ($options['publish_api_key_identity'] ?? ''));
     }
 
     private function get_publish_api_key_credential(array $options): string {
-        $publishCredential = trim((string) ($options['publish_api_key_credential'] ?? ''));
-        return $publishCredential !== '' ? $publishCredential : trim((string) ($options['api_key_credential'] ?? ''));
+        return trim((string) ($options['publish_api_key_credential'] ?? ''));
     }
 
     private function get_purge_api_key(array $options): string {
@@ -1666,9 +2425,130 @@ final class Ravenkey_Archive_Bridge {
         return trim((string) ($options['purge_api_key'] ?? ''));
     }
 
+    private function is_beta_lock_enabled(): bool {
+        return $this->env_flag_enabled('RAVENKEY_BETA_LOCK_ENABLED', false);
+    }
+
+    private function env_flag_enabled(string $name, bool $default = false): bool {
+        $raw = getenv($name);
+        if ($raw === false) {
+            return $default;
+        }
+        $value = strtolower(trim((string) $raw));
+        if ($value === '') {
+            return $default;
+        }
+        return in_array($value, ['1', 'true', 'yes', 'on'], true);
+    }
+
+    private function get_current_request_path(): string {
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $path = (string) wp_parse_url($uri, PHP_URL_PATH);
+        return '/' . ltrim($path, '/');
+    }
+
+    private function get_current_request_url(): string {
+        $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $normalized = $requestUri === '' ? '/' : $requestUri;
+        if (str_starts_with($normalized, 'http://') || str_starts_with($normalized, 'https://')) {
+            return $normalized;
+        }
+        return home_url($normalized);
+    }
+
+    private function is_beta_login_request(): bool {
+        return untrailingslashit($this->get_current_request_path()) === '/' . self::BETA_LOGIN_PATH;
+    }
+
+    private function build_beta_login_url(string $redirectTo = '', string $status = ''): string {
+        $args = [];
+        if ($redirectTo !== '') {
+            $args['redirect_to'] = $this->validate_redirect_target($redirectTo);
+        }
+        if ($status !== '') {
+            $args['rk_beta_login'] = sanitize_key($status);
+        }
+        return add_query_arg($args, home_url('/' . self::BETA_LOGIN_PATH . '/'));
+    }
+
+    private function get_login_redirect_target(): string {
+        $raw = (string) ($_REQUEST['redirect_to'] ?? home_url('/'));
+        return $this->validate_redirect_target($raw);
+    }
+
+    private function validate_redirect_target(string $candidate): string {
+        $fallback = home_url('/');
+        $candidate = trim($candidate);
+        if ($candidate === '') {
+            return $fallback;
+        }
+        if (str_starts_with($candidate, '/')) {
+            $candidate = home_url($candidate);
+        }
+        return wp_validate_redirect($candidate, $fallback);
+    }
+
+    private function is_exempt_beta_gate_request(): bool {
+        if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+            return true;
+        }
+        if (defined('REST_REQUEST') && REST_REQUEST) {
+            return true;
+        }
+        if (defined('WP_CLI') && WP_CLI) {
+            return true;
+        }
+        if (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST) {
+            return true;
+        }
+        if ($this->is_beta_login_request()) {
+            return true;
+        }
+
+        $path = $this->get_current_request_path();
+        if (str_starts_with($path, '/wp-json/')) {
+            return true;
+        }
+        if (in_array($path, ['/wp-login.php', '/wp-register.php', '/wp-cron.php'], true)) {
+            return true;
+        }
+        if (str_starts_with($path, '/wp-admin/')) {
+            return true;
+        }
+        return false;
+    }
+
+    private function apply_template_values_to_payload(WP_REST_Request $request, array &$payload): void {
+        $templateValues = $request->get_param('template_values');
+        if (!is_array($templateValues)) {
+            return;
+        }
+
+        foreach ($templateValues as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $propertyId = (int) ($entry['property_id'] ?? 0);
+            $propertyTerm = trim((string) ($entry['term'] ?? ''));
+            $value = trim((string) ($entry['value'] ?? ''));
+
+            if ($propertyId < 1 || $propertyTerm === '' || $value === '') {
+                continue;
+            }
+            if (isset($payload[$propertyTerm]) && is_array($payload[$propertyTerm]) && $payload[$propertyTerm] !== []) {
+                // Preserve core mapped fields when both static and template values target same term.
+                continue;
+            }
+
+            $payload[$propertyTerm] = [$this->literal_value($propertyId, $value)];
+        }
+    }
+
     private static function default_options(): array {
         return [
             'api_base_url' => '',
+            'api_internal_base_url' => '',
             'site_slug' => 'archive',
             'community_property_term' => 'dcterms:spatial',
             'village_key_property_term' => 'dcterms:identifier',
