@@ -20,6 +20,7 @@ Usage:
     [--dry-run-omeka-rewrite] \
     [--replace-wordpress-uploads] \
     [--replace-omeka-files] \
+    [--skip-verify] \
     --yes
 
 Inputs can be .sql/.sql.gz and tar.gz or directory paths.
@@ -42,6 +43,7 @@ REWRITE_ONLY="false"
 DRY_RUN_OMEKA_REWRITE="false"
 REPLACE_WORDPRESS_UPLOADS="false"
 REPLACE_OMEKA_FILES="false"
+SKIP_VERIFY="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -91,6 +93,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --replace-omeka-files)
       REPLACE_OMEKA_FILES="true"
+      shift
+      ;;
+    --skip-verify)
+      SKIP_VERIFY="true"
       shift
       ;;
     -h|--help)
@@ -401,6 +407,11 @@ wait_for_http_ready() {
 echo "Waiting for WordPress and Omeka to settle after restart ..."
 wait_for_http_ready "WordPress" "${WORDPRESS_PUBLIC_URL%/}/" || true
 wait_for_http_ready "Omeka" "${OMEKA_PUBLIC_URL%/}/" || true
+
+if [[ "$SKIP_VERIFY" == "true" ]]; then
+  echo "Skipping strict verification at caller request."
+  exit 0
+fi
 
 echo "Running strict Omeka media integrity check ..."
 verify_ok="false"
