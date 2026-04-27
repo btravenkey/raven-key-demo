@@ -344,6 +344,32 @@ check_omeka_theme_consistency() {
   redirect_url="$(curl -sS -o /dev/null -w '%{redirect_url}' "$site_root" || true)"
   if [[ "$redirect_code" == "302" && "$redirect_url" == "$expected_redirect" ]]; then
     echo "PASS: Omeka site root redirects to portal archive (${expected_redirect})"
+  elif [[ "$redirect_code" == "200" ]]; then
+    local root_html root_marker root_has_missing
+    root_html="$(curl -sS "$site_root" || true)"
+    if [[ -z "$root_html" ]]; then
+      echo "FAIL: Omeka site root returned 200 but no body (${site_root})"
+      failures=$((failures + 1))
+    else
+      root_has_missing=0
+      for root_marker in \
+        "ravenkey-archive-theme" \
+        "<header class=\"site-header\">" \
+        "footer-title\">Ravenkey" \
+        "${WORDPRESS_PUBLIC_URL%/}/archive/"
+      do
+        if ! printf '%s' "$root_html" | grep -Fq "$root_marker"; then
+          root_has_missing=1
+          echo "FAIL: Omeka site root missing marker (${root_marker})"
+        fi
+      done
+
+      if (( root_has_missing == 0 )); then
+        echo "PASS: Omeka site root renders integrated archive theme shell"
+      else
+        failures=$((failures + 1))
+      fi
+    fi
   else
     echo "FAIL: Omeka site root redirect mismatch (code=${redirect_code} redirect=${redirect_url:-none})"
     failures=$((failures + 1))
@@ -397,6 +423,20 @@ check_omeka_theme_consistency() {
   done
 }
 
+check_omeka_admin_portal_integration() {
+  local module_state
+  module_state="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT is_active FROM module WHERE id='RavenkeyAdminPortal' LIMIT 1;\" '${OMEKA_DB_NAME}'" 2>/dev/null | tr -d '[:space:]' || true)"
+  if [[ "$module_state" == "1" ]]; then
+    echo "PASS: Omeka RavenkeyAdminPortal module is active"
+  else
+    echo "FAIL: Omeka RavenkeyAdminPortal module is not active"
+    failures=$((failures + 1))
+  fi
+
+  check_required_http "Omeka admin portal CSS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/css/ravenkey-admin-portal.css"
+  check_required_http "Omeka admin portal JS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/js/ravenkey-admin-portal.js"
+}
+
 # Container and DB checks
 for c in ravenkey-wordpress-dev ravenkey-omeka-dev ravenkey-wp-db-dev ravenkey-omeka-db-dev ravenkey-caddy-dev; do
   if docker ps --format '{{.Names}}' | grep -qx "$c"; then
@@ -428,6 +468,7 @@ check_wordpress_theme_consistency
 check_wordpress_footer_markup
 check_portal_footer_links_from_omeka
 check_omeka_theme_consistency
+check_omeka_admin_portal_integration
 
 if docker exec ravenkey-wordpress-dev wp core is-installed --allow-root --path=/var/www/html >/dev/null 2>&1; then
   echo "PASS: WordPress installed"

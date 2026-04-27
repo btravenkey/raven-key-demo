@@ -1,13 +1,11 @@
 #!/usr/bin/env php
+<?php
 /*
  * Copyright (c) 2026 RavenKey. All rights reserved.
  * Use of this source code is governed by the Business Source License 1.1
  * included in the LICENSE file at the root of this repository.
  * Author: RavenKey Engineering Team
  */
-<?php
-
-declare(strict_types=1);
 
 $databaseIni = '/var/www/html/config/database.ini';
 if (!is_readable($databaseIni)) {

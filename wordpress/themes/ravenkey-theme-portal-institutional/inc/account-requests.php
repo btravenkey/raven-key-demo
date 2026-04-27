@@ -2,7 +2,7 @@
 /**
  * Ravenkey account request workflow.
  *
- * Public request form + staff review + approve provisioning into WordPress and Omeka.
+ * Public request form + staff review + approve provisioning into portal and Omeka systems.
  */
 
 if (!defined('ABSPATH')) {
@@ -669,7 +669,7 @@ function ravenkey_provision_account_request(int $post_id): void {
         $created_user_id = wp_create_user($login, $password, $email);
         if (is_wp_error($created_user_id)) {
             update_post_meta($post_id, $meta['provision_status'], 'failed');
-            update_post_meta($post_id, $meta['provision_error'], 'WordPress account creation failed: ' . $created_user_id->get_error_message());
+            update_post_meta($post_id, $meta['provision_error'], 'Portal account creation failed: ' . $created_user_id->get_error_message());
             return;
         }
         $wp_user_id = (int) $created_user_id;

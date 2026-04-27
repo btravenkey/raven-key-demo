@@ -2,7 +2,7 @@
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
 # Author: RavenKey Engineering Team
-ARG WORDPRESS_BASE_IMAGE=wordpress:php8.2-apache
+ARG WORDPRESS_BASE_IMAGE=wordpress:php8.3-apache
 FROM ${WORDPRESS_BASE_IMAGE}
 
 RUN apt-get update \
@@ -10,6 +10,7 @@ RUN apt-get update \
        curl \
        less \
        mariadb-client \
+       socat \
        unzip \
     && rm -rf /var/lib/apt/lists/*
 

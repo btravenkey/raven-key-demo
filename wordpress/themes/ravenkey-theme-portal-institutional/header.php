@@ -35,6 +35,7 @@ if ($rk_login_status === 'failed') {
     $rk_login_error = 'Security check failed. Please try again.';
 }
 $rk_is_staff_user = is_user_logged_in() && function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
+$rk_dashboard_url = function_exists('ravenkey_portal_dashboard_url') ? ravenkey_portal_dashboard_url() : home_url('/my-submissions/');
 $rk_guest_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_guest') : [];
 $rk_member_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_member') : [];
 $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_staff') : [];
@@ -77,10 +78,15 @@ $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? raven
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Console</a>
             <?php if (!empty($rk_staff_links)): ?>
               <?php foreach ($rk_staff_links as $rk_link): ?>
+                <?php
+                $rk_staff_path = trailingslashit((string) (wp_parse_url((string) $rk_link['url'], PHP_URL_PATH) ?? ''));
+                if ($rk_staff_path === '/staff-admin/') {
+                    continue;
+                }
+                ?>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link['url']); ?>"<?php echo $rk_link['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($rk_link['title']); ?></a>
               <?php endforeach; ?>
             <?php else: ?>
-            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
@@ -99,7 +105,7 @@ $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? raven
           <div class="nav-login-menu" role="menu" aria-label="Login links">
             <?php if (is_user_logged_in()): ?>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
-            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url()); ?>">Portal Dashboard</a>
+            <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_dashboard_url); ?>">Portal Dashboard</a>
               <?php if (!empty($rk_member_links)): ?>
                 <?php foreach ($rk_member_links as $rk_link): ?>
             <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link['url']); ?>"<?php echo $rk_link['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($rk_link['title']); ?></a>

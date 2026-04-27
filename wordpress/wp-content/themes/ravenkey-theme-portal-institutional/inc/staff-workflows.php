@@ -12,6 +12,7 @@ function ravenkey_staff_workflow_page_map(): array {
         'staff-create-item-set' => ['title' => 'Staff Create Item Set', 'template' => 'page-staff-create-item-set.php'],
         'staff-create-item' => ['title' => 'Staff Create Item', 'template' => 'page-staff-create-item.php'],
         'staff-admin' => ['title' => 'Staff Admin', 'template' => 'page-staff-admin.php'],
+        'staff-settings' => ['title' => 'Staff Settings', 'template' => 'page-staff-settings.php'],
         'staff-archive-review' => ['title' => 'Staff Archive Review', 'template' => 'page-staff-archive-review.php'],
         'staff-review-submissions' => ['title' => 'Staff Review Submissions', 'template' => 'page-staff-review-submissions.php'],
         'staff-review-access-requests' => ['title' => 'Staff Review Access Requests', 'template' => 'page-staff-review-access-requests.php'],

@@ -5,12 +5,6 @@ included in the LICENSE file at the root of this repository.
 Author: RavenKey Engineering Team
 -->
 <?php
-$portalHomeUrl = rtrim((string) getenv('PORTAL_HOME_URL'), '/');
-if ($portalHomeUrl !== '') {
-    header('Location: ' . $portalHomeUrl . '/archive/', true, 302);
-    exit;
-}
-
 $translate = $this->plugin('translate');
 $site = $this->vars()->offsetGet('site');
 $siteTitle = $site ? $site->title() : $translate('Archive');

@@ -26,7 +26,7 @@ services:
       context: ..
       dockerfile: docker/wordpress/Dockerfile
       args:
-        WORDPRESS_BASE_IMAGE: ${WORDPRESS_BASE_IMAGE:-wordpress:php8.2-apache}
+        WORDPRESS_BASE_IMAGE: ${WORDPRESS_BASE_IMAGE:-wordpress:php8.3-apache}
     restart: unless-stopped
     env_file:
       - ../.env.dev
@@ -37,10 +37,18 @@ services:
       WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
       WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
       WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-1}
+      WORDPRESS_PUBLIC_URL: ${WORDPRESS_PUBLIC_URL}
+      RAVENKEY_DEPLOYMENT_MODE: ${RAVENKEY_DEPLOYMENT_MODE:-local}
+      RAVENKEY_ENABLE_LOCAL_LOOPBACK_PROXY: ${RAVENKEY_ENABLE_LOCAL_LOOPBACK_PROXY:-auto}
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_HOME', '${WORDPRESS_PUBLIC_URL}');
         define('WP_SITEURL', '${WORDPRESS_PUBLIC_URL}');
+        define('WP_DEFAULT_THEME', 'ravenkey-theme-portal-institutional');
+        define('RAVENKEY_DEPLOYMENT_MODE', '${RAVENKEY_DEPLOYMENT_MODE:-local}');
         define('RAVENKEY_BETA_LOCK_ENABLED', '${RAVENKEY_BETA_LOCK_ENABLED}');
+        define('WP_DEBUG_DISPLAY', false);
+        define('WP_DEBUG_LOG', false);
+        define('WP_ENVIRONMENT_TYPE', 'local');
       OMEKA_PUBLIC_URL: ${OMEKA_PUBLIC_URL}
       OMEKA_INTERNAL_URL: ${OMEKA_INTERNAL_URL:-http://omeka}
       WORDPRESS_PRUNE_CONTENT: "0"
@@ -75,6 +83,7 @@ services:
       PORTAL_HOME_URL: ${WORDPRESS_PUBLIC_URL}
       OMEKA_SITE_SLUG: ${OMEKA_SITE_SLUG}
       OMEKA_SYNC_BUNDLED_ASSETS: "0"
+      OMEKA_ENSURE_MODULES: ${OMEKA_ENSURE_MODULES:-RavenkeyAdminPortal}
       RAVENKEY_BETA_LOCK_ENABLED: ${RAVENKEY_BETA_LOCK_ENABLED}
     volumes:
       - ../omeka/themes:/var/www/html/themes

@@ -525,6 +525,7 @@ function ravenkey_required_public_pages(): array {
         'staff-create-item-set' => 'Staff Create Item Set',
         'staff-create-item' => 'Staff Create Item',
         'staff-admin' => 'Staff Admin',
+        'staff-settings' => 'Staff Settings',
         'staff-archive-review' => 'Staff Archive Review',
         'staff-review-submissions' => 'Staff Review Submissions',
         'staff-review-access-requests' => 'Staff Review Access Requests',

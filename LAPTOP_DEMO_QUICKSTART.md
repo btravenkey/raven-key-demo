@@ -27,6 +27,10 @@ Confirm local ports in `.env.dev`:
 - `DEV_WORDPRESS_HTTP_PORT=8090`
 - `DEV_OMEKA_HTTP_PORT=8091`
 
+Confirm local deployment mode in `.env.dev`:
+- `RAVENKEY_DEPLOYMENT_MODE=local`
+- `RAVENKEY_ENABLE_LOCAL_LOOPBACK_PROXY=auto`
+
 ## 4) Build and run from local snapshots
 
 ```bash
@@ -42,6 +46,8 @@ Success URLs:
 ```bash
 make demo-bootstrap
 make demo-verify
+make dev-verify-profile
+make dev-verify-full
 ```
 
 ## 6) Web app login credentials

@@ -36,6 +36,13 @@ $can_open_admin_hub = current_user_can('edit_theme_options') || current_user_can
         </div>
       </div>
       <?php else: ?>
+      <nav class="rk-staff-tabs" aria-label="Staff sections">
+        <a class="rk-staff-tab is-active" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
+        <?php if ($can_open_admin_hub): ?>
+        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
+        <?php endif; ?>
+        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
+      </nav>
       <div class="grid-2">
         <div class="card">
           <h3>Create archive records</h3>
@@ -73,13 +80,14 @@ $can_open_admin_hub = current_user_can('edit_theme_options') || current_user_can
       <div class="grid-2 rk-u-mt-18">
         <div class="card">
           <h3>Portal administration</h3>
-          <p>Open the Admin hub for WordPress management screens inside the staff workflow layout.</p>
+          <p>Open the Admin hub and settings pages for unified portal and archive management.</p>
           <div class="cta-row rk-u-mt-14">
             <?php if ($can_open_admin_hub): ?>
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Open Admin Hub</a>
             <?php else: ?>
             <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Admin Access</a>
             <?php endif; ?>
+            <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Open Settings</a>
           </div>
         </div>
         <div class="card">

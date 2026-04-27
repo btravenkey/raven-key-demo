@@ -1041,6 +1041,45 @@ h1,h2,h3,h4{line-height:1.08}
 .rk-staff-flash{border-left:4px solid rgba(78,220,243,.7)}
 .rk-staff-flash-success{border-left-color:rgba(92,214,160,.9)}
 .rk-staff-flash-error{border-left-color:rgba(255,132,132,.9)}
+.rk-staff-tabs{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:0 0 18px;
+  padding:10px;
+  border:1px solid rgba(78,220,243,.2);
+  border-radius:14px;
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+}
+.rk-staff-tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(78,220,243,.18);
+  color:#d7e7f6;
+  background:rgba(6,16,28,.36);
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+}
+.rk-staff-tab:hover{
+  color:#f0fbff;
+  border-color:rgba(78,220,243,.38);
+  background:rgba(78,220,243,.12);
+}
+.rk-staff-tab.is-active{
+  color:#051721;
+  border-color:transparent;
+  background:var(--accent);
+}
+.rk-staff-tab.is-active:hover{
+  color:#04131c;
+  background:var(--accent-2);
+}
 .rk-admin-link-list{
   display:grid;
   gap:10px;

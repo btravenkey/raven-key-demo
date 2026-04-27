@@ -1,0 +1,193 @@
+body {
+  --rk-bg: #f6efe3;
+  --rk-bg-soft: #fbf6ee;
+  --rk-surface: #fffaf2;
+  --rk-surface-alt: #f2e6d4;
+  --rk-border: rgba(109, 82, 42, 0.26);
+  --rk-border-soft: rgba(109, 82, 42, 0.16);
+  --rk-text: #2f2a22;
+  --rk-text-muted: #5a4c3b;
+  --rk-accent: #a77032;
+  --rk-accent-strong: #8d5b26;
+}
+
+body {
+  background:
+    radial-gradient(circle at top right, rgba(154, 107, 47, 0.16), transparent 36%),
+    linear-gradient(180deg, var(--rk-bg-soft), var(--rk-bg)) !important;
+  color: var(--rk-text) !important;
+}
+
+.flex > header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36)),
+    #efe4d2 !important;
+  border-right: 1px solid var(--rk-border) !important;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.flex > header .logo a {
+  color: #2e2418 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+#menu h5 {
+  color: var(--rk-text-muted) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+#menu ul.navigation li a {
+  border-radius: 12px !important;
+  margin: 3px 8px !important;
+  border: 1px solid transparent !important;
+  background: rgba(255, 251, 244, 0.55) !important;
+  color: #30261b !important;
+  font-weight: 600 !important;
+}
+
+#menu ul.navigation li a:hover,
+#menu ul.navigation li a:focus {
+  background: #fff8ee !important;
+  border-color: var(--rk-border) !important;
+  color: #271d14 !important;
+  box-shadow: 0 6px 16px rgba(76, 51, 20, 0.12);
+}
+
+#menu ul.navigation li.active > a,
+#menu ul.navigation li.current > a,
+#menu ul.navigation li.active > ul > li.active > a {
+  background: var(--rk-surface-alt) !important;
+  border-color: rgba(109, 82, 42, 0.38) !important;
+  box-shadow: inset 3px 0 0 #b9833d;
+}
+
+#content {
+  background: transparent !important;
+}
+
+#content > .messages,
+#content > .content,
+#content .page-header,
+#content form,
+#content .panel,
+#content .tablesaw {
+  color: var(--rk-text);
+}
+
+#content .messages,
+#content .page-header,
+#content > .content > form,
+#content > .content > .resource-list,
+#content > .content > .property,
+#content .browse-controls,
+#content .batch-edit,
+#content .batch-delete-confirm {
+  background: var(--rk-surface) !important;
+  border: 1px solid var(--rk-border-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px rgba(76, 51, 20, 0.07);
+}
+
+.button,
+button,
+input[type="submit"] {
+  border-radius: 12px !important;
+  border: 1px solid var(--rk-border) !important;
+  background: #f7ecdc !important;
+  color: #34281d !important;
+}
+
+.button:hover,
+.button:focus,
+button:hover,
+button:focus,
+input[type="submit"]:hover,
+input[type="submit"]:focus {
+  background: #f4e3ca !important;
+  border-color: rgba(109, 82, 42, 0.42) !important;
+}
+
+a,
+a:visited {
+  color: var(--rk-accent-strong);
+}
+
+a:hover,
+a:focus {
+  color: #70451a;
+}
+
+table.tablesaw thead th,
+table.tablesaw tfoot th {
+  background: #efe2cf !important;
+  color: #2f2419 !important;
+}
+
+table.tablesaw td,
+table.tablesaw th {
+  border-color: var(--rk-border-soft) !important;
+  color: var(--rk-text) !important;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+  background: #fffaf0 !important;
+  border: 1px solid rgba(109, 82, 42, 0.32) !important;
+  border-radius: 10px !important;
+  color: #2f261c !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #b9833d !important;
+  box-shadow: 0 0 0 2px rgba(185, 131, 61, 0.18) !important;
+}
+
+footer {
+  background: #efe4d2 !important;
+  border-top: 1px solid var(--rk-border) !important;
+  color: var(--rk-text-muted) !important;
+}
+
+.rk-omeka-admin-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+.rk-omeka-admin-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rk-border);
+  background: #f8efe2;
+  color: #3a2d1f;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.rk-omeka-admin-quick-links a:hover,
+.rk-omeka-admin-quick-links a:focus {
+  background: #f3e3cc;
+  border-color: rgba(109, 82, 42, 0.44);
+}
+
+@media (max-width: 1024px) {
+  .flex > header {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--rk-border) !important;
+  }
+}

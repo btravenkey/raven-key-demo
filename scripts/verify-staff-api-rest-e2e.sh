@@ -98,6 +98,7 @@ if (($createItemValidationData['code'] ?? '') !== 'rab_staff_item_title_required
     [
         'title' => 'E2E Item ' . gmdate('YmdHis'),
         'description' => 'Automated staff REST create-item check.',
+        'type' => 'Photograph',
         'is_public' => 0,
     ]
 );
@@ -115,6 +116,9 @@ if ($createdIdentifier === '') {
 }
 if ($createdIdentifier !== (string) $createdItemId && strpos($createdIdentifier, 'RKI-') !== 0) {
     rk_fail('Create-item identifier format changed unexpectedly.', ['id' => $createdItemId, 'identifier' => $createdIdentifier]);
+}
+if (strpos($createdIdentifier, 'RKI-IMG-') !== 0) {
+    rk_fail('Create-item structured identifier prefix mismatch for photograph type.', ['identifier' => $createdIdentifier]);
 }
 
 [$searchStatus, $searchData] = rk_dispatch('GET', '/ravenkey/v1/search', [

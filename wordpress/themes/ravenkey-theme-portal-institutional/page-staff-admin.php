@@ -13,7 +13,7 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
     <div class="wrap">
       <span class="kicker">Staff Workflow</span>
       <h1>Portal administration</h1>
-      <p>Use one staff hub to launch WordPress and archive management tasks while staying inside the Ravenkey portal workflow.</p>
+      <p>Use one staff hub to launch portal and archive management tasks while staying inside the Ravenkey workflow.</p>
     </div>
   </section>
   <section class="section page-content-section">
@@ -30,10 +30,15 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
         </div>
       </div>
       <?php else: ?>
+      <nav class="rk-staff-tabs" aria-label="Staff sections">
+        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
+        <a class="rk-staff-tab is-active" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
+        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
+      </nav>
       <div class="grid-2">
         <div class="card rk-staff-shell">
           <div class="rk-staff-shell-head">
-            <h3>WordPress workspace</h3>
+            <h3>Portal workspace</h3>
             <p>Core dashboard and publishing tools.</p>
           </div>
           <div class="rk-admin-link-list">
@@ -61,6 +66,16 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
       </div>
 
       <div class="grid-2 rk-u-mt-18">
+        <div class="card rk-staff-shell">
+          <div class="rk-staff-shell-head">
+            <h3>Settings control plane</h3>
+            <p>Open the unified settings tab with true admin links for portal and archive systems.</p>
+          </div>
+          <div class="rk-admin-link-list">
+            <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Open Settings</a>
+          </div>
+        </div>
+
         <?php if (current_user_can('edit_theme_options') || current_user_can('manage_options')): ?>
         <div class="card rk-staff-shell">
           <div class="rk-staff-shell-head">
@@ -84,7 +99,7 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
           </div>
           <div class="rk-admin-link-list">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Portal User Management</a>
-            <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('users.php')); ?>">WordPress Users</a>
+            <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('users.php')); ?>">Portal Users</a>
             <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('profile.php')); ?>">My Profile</a>
             <a class="btn btn-ghost" href="<?php echo esc_url(wp_lostpassword_url()); ?>">Password Reset</a>
           </div>

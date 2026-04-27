@@ -22,7 +22,7 @@ Install:
    - documents
    - contact
 5. Set your homepage to a static page named Home
-6. Add villages under the WordPress admin menu: Villages
+6. Add villages under the portal admin menu: Villages
 
 Recommended first village:
 - Nulato

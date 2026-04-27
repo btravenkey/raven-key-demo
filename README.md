@@ -23,8 +23,31 @@ make dev-down
 make dev-logs
 make dev-ps
 make dev-rebuild
+make dev-verify-profile
+make dev-verify-full
 make demo-verify
 ```
+
+## Deployment Profiles
+
+Set `RAVENKEY_DEPLOYMENT_MODE` in `.env.dev`:
+
+- `local`: full laptop demo (`localhost` URLs + local loopback proxy for WP health checks).
+- `library_node`: client-side library node profile.
+- `portal_host`: central host profile for receiving/surfacing synced client data.
+- `saas_host`: fully hosted SaaS profile.
+
+Validate profile wiring and portability assumptions:
+
+```bash
+make dev-verify-profile
+```
+
+This check validates:
+- mode value + URL shape
+- loopback proxy setting
+- WordPress PHP version (`>= 8.3`)
+- single-theme baseline (`ravenkey-theme-portal-institutional`)
 
 ## Credentials
 
@@ -54,6 +77,7 @@ docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWO
 - Compose setup: `docker/docker-compose.dev.yml`
 - Bootstrap script: `scripts/bootstrap-local-demo.sh`
 - E2E tests: `tests/e2e/`
+- Full regression runner: `scripts/verify-full-e2e-regression.sh`
 
 ## Notes
 
