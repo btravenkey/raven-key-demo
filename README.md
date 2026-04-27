@@ -1,4 +1,4 @@
-# Ravenkey Platform - Phase 1
+# Ravenkey Platform 
 
 Phase 1 -first stack for:
 - Public portal
