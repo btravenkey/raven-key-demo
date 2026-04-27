@@ -37,7 +37,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
               <select id="rk-item-set-template" name="resource_template_id">
                 <option value="">No template</option>
               </select>
-              <p id="rk-item-set-template-status" class="form-helper" hidden></p>
             </div>
             <div class="field field-full" id="rk-item-set-template-fields" hidden>
               <label>Template fields</label>
@@ -75,7 +74,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
 (function(){
   var form = document.getElementById('rk-create-item-set-form');
   var templateSelect = document.getElementById('rk-item-set-template');
-  var templateStatus = document.getElementById('rk-item-set-template-status');
   var templateFieldsWrap = document.getElementById('rk-item-set-template-fields');
   var templateFieldsGrid = document.getElementById('rk-item-set-template-fields-grid');
   var modal = document.getElementById('rk-create-item-set-modal');
@@ -84,7 +82,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
   var modalTitle = document.getElementById('rk-create-item-set-modal-title');
   var modalBody = document.getElementById('rk-create-item-set-modal-body');
   var modalActions = document.getElementById('rk-create-item-set-modal-actions');
-  if (!form || !templateSelect || !templateStatus || !templateFieldsWrap || !templateFieldsGrid || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
+  if (!form || !templateSelect || !templateFieldsWrap || !templateFieldsGrid || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
   var endpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
@@ -95,19 +93,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
     'dcterms:spatial': true
   };
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
-  function setFieldStatus(node, message, isError){
-    if (!node) return;
-    var text = String(message || '').trim();
-    if (!text) {
-      node.hidden = true;
-      node.textContent = '';
-      node.style.removeProperty('color');
-      return;
-    }
-    node.hidden = false;
-    node.textContent = text;
-    node.style.color = isError ? '#b42318' : '#475467';
-  }
   function rkEscSelector(s){ return (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(String(s || '')) : String(s || '').replace(/([^a-zA-Z0-9_-])/g, '\\$1'); }
   function normalizeLabelText(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function fieldLabel(input){
@@ -228,7 +213,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
   });
 
   function loadTemplates(){
-    setFieldStatus(templateStatus, 'Loading resource templates from the archive...', false);
     fetch(templatesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
       .then(function(r){
         return r.json().then(function(data){
@@ -247,16 +231,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
           templateSelect.appendChild(opt);
         });
         renderTemplateFields(templateSelect.value);
-        if (templates.length) {
-          setFieldStatus(templateStatus, '', false);
-        } else {
-          setFieldStatus(templateStatus, 'No resource templates were returned from Omeka.', false);
-        }
       })
       .catch(function(err){
-        var message = err && err.message ? err.message : 'Templates unavailable.';
-        setFieldStatus(templateStatus, message, true);
-        console.warn('Templates unavailable', message);
+        console.warn('Templates unavailable', err && err.message ? err.message : err);
       });
   }
 

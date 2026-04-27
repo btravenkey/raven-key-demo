@@ -127,12 +127,23 @@ normalize_wp_link() {
   printf '%s\n' "$url"
 }
 
+get_first_omeka_id() {
+  local resource="$1"
+  local json compact id
+  json="$(curl -sS "${OMEKA_PUBLIC_URL%/}/api/${resource}?per_page=1" || true)"
+  compact="$(printf '%s' "$json" | tr -d '\r\n\t ')"
+  id="$(printf '%s' "$compact" | grep -Eo '"o:id":[0-9]+' | head -n1 | grep -Eo '[0-9]+' || true)"
+  printf '%s\n' "$id"
+}
+
 check_wordpress_site_paths() {
   local path
   local critical_paths=(
     "/about/"
     "/villages/"
     "/archive/"
+    "/archive-items/"
+    "/archive-item-sets/"
     "/contact/"
     "/funding-partnerships/"
     "/privacy/"
@@ -230,11 +241,72 @@ check_wordpress_footer_markup() {
 
 }
 
+check_wordpress_theme_consistency() {
+  local item_id item_set_id
+  item_id="$(get_first_omeka_id 'items')"
+  item_set_id="$(get_first_omeka_id 'item_sets')"
+
+  local routes=(
+    "/"
+    "/archive/"
+    "/archive-items/"
+    "/archive-item-sets/"
+    "/about/"
+    "/villages/"
+    "/contact/"
+  )
+
+  if [[ -n "$item_id" ]]; then
+    routes+=("/archive-item/?id=${item_id}")
+  fi
+  if [[ -n "$item_set_id" ]]; then
+    routes+=("/archive-item-set/?id=${item_set_id}")
+  fi
+
+  local route url html marker has_missing
+  local markers=(
+    "wp-theme-ravenkey-theme-portal-institutional"
+    "<header class=\"site-header\">"
+    "footer-title\">Ravenkey"
+  )
+
+  for route in "${routes[@]}"; do
+    url="${WORDPRESS_PUBLIC_URL%/}${route}"
+    html="$(curl -sS "$url" || true)"
+    if [[ -z "$html" ]]; then
+      echo "FAIL: WordPress theme check could not fetch ${url}"
+      failures=$((failures + 1))
+      continue
+    fi
+
+    has_missing=0
+    for marker in "${markers[@]}"; do
+      if ! printf '%s' "$html" | grep -Fq "$marker"; then
+        has_missing=1
+        echo "FAIL: WordPress route ${route} missing theme marker (${marker})"
+      fi
+    done
+
+    if (( has_missing == 0 )); then
+      echo "PASS: WordPress route ${route} uses institutional theme shell"
+    else
+      failures=$((failures + 1))
+    fi
+  done
+}
+
 check_portal_footer_links_from_omeka() {
   local archive_html
-  archive_html="$(curl -sS "${OMEKA_PUBLIC_URL%/}/s/${OMEKA_SITE_SLUG}" || true)"
+  local probe_path="/s/${OMEKA_SITE_SLUG}/item"
+  local item_id
+  item_id="$(get_first_omeka_id 'items')"
+  if [[ -n "$item_id" ]]; then
+    probe_path="/s/${OMEKA_SITE_SLUG}/item/${item_id}"
+  fi
+
+  archive_html="$(curl -sS "${OMEKA_PUBLIC_URL%/}${probe_path}" || true)"
   if [[ -z "$archive_html" ]]; then
-    echo "FAIL: Could not fetch Omeka archive page for footer-link validation."
+    echo "FAIL: Could not fetch Omeka archive page for footer-link validation (${probe_path})."
     failures=$((failures + 1))
     return 0
   fi
@@ -263,6 +335,68 @@ check_portal_footer_links_from_omeka() {
   done
 }
 
+check_omeka_theme_consistency() {
+  local site_root="${OMEKA_PUBLIC_URL%/}/s/${OMEKA_SITE_SLUG}"
+  local expected_redirect="${WORDPRESS_PUBLIC_URL%/}/archive/"
+  local redirect_code redirect_url
+
+  redirect_code="$(curl -sS -o /dev/null -w '%{http_code}' "$site_root" || true)"
+  redirect_url="$(curl -sS -o /dev/null -w '%{redirect_url}' "$site_root" || true)"
+  if [[ "$redirect_code" == "302" && "$redirect_url" == "$expected_redirect" ]]; then
+    echo "PASS: Omeka site root redirects to portal archive (${expected_redirect})"
+  else
+    echo "FAIL: Omeka site root redirect mismatch (code=${redirect_code} redirect=${redirect_url:-none})"
+    failures=$((failures + 1))
+  fi
+
+  local item_id item_set_id
+  item_id="$(get_first_omeka_id 'items')"
+  item_set_id="$(get_first_omeka_id 'item_sets')"
+
+  local routes=(
+    "/s/${OMEKA_SITE_SLUG}/item"
+    "/s/${OMEKA_SITE_SLUG}/item-set"
+  )
+  if [[ -n "$item_id" ]]; then
+    routes+=("/s/${OMEKA_SITE_SLUG}/item/${item_id}")
+  fi
+  if [[ -n "$item_set_id" ]]; then
+    routes+=("/s/${OMEKA_SITE_SLUG}/item-set/${item_set_id}")
+  fi
+
+  local route url html marker has_missing
+  local markers=(
+    "ravenkey-archive-theme"
+    "<header class=\"site-header\">"
+    "footer-title\">Ravenkey"
+    "${WORDPRESS_PUBLIC_URL%/}/archive/"
+  )
+
+  for route in "${routes[@]}"; do
+    url="${OMEKA_PUBLIC_URL%/}${route}"
+    html="$(curl -sS "$url" || true)"
+    if [[ -z "$html" ]]; then
+      echo "FAIL: Omeka theme check could not fetch ${url}"
+      failures=$((failures + 1))
+      continue
+    fi
+
+    has_missing=0
+    for marker in "${markers[@]}"; do
+      if ! printf '%s' "$html" | grep -Fq "$marker"; then
+        has_missing=1
+        echo "FAIL: Omeka route ${route} missing theme marker (${marker})"
+      fi
+    done
+
+    if (( has_missing == 0 )); then
+      echo "PASS: Omeka route ${route} uses archive theme shell"
+    else
+      failures=$((failures + 1))
+    fi
+  done
+}
+
 # Container and DB checks
 for c in ravenkey-wordpress-dev ravenkey-omeka-dev ravenkey-wp-db-dev ravenkey-omeka-db-dev ravenkey-caddy-dev; do
   if docker ps --format '{{.Names}}' | grep -qx "$c"; then
@@ -284,14 +418,16 @@ check_required_http "WordPress REST API" "${WORDPRESS_PUBLIC_URL%/}/wp-json/"
 check_required_http "Omeka login" "${OMEKA_PUBLIC_URL%/}/login"
 check_required_http "Omeka admin" "${OMEKA_PUBLIC_URL%/}/admin"
 check_required_http "Omeka API items" "${OMEKA_PUBLIC_URL%/}/api/items?per_page=1"
-for p in ${VERIFY_WORDPRESS_PATHS:-/archive/ /collection/}; do
+for p in ${VERIFY_WORDPRESS_PATHS:-/archive/ /archive-item-sets/ /archive-items/}; do
   check_optional_http "WordPress content path $p" "${WORDPRESS_PUBLIC_URL%/}${p}"
 done
 
 check_wordpress_site_paths
 check_wordpress_menu_links
+check_wordpress_theme_consistency
 check_wordpress_footer_markup
 check_portal_footer_links_from_omeka
+check_omeka_theme_consistency
 
 if docker exec ravenkey-wordpress-dev wp core is-installed --allow-root --path=/var/www/html >/dev/null 2>&1; then
   echo "PASS: WordPress installed"
@@ -356,6 +492,20 @@ if [[ "$internal_code" =~ ^(200|301|302|303|307|308)$ ]]; then
   echo "PASS: WordPress container can reach Omeka internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
 else
   echo "FAIL: WordPress container cannot reach Omeka internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
+  failures=$((failures + 1))
+fi
+
+if ./scripts/verify-staff-api-rest-e2e.sh; then
+  echo "PASS: Staff REST E2E flow (staff list endpoints + POST validation contracts + archive search)"
+else
+  echo "FAIL: Staff REST E2E flow failed"
+  failures=$((failures + 1))
+fi
+
+if ./scripts/verify-portal-user-workflows-e2e.sh; then
+  echo "PASS: Portal user workflows E2E (login + submit/item suggestion + access request + password reset/change)"
+else
+  echo "FAIL: Portal user workflows E2E failed"
   failures=$((failures + 1))
 fi
 

@@ -11,6 +11,7 @@ $archiveBase = getenv('OMEKA_PUBLIC_URL') ?: getenv('OMEKA_URL') ?: 'https://arc
 $archiveBase = rtrim($archiveBase, '/');
 $archiveInternalBase = getenv('OMEKA_INTERNAL_URL') ?: $archiveBase;
 $archiveInternalBase = rtrim($archiveInternalBase, '/');
+$portalArchiveItems = rtrim((string) home_url('/archive-items/'), '/');
 $portalThemeSlug = getenv('PORTAL_THEME_SLUG') ?: 'ravenkey-theme-portal-institutional';
 
 activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
@@ -63,8 +64,8 @@ function upsert_page(array $page): int
 
 function archive_search_url(string $community = ''): string
 {
-    global $archiveBase;
-    $base = $archiveBase . '/s/archive/item';
+    global $portalArchiveItems;
+    $base = $portalArchiveItems;
     if ($community === '') {
         return $base;
     }
@@ -164,7 +165,7 @@ HTML,
         'excerpt' => 'Gateway page connecting the Ravenkey portal to the public archive.',
         'content' => <<<HTML
 <p>The archive gateway connects the public Ravenkey portal to the archive and gives visitors a clear path into searchable records and published collections.</p>
-<p><a href="{$archiveBase}/s/archive/item">Browse all archive records</a></p>
+<p><a href="{$portalArchiveItems}/">Browse all archive records</a></p>
 [ravenkey_omeka_search_form]
 HTML,
     ],
@@ -189,7 +190,7 @@ HTML,
 
 [ravenkey_omeka_items village_key="nulato" record_type="Document" limit="3" heading="Documents"]
 
-<p><a href="{$archiveBase}/s/archive/item">Search the archive</a></p>
+<p><a href="{$portalArchiveItems}/">Search the archive</a></p>
 HTML,
     ],
     [

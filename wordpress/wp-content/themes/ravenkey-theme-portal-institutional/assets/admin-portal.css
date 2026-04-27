@@ -1,0 +1,278 @@
+:root{
+  --rk-admin-bg-0:#070e16;
+  --rk-admin-bg-1:#0b1724;
+  --rk-admin-panel:#0f1f31;
+  --rk-admin-panel-soft:#132940;
+  --rk-admin-border:rgba(126, 208, 255, .24);
+  --rk-admin-text:#e9f4ff;
+  --rk-admin-muted:#aac2d9;
+  --rk-admin-accent:#57d9f6;
+  --rk-admin-accent-strong:#25c4e8;
+  --rk-login-logo-url:none;
+}
+
+body.wp-admin,
+body.login{
+  font-family:"Source Sans 3","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--rk-admin-text);
+}
+
+body.wp-admin{
+  background:
+    radial-gradient(circle at top right, rgba(87,217,246,.16), transparent 34%),
+    linear-gradient(180deg, var(--rk-admin-bg-0), var(--rk-admin-bg-1));
+}
+
+body.wp-admin #wpcontent,
+body.wp-admin #wpfooter{
+  color:var(--rk-admin-text);
+}
+
+body.wp-admin #adminmenuwrap,
+body.wp-admin #adminmenu,
+body.wp-admin #adminmenuback{
+  background:#08121e;
+}
+
+body.wp-admin #adminmenu .wp-submenu{
+  background:#102235;
+}
+
+body.wp-admin #adminmenu a,
+body.wp-admin #adminmenu .wp-submenu a{
+  color:#d3e6f8;
+}
+
+body.wp-admin #adminmenu li.current a.menu-top,
+body.wp-admin #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,
+body.wp-admin #adminmenu li.current.menu-top > a{
+  background:rgba(87,217,246,.14);
+  color:#dcf8ff;
+}
+
+body.wp-admin #adminmenu .wp-has-current-submenu .wp-submenu,
+body.wp-admin #adminmenu .wp-has-current-submenu .wp-submenu.sub-open,
+body.wp-admin #adminmenu .wp-submenu .wp-submenu-head{
+  background:#14304b;
+}
+
+body.wp-admin #wpadminbar{
+  background:#060d16;
+  border-bottom:1px solid rgba(87,217,246,.24);
+}
+
+body.wp-admin #wpadminbar a,
+body.wp-admin #wpadminbar .ab-item,
+body.wp-admin #wpadminbar .ab-icon{
+  color:#c6ddf2;
+}
+
+body.wp-admin #wpadminbar .ab-top-menu > li.hover > .ab-item,
+body.wp-admin #wpadminbar .ab-top-menu > li:hover > .ab-item,
+body.wp-admin #wpadminbar .ab-top-menu > li > .ab-item:focus{
+  color:#ecfbff;
+  background:rgba(87,217,246,.16);
+}
+
+body.wp-admin .wrap h1,
+body.wp-admin .wrap h2,
+body.wp-admin .wrap h3{
+  color:#e8f6ff;
+}
+
+body.wp-admin .wrap p,
+body.wp-admin .wrap li,
+body.wp-admin .wrap label,
+body.wp-admin .wrap td,
+body.wp-admin .wrap th{
+  color:var(--rk-admin-text);
+}
+
+body.wp-admin .wrap .description,
+body.wp-admin .wrap .howto,
+body.wp-admin .wrap .dashicons-before:before{
+  color:var(--rk-admin-muted);
+}
+
+body.wp-admin .wrap .postbox,
+body.wp-admin .wrap .stuffbox,
+body.wp-admin .widefat,
+body.wp-admin .wp-list-table,
+body.wp-admin .notice{
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  border-color:var(--rk-admin-border);
+  color:var(--rk-admin-text);
+}
+
+body.wp-admin .notice.notice-success{
+  border-left-color:#4ed7a4;
+}
+
+body.wp-admin .notice.notice-warning{
+  border-left-color:#f4bf67;
+}
+
+body.wp-admin .notice.notice-error{
+  border-left-color:#ff8f8f;
+}
+
+body.wp-admin .form-table input[type="text"],
+body.wp-admin .form-table input[type="email"],
+body.wp-admin .form-table input[type="search"],
+body.wp-admin .form-table input[type="password"],
+body.wp-admin .form-table input[type="number"],
+body.wp-admin .form-table input[type="url"],
+body.wp-admin .form-table textarea,
+body.wp-admin .form-table select,
+body.wp-admin .wp-core-ui input[type="text"],
+body.wp-admin .wp-core-ui input[type="email"],
+body.wp-admin .wp-core-ui input[type="search"],
+body.wp-admin .wp-core-ui input[type="password"],
+body.wp-admin .wp-core-ui input[type="number"],
+body.wp-admin .wp-core-ui input[type="url"],
+body.wp-admin .wp-core-ui textarea,
+body.wp-admin .wp-core-ui select{
+  background:#0b1c2d;
+  border:1px solid rgba(157, 205, 242, .35);
+  color:#ecf7ff;
+  border-radius:8px;
+}
+
+body.wp-admin .form-table input:focus,
+body.wp-admin .form-table textarea:focus,
+body.wp-admin .form-table select:focus,
+body.wp-admin .wp-core-ui input:focus,
+body.wp-admin .wp-core-ui textarea:focus,
+body.wp-admin .wp-core-ui select:focus{
+  border-color:rgba(87,217,246,.72);
+  box-shadow:0 0 0 2px rgba(87,217,246,.14);
+}
+
+body.wp-admin .wp-core-ui .button,
+body.wp-admin .wp-core-ui .button-secondary{
+  border-radius:999px;
+  border-color:rgba(157,205,242,.35);
+  background:#10253b;
+  color:#e8f6ff;
+}
+
+body.wp-admin .wp-core-ui .button:hover,
+body.wp-admin .wp-core-ui .button-secondary:hover{
+  background:#163451;
+  border-color:rgba(157,205,242,.52);
+  color:#f4fcff;
+}
+
+body.wp-admin .wp-core-ui .button-primary{
+  border-color:var(--rk-admin-accent-strong);
+  background:var(--rk-admin-accent);
+  color:#062130;
+  font-weight:700;
+}
+
+body.wp-admin .wp-core-ui .button-primary:hover,
+body.wp-admin .wp-core-ui .button-primary:focus{
+  border-color:var(--rk-admin-accent-strong);
+  background:#7ee8ff;
+  color:#062130;
+}
+
+body.wp-admin .widefat thead td,
+body.wp-admin .widefat thead th,
+body.wp-admin .widefat tfoot td,
+body.wp-admin .widefat tfoot th{
+  background:#10263c;
+  color:#e8f4ff;
+}
+
+body.wp-admin .widefat td,
+body.wp-admin .widefat th{
+  border-color:rgba(157,205,242,.2);
+}
+
+body.wp-admin .plugins .active td,
+body.wp-admin .plugins .active th{
+  box-shadow:inset 4px 0 0 var(--rk-admin-accent);
+}
+
+body.login{
+  background:
+    radial-gradient(circle at top right, rgba(87,217,246,.18), transparent 36%),
+    linear-gradient(180deg, #050b14, #0a1626 58%, #0d1f31);
+}
+
+body.login #login{
+  width:min(430px, calc(100vw - 24px));
+  padding:4.5rem 0 0;
+}
+
+body.login #login h1{
+  margin-bottom:14px;
+}
+
+body.login #login h1 a{
+  background-image:var(--rk-login-logo-url);
+  background-size:contain;
+  width:320px;
+  height:96px;
+  margin-bottom:8px;
+}
+
+body.login #loginform,
+body.login #registerform,
+body.login #lostpasswordform{
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  border:1px solid var(--rk-admin-border);
+  border-radius:18px;
+  box-shadow:0 22px 52px rgba(0,0,0,.36);
+}
+
+body.login #loginform label,
+body.login #registerform label,
+body.login #lostpasswordform label{
+  color:#d6e9fb;
+}
+
+body.login .wp-core-ui input[type="text"],
+body.login .wp-core-ui input[type="email"],
+body.login .wp-core-ui input[type="password"]{
+  background:#0c1f31;
+  color:#ebf8ff;
+  border:1px solid rgba(157,205,242,.36);
+  border-radius:10px;
+}
+
+body.login .wp-core-ui input[type="text"]:focus,
+body.login .wp-core-ui input[type="email"]:focus,
+body.login .wp-core-ui input[type="password"]:focus{
+  border-color:rgba(87,217,246,.72);
+  box-shadow:0 0 0 2px rgba(87,217,246,.14);
+}
+
+body.login .wp-core-ui .button.button-primary{
+  background:var(--rk-admin-accent);
+  border:1px solid var(--rk-admin-accent-strong);
+  border-radius:999px;
+  color:#052130;
+  font-weight:700;
+  text-shadow:none;
+  box-shadow:none;
+}
+
+body.login .wp-core-ui .button.button-primary:hover{
+  background:#7ee8ff;
+  border-color:var(--rk-admin-accent-strong);
+  color:#052130;
+}
+
+body.login #nav a,
+body.login #backtoblog a,
+body.login .privacy-policy-page-link a{
+  color:#b7d4ea;
+}
+
+body.login #nav a:hover,
+body.login #backtoblog a:hover,
+body.login .privacy-policy-page-link a:hover{
+  color:#effbff;
+}
