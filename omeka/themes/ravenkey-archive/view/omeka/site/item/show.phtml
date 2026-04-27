@@ -19,7 +19,7 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
 
 // #9 OG tags for archive item
 $siteTitle = isset($site) ? $site->title() : 'Nulato Archive';
-$portalHomeUrl = rtrim(getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org', '/') . '/';
+$portalHomeUrl = rtrim(getenv('PORTAL_HOME_URL') ?: 'http://localhost:8090', '/') . '/';
 $itemDescription = strip_tags((string) $item->displayDescription());
 $this->headMeta()->setProperty('og:title', $title . ' · ' . $siteTitle);
 $this->headMeta()->setProperty('og:description', $itemDescription ?: 'Archive record in the Ravenkey digital archive.');

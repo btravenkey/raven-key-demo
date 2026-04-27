@@ -62,6 +62,10 @@ run_stage \
   ./scripts/verify-dev-refresh.sh --env-file "$ENV_FILE"
 
 run_stage \
+  "External link leakage check (no dev/staging/prod Ravenkey URLs)" \
+  ./scripts/verify-no-external-ravenkey-links.sh --env-file "$ENV_FILE"
+
+run_stage \
   "Deployment profile validation (mode, URLs, PHP, single-theme baseline)" \
   ./scripts/verify-deployment-profile.sh --env-file "$ENV_FILE"
 

@@ -23,6 +23,7 @@ make dev-down
 make dev-logs
 make dev-ps
 make dev-rebuild
+make dev-verify-links
 make dev-verify-profile
 make dev-verify-full
 make demo-verify

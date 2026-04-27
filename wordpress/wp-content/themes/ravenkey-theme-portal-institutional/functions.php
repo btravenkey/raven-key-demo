@@ -395,7 +395,10 @@ function ravenkey_get_archive_url() {
 function ravenkey_get_archive_base_url(): string {
     $options = ravenkey_get_bridge_options();
     $url = trim((string) ($options['api_base_url'] ?? ''));
-    return $url !== '' ? rtrim($url, '/') : 'https://archive.ravenkey.org';
+    if ($url === '' && getenv('OMEKA_PUBLIC_URL')) {
+        $url = trim((string) getenv('OMEKA_PUBLIC_URL'));
+    }
+    return $url !== '' ? rtrim($url, '/') : 'http://localhost:8091';
 }
 
 function ravenkey_get_archive_admin_url(): string {

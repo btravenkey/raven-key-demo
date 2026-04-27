@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 DEV_ENV_FILE ?= .env.dev
 
-.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-profile dev-verify-full demo-bootstrap demo-verify test-compose
+.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-links dev-verify-profile dev-verify-full demo-bootstrap demo-verify test-compose
 
 local-init:
 	@if [ ! -f "$(DEV_ENV_FILE)" ]; then cp .env.dev.example "$(DEV_ENV_FILE)"; fi
@@ -28,6 +28,9 @@ dev-rebuild:
 
 dev-verify:
 	./scripts/verify-dev-refresh.sh --env-file $(DEV_ENV_FILE)
+
+dev-verify-links:
+	./scripts/verify-no-external-ravenkey-links.sh --env-file $(DEV_ENV_FILE)
 
 dev-verify-profile:
 	./scripts/verify-deployment-profile.sh --env-file $(DEV_ENV_FILE)
