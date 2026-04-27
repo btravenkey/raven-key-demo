@@ -1,0 +1,24 @@
+{
+  auto_https off
+  admin off
+}
+
+:80 {
+  encode zstd gzip
+  reverse_proxy wordpress:80
+
+  log {
+    output stdout
+    format console
+  }
+}
+
+:8091 {
+  encode zstd gzip
+  reverse_proxy omeka:80
+
+  log {
+    output stdout
+    format console
+  }
+}
