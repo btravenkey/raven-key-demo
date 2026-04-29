@@ -101,7 +101,7 @@ Request:
 
 The plugin sends the email to the configured `mobile_request_email` setting. Default:
 
-- `support@example.org`
+- `info@ravenkey.org`
 
 ## Admin settings
 
