@@ -26,19 +26,185 @@ function ravenkey_render_staff_console_toolbar(string $active_slug): void {
     }
     $can_open_admin_hub = current_user_can('edit_theme_options') || current_user_can('manage_options') || current_user_can('edit_users');
     $active = sanitize_key($active_slug);
+    $staff_counts = function_exists('ravenkey_get_staff_console_counts')
+        ? ravenkey_get_staff_console_counts()
+        : [
+            'submission_pending' => 0,
+            'submission_followup' => 0,
+            'access_pending' => 0,
+            'access_followup' => 0,
+        ];
+    $menu_items = [
+        [
+            'slug' => 'staff-console',
+            'label' => 'Staff Console',
+            'desc' => 'Return to the command center',
+            'url' => home_url('/staff-console/'),
+            'icon' => '🛰',
+        ],
+        [
+            'slug' => 'staff-admin',
+            'label' => 'Admin Hub',
+            'desc' => 'Portal-wide administration',
+            'url' => home_url('/staff-admin/'),
+            'requires_admin' => true,
+            'icon' => '⚙️',
+        ],
+        [
+            'slug' => 'staff-settings',
+            'label' => 'Settings',
+            'desc' => 'Core portal configuration',
+            'url' => home_url('/staff-settings/'),
+            'icon' => '🧩',
+        ],
+        [
+            'slug' => 'staff-create-item-set',
+            'label' => 'Create Collection',
+            'desc' => 'New archive item set',
+            'url' => home_url('/staff-create-item-set/'),
+            'requires_admin' => false,
+            'icon' => '🗂️',
+        ],
+        [
+            'slug' => 'staff-create-item',
+            'label' => 'Create Item',
+            'desc' => 'New archive item',
+            'url' => home_url('/staff-create-item/'),
+            'requires_admin' => false,
+            'icon' => '📝',
+        ],
+        [
+            'slug' => 'staff-archive-review',
+            'label' => 'Archive Review',
+            'desc' => 'Unpublished archive items',
+            'url' => home_url('/staff-archive-review/'),
+            'icon' => '📦',
+        ],
+        [
+            'slug' => 'staff-review-submissions',
+            'label' => 'Review Submissions',
+            'desc' => 'Pending and follow-up queue',
+            'url' => home_url('/staff-review-submissions/'),
+            'icon' => '📬',
+        ],
+        [
+            'slug' => 'staff-review-access-requests',
+            'label' => 'Access Requests',
+            'desc' => 'Member approvals',
+            'url' => home_url('/staff-review-access-requests/'),
+            'icon' => '🛂',
+        ],
+        [
+            'slug' => 'staff-manage-users',
+            'label' => 'Manage Users',
+            'desc' => 'Role and access management',
+            'url' => home_url('/staff-manage-users/'),
+            'requires_admin' => true,
+            'icon' => '👤',
+        ],
+    ];
 ?>
-  <div class="rk-staff-toolbar">
-    <?php if ($active !== 'staff-console'): ?>
-    <a class="btn btn-ghost rk-staff-back-btn" href="<?php echo esc_url(home_url('/staff-console/')); ?>">← Back to Staff Console</a>
-    <?php endif; ?>
-    <nav class="rk-staff-tabs" aria-label="Staff sections">
-      <a class="rk-staff-tab <?php echo $active === 'staff-console' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
-      <?php if ($can_open_admin_hub): ?>
-      <a class="rk-staff-tab <?php echo $active === 'staff-admin' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
-      <?php endif; ?>
-      <a class="rk-staff-tab <?php echo $active === 'staff-settings' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
-    </nav>
-  </div>
+  <aside class="rk-staff-toolbar" aria-label="Staff menu">
+    <div class="rk-staff-command-panel">
+      <div class="rk-staff-command-head">
+        <div class="rk-staff-brand">
+          <span class="rk-staff-brand-mark" aria-hidden="true">◉</span>
+          <span class="rk-staff-brand-copy">
+            <strong>Staff Console</strong>
+            <em>portal command</em>
+          </span>
+        </div>
+        <button class="rk-staff-sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse staff menu" data-rk-staff-sidebar-toggle>
+          <span aria-hidden="true">‹</span>
+        </button>
+      </div>
+      <p class="rk-staff-command-kicker">Staff Operations</p>
+      <h2 class="rk-staff-command-title">Portal Command Menu</h2>
+      <nav class="rk-staff-nav-grid" aria-label="Staff sections">
+        <?php foreach ($menu_items as $item): ?>
+        <?php if (($item['requires_admin'] ?? false) && !$can_open_admin_hub): ?>
+        <?php continue; ?>
+        <?php endif; ?>
+        <a class="rk-staff-nav-item <?php echo $active === $item['slug'] ? 'is-active' : ''; ?>" href="<?php echo esc_url((string) $item['url']); ?>">
+          <span class="rk-staff-nav-icon" aria-hidden="true"><?php echo esc_html((string) $item['icon']); ?></span>
+          <span class="rk-staff-nav-text">
+            <span class="rk-staff-nav-main"><?php echo esc_html((string) $item['label']); ?></span>
+            <span class="rk-staff-nav-sub"><?php echo esc_html((string) $item['desc']); ?></span>
+          </span>
+          <?php if ($item['slug'] === 'staff-review-submissions'): ?>
+          <span class="rk-staff-nav-count" aria-label="Pending submission count"><?php echo esc_html((string) $staff_counts['submission_pending']); ?></span>
+          <?php elseif ($item['slug'] === 'staff-review-access-requests'): ?>
+          <span class="rk-staff-nav-count" aria-label="Pending access requests count"><?php echo esc_html((string) $staff_counts['access_pending']); ?></span>
+          <?php endif; ?>
+        </a>
+        <?php endforeach; ?>
+      </nav>
+      <div class="rk-staff-quick-stats">
+        <div class="rk-staff-stat">
+          <span>Submissions Pending</span>
+          <strong><?php echo esc_html((string) $staff_counts['submission_pending']); ?></strong>
+        </div>
+        <div class="rk-staff-stat">
+          <span>Submissions Follow-up</span>
+          <strong><?php echo esc_html((string) $staff_counts['submission_followup']); ?></strong>
+        </div>
+        <div class="rk-staff-stat">
+          <span>Access Pending</span>
+          <strong><?php echo esc_html((string) $staff_counts['access_pending']); ?></strong>
+        </div>
+        <div class="rk-staff-stat">
+          <span>Access Follow-up</span>
+          <strong><?php echo esc_html((string) $staff_counts['access_followup']); ?></strong>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <script>
+    (function () {
+      var menu = document.querySelector('.rk-staff-toolbar');
+      if (!menu || menu.dataset.rkStaffMenuReady === '1') {
+        return;
+      }
+      menu.dataset.rkStaffMenuReady = '1';
+
+      var section = menu.closest('section.page-content-section');
+      if (section) {
+        var wrap = section.querySelector('.wrap');
+        if (wrap) {
+          wrap.classList.add('rk-staff-toolbar-layout');
+        }
+      }
+
+      var toggle = menu.querySelector('[data-rk-staff-sidebar-toggle]');
+      if (!toggle) {
+        return;
+      }
+
+      var key = 'rk-staff-toolbar-collapsed';
+      var collapsed = false;
+      try {
+        collapsed = window.localStorage.getItem(key) === '1';
+      } catch (error) {
+        collapsed = false;
+      }
+
+      var applyState = function (nextCollapsed) {
+        menu.classList.toggle('is-collapsed', nextCollapsed);
+        toggle.setAttribute('aria-expanded', nextCollapsed ? 'false' : 'true');
+        toggle.setAttribute('aria-label', nextCollapsed ? 'Expand staff menu' : 'Collapse staff menu');
+      };
+
+      toggle.addEventListener('click', function () {
+        var nextCollapsed = !menu.classList.contains('is-collapsed');
+        applyState(nextCollapsed);
+        try {
+          window.localStorage.setItem(key, nextCollapsed ? '1' : '0');
+        } catch (error) {}
+      });
+
+      applyState(collapsed);
+    }());
+  </script>
 <?php
 }
 

@@ -1080,14 +1080,6 @@ h1,h2,h3,h4{line-height:1.08}
   color:#04131c;
   background:var(--accent-2);
 }
-.rk-staff-toolbar{
-  display:grid;
-  gap:10px;
-  margin-bottom:18px;
-}
-.rk-staff-back-btn{
-  justify-self:start;
-}
 .rk-admin-link-list{
   display:grid;
   gap:10px;
@@ -1902,4 +1894,375 @@ a:hover{color:#0a7f90}
 .page-template-page-staff-console .btn-primary:hover,
 .page-template-page-staff-console .btn-primary:focus-visible{
   color:#fff !important;
+}
+
+/* Enhanced staff command experience */
+.rk-staff-toolbar-layout{
+  display:grid;
+  grid-template-columns:minmax(255px, 286px) minmax(0, 1fr);
+  gap:18px;
+  align-items:start;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar-layout > .rk-staff-toolbar{
+  position:sticky;
+  top:102px;
+  align-self:start;
+  display:grid;
+  gap:14px;
+  width:min(var(--rk-staff-sidebar-width, 286px), 100%);
+  min-width:0;
+  border-radius:var(--card-radius);
+  z-index:4;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar-layout > :not(.rk-staff-toolbar):not(script){
+  grid-column:2;
+  min-width:0;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar-layout > .rk-staff-toolbar ~ :not(script){
+  grid-column:2;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar{
+  position:relative;
+  border-radius:var(--card-radius);
+  padding:16px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(2px);
+  --rk-staff-sidebar-width: 286px;
+  --rk-staff-sidebar-width-collapsed: 86px;
+  transition:width .26s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  overflow:hidden;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed{
+  width:var(--rk-staff-sidebar-width-collapsed);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-command-head{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:10px;
+  align-items:center;
+  margin-bottom:2px;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-brand{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:10px;
+  align-items:center;
+  min-width:0;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-brand-mark{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(78,220,243,.08);
+  color:var(--accent-2);
+  font-size:1.2rem;
+  text-transform:uppercase;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-brand-copy{
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-brand-copy strong{
+  display:block;
+  color:var(--text);
+  font-size:.96rem;
+  line-height:1.2;
+  letter-spacing:.01em;
+  font-weight:700;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-brand-copy em{
+  display:block;
+  margin:0;
+  color:var(--muted);
+  font-style:normal;
+  font-size:.74rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-sidebar-toggle{
+  width:34px;
+  height:34px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  font-size:1.05rem;
+  transition:transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-sidebar-toggle:hover{
+  border-color:rgba(78,220,243,.45);
+  background:rgba(78,220,243,.12);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-sidebar-toggle:focus-visible{
+  outline:none;
+  border-color:var(--accent);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-sidebar-toggle:active{
+  transform:scale(.98);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-command-panel{
+  position:relative;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-command-kicker{
+  margin:0 0 4px;
+  display:inline-flex;
+  align-self:flex-start;
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  background:rgba(255,255,255,.02);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-command-title{
+  margin:0 0 10px;
+  color:var(--text);
+  font-size:1.4rem;
+  letter-spacing:.01em;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-grid{
+  display:grid;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-item{
+  position:relative;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:11px;
+  color:var(--text);
+  min-height:60px;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-item:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-strong);
+  box-shadow:0 12px 24px rgba(0,0,0,.28);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-item.is-active{
+  border-color:var(--accent);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 10px 20px rgba(0,0,0,.22);
+  background:
+    linear-gradient(130deg, rgba(78,220,243,.14), rgba(78,220,243,.01)),
+    var(--panel);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-icon{
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.03);
+  color:var(--accent-2);
+  font-size:1rem;
+  line-height:1;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-text{
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-main{
+  font-size:1rem;
+  line-height:1.2;
+  letter-spacing:.01em;
+  font-weight:700;
+  color:var(--text);
+  overflow-wrap:anywhere;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-sub{
+  font-size:.79rem;
+  color:var(--muted);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-nav-count{
+  position:absolute;
+  top:12px;
+  right:12px;
+  border-radius:999px;
+  padding:4px 8px 4px 9px;
+  min-width:28px;
+  text-align:center;
+  font-weight:700;
+  font-size:.75rem;
+  background:var(--panel);
+  border:1px solid var(--line);
+  color:var(--accent-2);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-quick-stats{
+  margin-top:12px;
+  display:grid;
+  gap:10px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-stat{
+  display:grid;
+  gap:4px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-stat span{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-stat strong{
+  font-size:1.35rem;
+  color:var(--text);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-command-kicker,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-command-title,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-brand-copy,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-text,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-stat span,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-sub,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-count,
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-quick-stats > .rk-staff-stat:nth-child(3),
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-quick-stats > .rk-staff-stat:nth-child(4){
+  display:none;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-quick-stats{
+  grid-template-columns:1fr;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-item{
+  grid-template-columns:auto auto;
+  justify-items:center;
+  text-align:center;
+  padding:11px 10px;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-icon{
+  width:34px;
+  height:34px;
+  font-size:1.12rem;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-brand{
+  grid-template-columns:1fr;
+  justify-items:center;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-sidebar-toggle{
+  transform:rotate(180deg);
+}
+
+.page-template-page-staff-console .grid-2.rk-staff-dashboard-grid{
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+}
+
+body[class*="page-template-page-staff-"] .page-content-section .card.rk-staff-shell{
+  backdrop-filter:blur(2px);
+  border-radius:16px;
+  border-color:var(--line);
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-bulk-toolbar{
+  display:grid;
+  gap:10px;
+  grid-template-columns:180px 1fr 110px auto;
+  align-items:center;
+  margin:8px 0 14px;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-bulk-select-all{
+  margin:0;
+}
+
+body[class*="page-template-page-staff-"] .rk-staff-card-title-row{
+  display:grid;
+  gap:8px;
+}
+
+@media (max-width: 760px){
+  .rk-staff-toolbar-layout{
+    grid-template-columns:1fr;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar-layout > :not(.rk-staff-toolbar):not(script){
+    grid-column:1;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar{
+    position:static;
+    width:100%;
+    top:auto;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed{
+    width:100%;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-text,
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-stat span,
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-nav-sub{
+    display:block;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-toolbar.is-collapsed .rk-staff-brand-copy{
+    display:grid;
+  }
+
+  body[class*="page-template-page-staff-"] .rk-staff-bulk-toolbar{
+    grid-template-columns:1fr;
+    align-items:stretch;
+  }
 }
