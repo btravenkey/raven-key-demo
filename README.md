@@ -58,3 +58,9 @@ docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWO
 ## Notes
 
 - `make demo-bootstrap` is destructive to local dev volumes and runtime content.
+
+## Legal
+
+- Software and official technical documentation in this repository are licensed under `BUSL-1.1`; see [LICENSE](LICENSE).
+- RavenKey LLC names, logos, and brand assets are not granted under the software license; see [TRADEMARKS.md](TRADEMARKS.md).
+- Demo/editorial/sample content may be subject to separate restrictions; see [CONTENT_LICENSE.md](CONTENT_LICENSE.md).
