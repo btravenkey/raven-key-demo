@@ -3,13 +3,41 @@ services:
     image: caddy:2.8.4
     container_name: ravenkey-caddy-dev
     restart: unless-stopped
-    env_file:
-      - ../.env.dev
+    command:
+      - sh
+      - -c
+      - |
+        cat <<'EOF' >/etc/caddy/Caddyfile
+        {
+          auto_https off
+          admin off
+        }
+        
+        :80 {
+          encode zstd gzip
+          reverse_proxy wordpress:80
+
+          log {
+            output stdout
+            format console
+          }
+        }
+
+        :8091 {
+          encode zstd gzip
+          reverse_proxy omeka:80
+
+          log {
+            output stdout
+            format console
+          }
+        }
+        EOF
+        caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     ports:
       - "${DEV_WORDPRESS_HTTP_PORT:-8090}:80"
       - "${DEV_OMEKA_HTTP_PORT:-8091}:8091"
     volumes:
-      - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
       - caddy_data_dev:/data
       - caddy_config_dev:/config
     depends_on:
@@ -28,8 +56,6 @@ services:
       args:
         WORDPRESS_BASE_IMAGE: ${WORDPRESS_BASE_IMAGE:-wordpress:php8.3-apache}
     restart: unless-stopped
-    env_file:
-      - ../.env.dev
     environment:
       WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST:-wp_db:3306}
       WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
@@ -73,8 +99,6 @@ services:
       context: ..
       dockerfile: docker/omeka/Dockerfile
     restart: unless-stopped
-    env_file:
-      - ../.env.dev
     environment:
       DB_HOST: ${OMEKA_DB_HOST:-omeka_db:3306}
       DB_USER: ${OMEKA_DB_USER}
