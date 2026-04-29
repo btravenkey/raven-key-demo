@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-labelledby="title desc">
-  <title id="title">RavenKey LLC Seal</title>
-  <desc id="desc">RavenKey LLC seal-style logo for institutional use</desc>
+  <title id="title">RavenKey Seal</title>
+  <desc id="desc">RavenKey seal-style logo for institutional use</desc>
   <defs>
     <linearGradient id="rkSealAccent" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0A7F90"/>
@@ -16,7 +16,7 @@
     <path d="M18 50h8m48 0h8m-58-19 6 5m40-5-6 5m-40 33 6-5m40 5-6-5" stroke="#1E354E" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g transform="translate(126 40)">
-    <text x="0" y="34" font-family="'Fraunces', Georgia, serif" font-size="50" font-weight="560" fill="#1D2C40">RavenKey LLC</text>
+    <text x="0" y="34" font-family="'Fraunces', Georgia, serif" font-size="50" font-weight="560" fill="#1D2C40">RavenKey</text>
     <text x="2" y="60" font-family="'Source Sans 3', 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#4F6174" letter-spacing="2">ARCHIVE INSTITUTE</text>
   </g>
 </svg>
