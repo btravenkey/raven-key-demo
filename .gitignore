@@ -18,6 +18,9 @@ service-account*.json
 
 # macOS
 .DS_Store
+**/.DS_Store
+**/.!*
+**/._*
 
 # logs / temp
 *.log
