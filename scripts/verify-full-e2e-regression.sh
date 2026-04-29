@@ -35,6 +35,15 @@ done
 
 failures=0
 declare -a stage_results=()
+RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK:-${CI:-0}}"
+
+STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK,,}"
+if [[ "$STRICT_OMEKA_MEDIA_CHECK" == "1" || "$STRICT_OMEKA_MEDIA_CHECK" == "true" || "$STRICT_OMEKA_MEDIA_CHECK" == "yes" || "$STRICT_OMEKA_MEDIA_CHECK" == "on" ]]; then
+  strict_media_mode="enabled"
+else
+  strict_media_mode="disabled"
+fi
+echo "Media check mode: strict download validation for Omeka media is ${strict_media_mode} (RAVENKEY_STRICT_OMEKA_MEDIA_CHECK=${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK})."
 
 run_stage() {
   local label="$1"
@@ -80,7 +89,7 @@ run_stage \
 run_stage \
   "Browser E2E verification (Playwright)" \
   env \
-    RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK:-${CI:-0}}" \
+    RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="$RAVENKEY_STRICT_OMEKA_MEDIA_CHECK" \
     RAVENKEY_ENV_FILE="$ENV_FILE" \
     npm run test:e2e
 
