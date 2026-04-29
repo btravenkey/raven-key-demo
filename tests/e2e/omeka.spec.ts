@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { OMEKA_SITE_SLUG, OMEKA_URL, WP_URL } from './utils/env';
+import { OMEKA_SITE_SLUG, OMEKA_URL, STRICT_OMEKA_MEDIA_CHECK, WP_URL } from './utils/env';
 
 test.describe('Omeka archive behavior', () => {
   test('archive pages load and portal links point to localhost wordpress', async ({ page, request }) => {
@@ -88,10 +88,13 @@ test.describe('Omeka archive behavior', () => {
       )
     ).filter((status) => status >= 200 && status < 300).length;
 
-    if (reachableMediaCount === 0) {
+    if (reachableMediaCount === 0 && !STRICT_OMEKA_MEDIA_CHECK) {
       test.skip(true, 'No media files are currently downloadable from /files/original; skipping hard assertion for this snapshot.');
     }
 
-    expect(reachableMediaCount, 'Expected at least one media file to be downloadable').toBeGreaterThan(0);
+    expect(
+      reachableMediaCount,
+      `Expected at least one media file to be downloadable${STRICT_OMEKA_MEDIA_CHECK ? ' in strict mode' : ''}`
+    ).toBeGreaterThan(0);
   });
 });

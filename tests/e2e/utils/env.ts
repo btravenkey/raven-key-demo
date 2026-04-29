@@ -5,6 +5,14 @@ dotenv.config({ path: process.env.RAVENKEY_ENV_FILE || '.env.dev' });
 export const WP_URL = (process.env.WORDPRESS_PUBLIC_URL || 'http://localhost:8090').replace(/\/$/, '');
 export const OMEKA_URL = (process.env.OMEKA_PUBLIC_URL || 'http://localhost:8091').replace(/\/$/, '');
 export const OMEKA_SITE_SLUG = (process.env.OMEKA_SITE_SLUG || 'archive').replace(/^\//, '').replace(/\/$/, '');
+const parseBoolean = (value?: string): boolean => {
+  if (!value) {
+    return false;
+  }
+  return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
+};
+
+export const STRICT_OMEKA_MEDIA_CHECK = parseBoolean(process.env.RAVENKEY_STRICT_OMEKA_MEDIA_CHECK) || parseBoolean(process.env.CI);
 
 export const PROD_HOST_PATTERNS = [
   'www.ravenkey.org',
