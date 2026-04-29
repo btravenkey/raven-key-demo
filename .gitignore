@@ -39,6 +39,3 @@ docker-compose.override.yml
 # Tests and Playwrite
 test-results/
 playwright-report/
-
-# Local-only private operations assets
-
