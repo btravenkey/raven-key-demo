@@ -4,16 +4,22 @@ get_header();
 $can_access = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $rest_nonce = wp_create_nonce('wp_rest');
 ?>
-<main class="rk-staff-workspace-page">
-  <section class="section page-content-section rk-staff-workspace-section">
-    <div class="wrap rk-staff-command-shell">
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="kicker">Staff Workflow</span>
+      <h1>Archive review</h1>
+      <p>Approve unpublished archive items directly from the portal.</p>
+    </div>
+  </section>
+  <section class="section page-content-section">
+    <div class="wrap">
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>
       <?php else: ?>
       <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
       <?php ravenkey_render_staff_console_toolbar('staff-archive-review'); ?>
       <?php endif; ?>
-      <div class="rk-staff-command-content">
       <div class="card rk-staff-shell">
         <div class="rk-staff-shell-head">
           <h3>Pending archive items</h3>
@@ -22,7 +28,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
         <div id="rk-archive-review-list" class="rk-staff-shell">
           <div class="rk-staff-card"><p>Loading queue...</p></div>
         </div>
-      </div>
       </div>
       <?php endif; ?>
     </div>

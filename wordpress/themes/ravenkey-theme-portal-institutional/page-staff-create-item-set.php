@@ -4,16 +4,22 @@ get_header();
 $can_access = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $rest_nonce = wp_create_nonce('wp_rest');
 ?>
-<main class="rk-staff-workspace-page">
-  <section class="section page-content-section rk-staff-workspace-section">
-    <div class="wrap rk-staff-command-shell">
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="kicker">Staff Workflow</span>
+      <h1>Create archive collection</h1>
+      <p>Create archive collections from the portal.</p>
+    </div>
+  </section>
+  <section class="section page-content-section">
+    <div class="wrap">
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>
       <?php else: ?>
       <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
       <?php ravenkey_render_staff_console_toolbar('staff-create-item-set'); ?>
       <?php endif; ?>
-      <div class="rk-staff-command-content">
       <div class="card rk-staff-shell">
         <div class="rk-staff-shell-head">
           <h3>New collection</h3>
@@ -61,7 +67,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
           <p id="rk-create-item-set-modal-body"></p>
           <div class="cta-row" id="rk-create-item-set-modal-actions"></div>
         </div>
-      </div>
       </div>
       <?php endif; ?>
     </div>

@@ -35,9 +35,16 @@ if ($archive_admin_base !== '') {
     ];
 }
 ?>
-<main class="rk-staff-workspace-page">
-  <section class="section page-content-section rk-staff-workspace-section">
-    <div class="wrap rk-staff-command-shell">
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="kicker">Staff Workflow</span>
+      <h1>Settings</h1>
+      <p>Unified settings control plane for RavenKey portal and archive administration.</p>
+    </div>
+  </section>
+  <section class="section page-content-section">
+    <div class="wrap">
       <?php if (!$can_access_staff): ?>
       <div class="card my-submissions-card">
         <h3>Staff access required</h3>
@@ -53,7 +60,7 @@ if ($archive_admin_base !== '') {
       <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
       <?php ravenkey_render_staff_console_toolbar('staff-settings'); ?>
       <?php endif; ?>
-      <div class="rk-staff-command-content">
+
       <div class="grid-2">
         <div class="card rk-staff-shell">
           <div class="rk-staff-shell-head">
@@ -82,7 +89,6 @@ if ($archive_admin_base !== '') {
           <p>Archive admin URL is not configured yet.</p>
           <?php endif; ?>
         </div>
-      </div>
       </div>
       <?php endif; ?>
     </div>
