@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ravenkey-public-boundaries
+        name: RavenKey public boundary scan
+        entry: scripts/verify-public-boundaries.sh
+        language: script
+        pass_filenames: false

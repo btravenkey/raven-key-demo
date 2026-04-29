@@ -98,6 +98,11 @@ docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWO
   make verify-public-boundaries
   ```
 
+  Optional local pre-commit integration:
+  ```bash
+  pre-commit install
+  ```
+
 ## Legal
 
 - Software and official technical documentation in this repository are licensed under `BUSL-1.1`; see [LICENSE](LICENSE).
