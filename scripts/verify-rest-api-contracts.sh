@@ -93,6 +93,7 @@ $requiredRouteFragments = [
     '/ravenkey/v1/mobile-review-items',
     '/ravenkey/v1/staff/archive-item-sets',
     '/ravenkey/v1/staff/archive-items',
+    '/ravenkey/v1/staff/archive-item-identifier-preview',
     '/ravenkey/v1/staff/archive-resource-templates',
     '/ravenkey/v1/staff/archive-resource-classes',
     '/ravenkey/v1/purge-cache',
@@ -183,6 +184,16 @@ rk_assert(rk_error_code($staffSetValidationData) === 'rab_staff_item_set_title_r
 [$staffItemValidationStatus, $staffItemValidationData] = rk_dispatch('POST', '/ravenkey/v1/staff/archive-items', []);
 rk_assert($staffItemValidationStatus === 400, 'Staff create item validation status changed.', ['status' => $staffItemValidationStatus, 'data' => $staffItemValidationData]);
 rk_assert(rk_error_code($staffItemValidationData) === 'rab_staff_item_title_required', 'Staff create item validation code changed.', ['data' => $staffItemValidationData]);
+
+[$identifierPreviewStatus, $identifierPreviewData] = rk_dispatch('GET', '/ravenkey/v1/staff/archive-item-identifier-preview', [
+    'type' => 'Photograph',
+    'community' => 'Nulato',
+]);
+rk_assert($identifierPreviewStatus === 200, 'Staff identifier preview status changed.', ['status' => $identifierPreviewStatus, 'data' => $identifierPreviewData]);
+rk_assert(is_array($identifierPreviewData), 'Staff identifier preview payload changed.', ['data' => $identifierPreviewData]);
+$identifierPreviewValue = trim((string) ($identifierPreviewData['identifier'] ?? ''));
+rk_assert($identifierPreviewValue !== '', 'Staff identifier preview missing identifier value.', ['data' => $identifierPreviewData]);
+rk_assert(strpos($identifierPreviewValue, 'RKI-IMG-') === 0, 'Staff identifier preview prefix mismatch for Photograph type.', ['identifier' => $identifierPreviewValue]);
 
 [$purgeStatus, $purgeData] = rk_dispatch('POST', '/ravenkey/v1/purge-cache', []);
 rk_assert($purgeStatus === 200, 'Purge-cache endpoint failed for admin.', ['status' => $purgeStatus, 'data' => $purgeData]);

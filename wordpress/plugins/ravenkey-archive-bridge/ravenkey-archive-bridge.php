@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Ravenkey Archive Bridge
- * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Omeka S archive API.
+ * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Archive archive API.
  * Version: 0.1.0
  * Author: Ravenkey
  */
@@ -230,9 +230,9 @@ final class Ravenkey_Archive_Bridge {
 
         add_settings_section(
             'ravenkey_archive_bridge_main',
-            'Omeka API Settings',
+            'Archive API Settings',
             function (): void {
-                echo '<p>Configure the Omeka S archive connection and mobile API behavior used by the Ravenkey portal.</p>';
+                echo '<p>Configure the Archive archive connection and mobile API behavior used by the Ravenkey portal.</p>';
             },
             'ravenkey-archive-bridge'
         );
@@ -394,7 +394,7 @@ final class Ravenkey_Archive_Bridge {
             'permission_callback' => '__return_true',
         ]);
 
-        // #1 Unified Search: query both WordPress pages/villages AND Omeka items
+        // #1 Unified Search: query both WordPress pages/villages AND Archive items
         register_rest_route('ravenkey/v1', '/search', [
             'methods' => 'GET',
             'callback' => [$this, 'handle_unified_search'],
@@ -453,6 +453,12 @@ final class Ravenkey_Archive_Bridge {
             'permission_callback' => [$this, 'verify_staff_archive_permission'],
         ]);
 
+        register_rest_route('ravenkey/v1', '/staff/archive-item-identifier-preview', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_item_identifier_preview'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
         register_rest_route('ravenkey/v1', '/staff/archive-resource-templates', [
             'methods' => 'GET',
             'callback' => [$this, 'handle_staff_archive_resource_templates'],
@@ -465,7 +471,7 @@ final class Ravenkey_Archive_Bridge {
             'permission_callback' => [$this, 'verify_staff_archive_permission'],
         ]);
 
-        // #4 Cache Invalidation: Omeka webhook or admin can call this to purge transient cache
+        // #4 Cache Invalidation: Archive webhook or admin can call this to purge transient cache
         register_rest_route('ravenkey/v1', '/purge-cache', [
             'methods' => 'POST',
             'callback' => [$this, 'handle_purge_cache'],
@@ -474,7 +480,7 @@ final class Ravenkey_Archive_Bridge {
     }
 
     /**
-     * #1 Unified Search handler — queries WordPress (pages, villages) and Omeka resources.
+     * #1 Unified Search handler — queries WordPress (pages, villages) and Archive resources.
      * Supports scope=archive for archive-only results.
      */
     public function handle_unified_search(WP_REST_Request $request) {
@@ -519,7 +525,7 @@ final class Ravenkey_Archive_Bridge {
             wp_reset_postdata();
         }
 
-        // Search Omeka item sets (collections)
+        // Search Archive item sets (collections)
         $omeka_item_sets = $this->request('item_sets', [
             'fulltext_search' => $q,
             'per_page'        => $limit,
@@ -545,7 +551,7 @@ final class Ravenkey_Archive_Bridge {
             }
         }
 
-        // Search Omeka items via the archive API
+        // Search Archive items via the archive API
         $omeka_items = $this->request('items', [
             'fulltext_search' => $q,
             'per_page'        => $limit,
@@ -772,7 +778,7 @@ final class Ravenkey_Archive_Bridge {
             $type
         );
         if ($identifier === '') {
-            $identifier = $this->generate_archive_identifier($identifierPrefix);
+            $identifier = $this->generate_archive_identifier($identifierPrefix, $community, $date);
         }
 
         $propertyIds = $this->get_archive_property_ids();
@@ -838,6 +844,26 @@ final class Ravenkey_Archive_Bridge {
         return rest_ensure_response([
             'ok' => true,
             'item' => $this->normalize_archive_resource_detail($created, 'item'),
+        ]);
+    }
+
+    public function handle_staff_archive_item_identifier_preview(WP_REST_Request $request) {
+        $community = trim((string) $request->get_param('community'));
+        $type = trim((string) $request->get_param('type'));
+        $date = trim((string) $request->get_param('date'));
+        $resourceClassId = (int) $request->get_param('resource_class_id');
+
+        $classContext = $this->resolve_resource_class_context($resourceClassId);
+        $identifierPrefix = $this->resolve_identifier_prefix(
+            $classContext['term'],
+            $classContext['label'],
+            $type
+        );
+
+        return rest_ensure_response([
+            'ok' => true,
+            'prefix' => $identifierPrefix,
+            'identifier' => $this->generate_archive_identifier($identifierPrefix, $community, $date),
         ]);
     }
 
@@ -2596,19 +2622,51 @@ final class Ravenkey_Archive_Bridge {
         }
     }
 
-    private function generate_archive_identifier(string $prefix = 'GEN'): string {
+    private function generate_archive_identifier(string $prefix = 'GEN', string $community = '', string $date = ''): string {
         $normalizedPrefix = strtoupper(preg_replace('/[^A-Za-z]/', '', $prefix) ?: 'GEN');
         $normalizedPrefix = substr($normalizedPrefix, 0, 3);
         if (strlen($normalizedPrefix) < 3) {
             $normalizedPrefix = str_pad($normalizedPrefix, 3, 'X');
         }
 
+        $communityCode = $this->normalize_identifier_segment($community, 3, 'COM');
+        $dateToken = preg_replace('/[^0-9]/', '', $date);
+        if (strlen($dateToken) === 4) {
+            $dateToken .= '0101000000';
+        } elseif (strlen($dateToken) === 8) {
+            $dateToken .= '000000';
+        } elseif (strlen($dateToken) === 10) {
+            $dateToken .= '0000';
+        } elseif (strlen($dateToken) === 12) {
+            $dateToken .= '00';
+        }
+        if (strlen($dateToken) < 14) {
+            $dateToken = gmdate('YmdHis');
+        } else {
+            $dateToken = substr($dateToken, 0, 14);
+        }
+
         return sprintf(
-            'RKI-%s-%s-%04d',
+            'RKI-%s-%s-%s-%04d',
             $normalizedPrefix,
-            gmdate('YmdHis'),
+            $communityCode,
+            $dateToken,
             wp_rand(0, 9999)
         );
+    }
+
+    private function normalize_identifier_segment(string $value, int $length, string $fallback): string {
+        $segment = strtoupper(trim(preg_replace('/[^A-Za-z0-9]+/', '', $value)));
+        if ($segment === '') {
+            $segment = strtoupper($fallback);
+        }
+        if (strlen($segment) > $length) {
+            $segment = substr($segment, 0, $length);
+        }
+        if (strlen($segment) < $length) {
+            $segment = str_pad($segment, $length, 'X');
+        }
+        return $segment;
     }
 
     private function resolve_resource_class_context(int $resourceClassId): array {
@@ -2664,6 +2722,8 @@ final class Ravenkey_Archive_Bridge {
             'RK-CLASS-' . strtoupper($identifierPrefix),
             'CISA-BASIC',
             'NARA-DIGITAL',
+            'CISA-CONTROL-GOVERNANCE',
+            'NARA-METADATA-CORE',
             'RK-HANDLING-' . ($isPublic ? 'PUBLIC' : 'RESTRICTED'),
             'RK-YEAR-' . gmdate('Y'),
         ];

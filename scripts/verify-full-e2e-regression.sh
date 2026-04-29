@@ -70,6 +70,10 @@ run_stage \
   ./scripts/verify-deployment-profile.sh --env-file "$ENV_FILE"
 
 run_stage \
+  "Theme integration validation (WordPress + wp-admin + Archive + admin surfaces)" \
+  ./scripts/verify-theme-integration.sh --env-file "$ENV_FILE"
+
+run_stage \
   "REST/API contract verification" \
   ./scripts/verify-rest-api-contracts.sh
 

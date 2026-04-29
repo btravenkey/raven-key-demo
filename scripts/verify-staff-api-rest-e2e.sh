@@ -120,6 +120,9 @@ if ($createdIdentifier !== (string) $createdItemId && strpos($createdIdentifier,
 if (strpos($createdIdentifier, 'RKI-IMG-') !== 0) {
     rk_fail('Create-item structured identifier prefix mismatch for photograph type.', ['identifier' => $createdIdentifier]);
 }
+if (!preg_match('/^RKI-[A-Z]{3}-[A-Z0-9]{3}-[0-9]{14}-[0-9]{4}$/', $createdIdentifier)) {
+    rk_fail('Create-item identifier structured format mismatch.', ['identifier' => $createdIdentifier]);
+}
 
 [$searchStatus, $searchData] = rk_dispatch('GET', '/ravenkey/v1/search', [
     'q' => 'Nulato',

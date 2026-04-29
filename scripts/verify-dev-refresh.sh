@@ -306,7 +306,7 @@ check_portal_footer_links_from_omeka() {
 
   archive_html="$(curl -sS "${OMEKA_PUBLIC_URL%/}${probe_path}" || true)"
   if [[ -z "$archive_html" ]]; then
-    echo "FAIL: Could not fetch Omeka archive page for footer-link validation (${probe_path})."
+    echo "FAIL: Could not fetch Archive archive page for footer-link validation (${probe_path})."
     failures=$((failures + 1))
     return 0
   fi
@@ -326,10 +326,10 @@ check_portal_footer_links_from_omeka() {
   local link
   for link in "${expected_links[@]}"; do
     if printf '%s' "$archive_html" | grep -Fq "$link"; then
-      echo "PASS: Omeka footer contains portal link ${link}"
-      check_required_http "Omeka footer portal target ${link}" "$link"
+      echo "PASS: Archive footer contains portal link ${link}"
+      check_required_http "Archive footer portal target ${link}" "$link"
     else
-      echo "FAIL: Omeka footer missing portal link ${link}"
+      echo "FAIL: Archive footer missing portal link ${link}"
       failures=$((failures + 1))
     fi
   done
@@ -343,12 +343,12 @@ check_omeka_theme_consistency() {
   redirect_code="$(curl -sS -o /dev/null -w '%{http_code}' "$site_root" || true)"
   redirect_url="$(curl -sS -o /dev/null -w '%{redirect_url}' "$site_root" || true)"
   if [[ "$redirect_code" == "302" && "$redirect_url" == "$expected_redirect" ]]; then
-    echo "PASS: Omeka site root redirects to portal archive (${expected_redirect})"
+    echo "PASS: Archive site root redirects to portal archive (${expected_redirect})"
   elif [[ "$redirect_code" == "200" ]]; then
     local root_html root_marker root_has_missing
     root_html="$(curl -sS "$site_root" || true)"
     if [[ -z "$root_html" ]]; then
-      echo "FAIL: Omeka site root returned 200 but no body (${site_root})"
+      echo "FAIL: Archive site root returned 200 but no body (${site_root})"
       failures=$((failures + 1))
     else
       root_has_missing=0
@@ -360,18 +360,18 @@ check_omeka_theme_consistency() {
       do
         if ! printf '%s' "$root_html" | grep -Fq "$root_marker"; then
           root_has_missing=1
-          echo "FAIL: Omeka site root missing marker (${root_marker})"
+          echo "FAIL: Archive site root missing marker (${root_marker})"
         fi
       done
 
       if (( root_has_missing == 0 )); then
-        echo "PASS: Omeka site root renders integrated archive theme shell"
+        echo "PASS: Archive site root renders integrated archive theme shell"
       else
         failures=$((failures + 1))
       fi
     fi
   else
-    echo "FAIL: Omeka site root redirect mismatch (code=${redirect_code} redirect=${redirect_url:-none})"
+    echo "FAIL: Archive site root redirect mismatch (code=${redirect_code} redirect=${redirect_url:-none})"
     failures=$((failures + 1))
   fi
 
@@ -395,14 +395,13 @@ check_omeka_theme_consistency() {
     "ravenkey-archive-theme"
     "<header class=\"site-header\">"
     "footer-title\">Ravenkey"
-    "${WORDPRESS_PUBLIC_URL%/}/archive/"
   )
 
   for route in "${routes[@]}"; do
     url="${OMEKA_PUBLIC_URL%/}${route}"
     html="$(curl -sS "$url" || true)"
     if [[ -z "$html" ]]; then
-      echo "FAIL: Omeka theme check could not fetch ${url}"
+      echo "FAIL: Archive theme check could not fetch ${url}"
       failures=$((failures + 1))
       continue
     fi
@@ -411,12 +410,12 @@ check_omeka_theme_consistency() {
     for marker in "${markers[@]}"; do
       if ! printf '%s' "$html" | grep -Fq "$marker"; then
         has_missing=1
-        echo "FAIL: Omeka route ${route} missing theme marker (${marker})"
+        echo "FAIL: Archive route ${route} missing theme marker (${marker})"
       fi
     done
 
     if (( has_missing == 0 )); then
-      echo "PASS: Omeka route ${route} uses archive theme shell"
+      echo "PASS: Archive route ${route} uses archive theme shell"
     else
       failures=$((failures + 1))
     fi
@@ -427,14 +426,14 @@ check_omeka_admin_portal_integration() {
   local module_state
   module_state="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT is_active FROM module WHERE id='RavenkeyAdminPortal' LIMIT 1;\" '${OMEKA_DB_NAME}'" 2>/dev/null | tr -d '[:space:]' || true)"
   if [[ "$module_state" == "1" ]]; then
-    echo "PASS: Omeka RavenkeyAdminPortal module is active"
+    echo "PASS: Archive RavenkeyAdminPortal module is active"
   else
-    echo "FAIL: Omeka RavenkeyAdminPortal module is not active"
+    echo "FAIL: Archive RavenkeyAdminPortal module is not active"
     failures=$((failures + 1))
   fi
 
-  check_required_http "Omeka admin portal CSS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/css/ravenkey-admin-portal.css"
-  check_required_http "Omeka admin portal JS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/js/ravenkey-admin-portal.js"
+  check_required_http "Archive admin portal CSS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/css/ravenkey-admin-portal.css"
+  check_required_http "Archive admin portal JS asset" "${OMEKA_PUBLIC_URL%/}/modules/RavenkeyAdminPortal/asset/js/ravenkey-admin-portal.js"
 }
 
 # Container and DB checks
@@ -448,16 +447,16 @@ for c in ravenkey-wordpress-dev ravenkey-omeka-dev ravenkey-wp-db-dev ravenkey-o
 done
 
 wait_http_ready "WordPress home warmup" "$WORDPRESS_PUBLIC_URL/" 40 2 || true
-wait_http_ready "Omeka home warmup" "$OMEKA_PUBLIC_URL/" 40 2 || true
+wait_http_ready "Archive home warmup" "$OMEKA_PUBLIC_URL/" 40 2 || true
 
 check_http "WordPress home" "$WORDPRESS_PUBLIC_URL/"
-check_http "Omeka home" "$OMEKA_PUBLIC_URL/"
+check_http "Archive home" "$OMEKA_PUBLIC_URL/"
 check_required_http "WordPress login" "${WORDPRESS_PUBLIC_URL%/}/wp-login.php"
 check_required_http "WordPress admin" "${WORDPRESS_PUBLIC_URL%/}/wp-admin/"
 check_required_http "WordPress REST API" "${WORDPRESS_PUBLIC_URL%/}/wp-json/"
-check_required_http "Omeka login" "${OMEKA_PUBLIC_URL%/}/login"
-check_required_http "Omeka admin" "${OMEKA_PUBLIC_URL%/}/admin"
-check_required_http "Omeka API items" "${OMEKA_PUBLIC_URL%/}/api/items?per_page=1"
+check_required_http "Archive login" "${OMEKA_PUBLIC_URL%/}/login"
+check_required_http "Archive admin" "${OMEKA_PUBLIC_URL%/}/admin"
+check_required_http "Archive API items" "${OMEKA_PUBLIC_URL%/}/api/items?per_page=1"
 for p in ${VERIFY_WORDPRESS_PATHS:-/archive/ /archive-item-sets/ /archive-items/}; do
   check_optional_http "WordPress content path $p" "${WORDPRESS_PUBLIC_URL%/}${p}"
 done
@@ -502,7 +501,7 @@ if [[ -n "$bridge_json" ]] && command -v jq >/dev/null 2>&1; then
   echo "INFO: Bridge internal URL: ${bridge_internal_url:-<empty>}"
 
   if [[ "$bridge_public_url" == "$OMEKA_PUBLIC_URL" ]]; then
-    echo "PASS: Bridge public API URL matches local browser Omeka URL"
+    echo "PASS: Bridge public API URL matches local browser Archive URL"
   elif [[ -z "$bridge_public_url" ]]; then
     echo "WARN: Bridge public API URL option is empty; runtime env override should provide ${OMEKA_PUBLIC_URL}"
   else
@@ -511,7 +510,7 @@ if [[ -n "$bridge_json" ]] && command -v jq >/dev/null 2>&1; then
   fi
 
   if [[ "$bridge_internal_url" == "$OMEKA_INTERNAL_URL" ]]; then
-    echo "PASS: Bridge internal API URL matches container Omeka URL"
+    echo "PASS: Bridge internal API URL matches container Archive URL"
   elif [[ -z "$bridge_internal_url" ]]; then
     echo "WARN: Bridge internal API URL option is empty; runtime env override should provide ${OMEKA_INTERNAL_URL}"
   else
@@ -530,9 +529,9 @@ for n in $(seq 1 30); do
   sleep 2
 done
 if [[ "$internal_code" =~ ^(200|301|302|303|307|308)$ ]]; then
-  echo "PASS: WordPress container can reach Omeka internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
+  echo "PASS: WordPress container can reach Archive internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
 else
-  echo "FAIL: WordPress container cannot reach Omeka internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
+  echo "FAIL: WordPress container cannot reach Archive internal API (${OMEKA_INTERNAL_URL%/}/api/sites => $internal_code)"
   failures=$((failures + 1))
 fi
 
@@ -552,9 +551,9 @@ fi
 
 omeka_site_count="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM site;\" '${OMEKA_DB_NAME}'" 2>/dev/null || echo 0)"
 if [[ "$omeka_site_count" =~ ^[0-9]+$ ]] && (( omeka_site_count > 0 )); then
-  echo "PASS: Omeka site records present ($omeka_site_count)"
+  echo "PASS: Archive site records present ($omeka_site_count)"
 else
-  echo "FAIL: Omeka site records missing"
+  echo "FAIL: Archive site records missing"
   failures=$((failures + 1))
 fi
 
@@ -576,13 +575,13 @@ if [[ -n "$media_rows" ]]; then
   done <<< "$media_rows"
 
   if (( media_missing == 0 )); then
-    echo "PASS: Omeka media files present ($media_total/$media_total)"
+    echo "PASS: Archive media files present ($media_total/$media_total)"
   else
-    echo "FAIL: Omeka media files missing ($media_missing/$media_total)"
+    echo "FAIL: Archive media files missing ($media_missing/$media_total)"
     failures=$((failures + 1))
   fi
 else
-  echo "WARN: Could not evaluate Omeka media file integrity."
+  echo "WARN: Could not evaluate Archive media file integrity."
 fi
 
 wp_post_count="$(docker exec ravenkey-wp-db-dev sh -lc "mysql -uroot -p'${WORDPRESS_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM wp_posts WHERE post_status IN ('publish','private');\" '${WORDPRESS_DB_NAME}'" 2>/dev/null || echo 0)"
@@ -595,17 +594,17 @@ fi
 
 omeka_item_count="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM item;\" '${OMEKA_DB_NAME}'" 2>/dev/null || echo 0)"
 if [[ "$omeka_item_count" =~ ^[0-9]+$ ]] && (( omeka_item_count >= 3 )); then
-  echo "PASS: Omeka item volume looks restored ($omeka_item_count items)"
+  echo "PASS: Archive item volume looks restored ($omeka_item_count items)"
 else
-  echo "FAIL: Omeka item volume too low ($omeka_item_count items)"
+  echo "FAIL: Archive item volume too low ($omeka_item_count items)"
   failures=$((failures + 1))
 fi
 
 omeka_media_count="$(docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' -N -e \"SELECT COUNT(*) FROM media;\" '${OMEKA_DB_NAME}'" 2>/dev/null || echo 0)"
 if [[ "$omeka_media_count" =~ ^[0-9]+$ ]] && (( omeka_media_count >= 1 )); then
-  echo "PASS: Omeka media rows present ($omeka_media_count media rows)"
+  echo "PASS: Archive media rows present ($omeka_media_count media rows)"
 else
-  echo "FAIL: Omeka media rows too low ($omeka_media_count media rows)"
+  echo "FAIL: Archive media rows too low ($omeka_media_count media rows)"
   failures=$((failures + 1))
 fi
 
@@ -619,9 +618,9 @@ fi
 
 omeka_file_count="$(find omeka/files -type f | wc -l | tr -d ' ')"
 if [[ "$omeka_file_count" =~ ^[0-9]+$ ]] && (( omeka_file_count >= 5 )); then
-  echo "PASS: Omeka files restored ($omeka_file_count files)"
+  echo "PASS: Archive files restored ($omeka_file_count files)"
 else
-  echo "FAIL: Omeka files look incomplete ($omeka_file_count files)"
+  echo "FAIL: Archive files look incomplete ($omeka_file_count files)"
   failures=$((failures + 1))
 fi
 

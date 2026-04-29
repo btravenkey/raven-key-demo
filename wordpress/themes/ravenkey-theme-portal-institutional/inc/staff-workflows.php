@@ -60,19 +60,32 @@ function ravenkey_staff_redirect_with_message(string $basePath, string $status, 
     exit;
 }
 
+function ravenkey_staff_submissions_redirect_with_message(string $status, string $message, bool $include_resolved = false): void {
+    $args = [
+        'staff_status' => $status,
+        'staff_message' => $message,
+    ];
+    if ($include_resolved) {
+        $args['include_resolved'] = '1';
+    }
+    wp_safe_redirect(add_query_arg($args, home_url('/staff-review-submissions/')));
+    exit;
+}
+
 function ravenkey_staff_handle_submission_update(): void {
+    $include_resolved = !empty($_POST['include_resolved']);
     if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {
-        ravenkey_staff_redirect_with_message('/staff-review-submissions/', 'error', 'Staff access required.');
+        ravenkey_staff_submissions_redirect_with_message('error', 'Staff access required.', $include_resolved);
     }
     if (!wp_verify_nonce((string) ($_POST['rk_staff_submission_nonce'] ?? ''), 'rk_staff_submission_update')) {
-        ravenkey_staff_redirect_with_message('/staff-review-submissions/', 'error', 'Security check failed.');
+        ravenkey_staff_submissions_redirect_with_message('error', 'Security check failed.', $include_resolved);
     }
 
     $submission_id = (int) ($_POST['submission_id'] ?? 0);
     $submission_type = function_exists('ravenkey_submission_cpt') ? ravenkey_submission_cpt() : 'ravenkey_submission';
     $post = get_post($submission_id);
     if (!$post instanceof WP_Post || $post->post_type !== $submission_type) {
-        ravenkey_staff_redirect_with_message('/staff-review-submissions/', 'error', 'Submission not found.');
+        ravenkey_staff_submissions_redirect_with_message('error', 'Submission not found.', $include_resolved);
     }
 
     $allowed = array_keys(function_exists('ravenkey_submission_statuses') ? ravenkey_submission_statuses() : []);
@@ -85,9 +98,138 @@ function ravenkey_staff_handle_submission_update(): void {
         'post_status' => $status,
     ]);
 
-    ravenkey_staff_redirect_with_message('/staff-review-submissions/', 'success', 'Submission updated.');
+    ravenkey_staff_submissions_redirect_with_message('success', 'Submission updated.', $include_resolved);
 }
 add_action('admin_post_rk_staff_submission_update', 'ravenkey_staff_handle_submission_update');
+
+function ravenkey_staff_handle_submission_bulk_update(): void {
+    $include_resolved = !empty($_POST['include_resolved']);
+    if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {
+        ravenkey_staff_submissions_redirect_with_message('error', 'Staff access required.', $include_resolved);
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_submission_bulk_nonce'] ?? ''), 'rk_staff_submission_bulk_update')) {
+        ravenkey_staff_submissions_redirect_with_message('error', 'Security check failed.', $include_resolved);
+    }
+
+    $bulk_action = sanitize_key((string) ($_POST['bulk_action'] ?? ''));
+    if ($bulk_action === '') {
+        ravenkey_staff_submissions_redirect_with_message('error', 'Choose a bulk action first.', $include_resolved);
+    }
+
+    $submission_type = function_exists('ravenkey_submission_cpt') ? ravenkey_submission_cpt() : 'ravenkey_submission';
+    $allowed_bulk_actions = ['delete', 'delete_all_current_view'];
+    if (!in_array($bulk_action, $allowed_bulk_actions, true)) {
+        ravenkey_staff_submissions_redirect_with_message('error', 'Unsupported bulk action.', $include_resolved);
+    }
+
+    $deleted = 0;
+    $skipped = 0;
+    $cache_invalidation_suspended = false;
+    if (function_exists('wp_suspend_cache_invalidation')) {
+        wp_suspend_cache_invalidation(true);
+        $cache_invalidation_suspended = true;
+    }
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(0);
+    }
+    ignore_user_abort(true);
+
+    if ($bulk_action === 'delete') {
+        $raw_ids = isset($_POST['submission_ids']) && is_array($_POST['submission_ids']) ? $_POST['submission_ids'] : [];
+        $submission_ids = array_values(array_unique(array_filter(array_map('intval', $raw_ids), static function (int $value): bool {
+            return $value > 0;
+        })));
+        if (empty($submission_ids)) {
+            if ($cache_invalidation_suspended && function_exists('wp_suspend_cache_invalidation')) {
+                wp_suspend_cache_invalidation(false);
+            }
+            ravenkey_staff_submissions_redirect_with_message('error', 'Select at least one submission.', $include_resolved);
+        }
+
+        foreach ($submission_ids as $submission_id) {
+            $post = get_post($submission_id);
+            if (!$post instanceof WP_Post || $post->post_type !== $submission_type) {
+                $skipped++;
+                continue;
+            }
+            if (!current_user_can('delete_post', $submission_id)) {
+                $skipped++;
+                continue;
+            }
+            if (wp_delete_post($submission_id, true) instanceof WP_Post) {
+                $deleted++;
+                continue;
+            }
+            $skipped++;
+        }
+    } else {
+        $statuses = function_exists('ravenkey_submission_statuses') ? ravenkey_submission_statuses() : [];
+        $queue_statuses = $include_resolved ? array_keys($statuses) : ['pending_review', 'needs_followup'];
+        $queue_statuses = array_values(array_filter(array_map('sanitize_key', $queue_statuses)));
+        $max_rounds = 20;
+        $round = 0;
+
+        while ($round < $max_rounds) {
+            $round++;
+            $ids = get_posts([
+                'post_type' => $submission_type,
+                'post_status' => $queue_statuses,
+                'posts_per_page' => 200,
+                'orderby' => 'date',
+                'order' => 'DESC',
+                'fields' => 'ids',
+                'suppress_filters' => true,
+                'no_found_rows' => true,
+            ]);
+            if (empty($ids)) {
+                break;
+            }
+
+            foreach ($ids as $submission_id) {
+                $submission_id = (int) $submission_id;
+                if ($submission_id < 1 || !current_user_can('delete_post', $submission_id)) {
+                    $skipped++;
+                    continue;
+                }
+                if (wp_delete_post($submission_id, true) instanceof WP_Post) {
+                    $deleted++;
+                    continue;
+                }
+                $skipped++;
+            }
+        }
+    }
+
+    if ($cache_invalidation_suspended && function_exists('wp_suspend_cache_invalidation')) {
+        wp_suspend_cache_invalidation(false);
+    }
+
+    if ($deleted > 0) {
+        $message = sprintf('Deleted %d submission%s.', $deleted, $deleted === 1 ? '' : 's');
+        if ($skipped > 0) {
+            $message .= sprintf(' Skipped %d.', $skipped);
+        }
+        if ($bulk_action === 'delete_all_current_view') {
+            $statuses = function_exists('ravenkey_submission_statuses') ? ravenkey_submission_statuses() : [];
+            $queue_statuses = $include_resolved ? array_keys($statuses) : ['pending_review', 'needs_followup'];
+            $remaining_query = new WP_Query([
+                'post_type' => $submission_type,
+                'post_status' => $queue_statuses,
+                'posts_per_page' => 1,
+                'fields' => 'ids',
+                'no_found_rows' => false,
+            ]);
+            $remaining = (int) $remaining_query->found_posts;
+            if ($remaining > 0) {
+                $message .= sprintf(' %d still remaining; run "Delete all in this view" again.', $remaining);
+            }
+        }
+        ravenkey_staff_submissions_redirect_with_message('success', $message, $include_resolved);
+    }
+
+    ravenkey_staff_submissions_redirect_with_message('error', 'No submissions were deleted.', $include_resolved);
+}
+add_action('admin_post_rk_staff_submission_bulk_update', 'ravenkey_staff_handle_submission_bulk_update');
 
 function ravenkey_staff_handle_access_request_update(): void {
     if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {

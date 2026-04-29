@@ -31,6 +31,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <div class="field">
               <label for="rk-item-identifier">Item ID <span aria-hidden="true">*</span></label>
               <input id="rk-item-identifier" name="identifier" type="text" required readonly>
+              <p class="small">Auto-generated from class/type/community/date.</p>
             </div>
             <div class="field">
               <label for="rk-item-set-id">Collection</label>
@@ -122,9 +123,12 @@ $rest_nonce = wp_create_nonce('wp_rest');
   var itemSetsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var classesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-classes')); ?>;
+  var identifierEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-identifier-preview')); ?>;
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
   var templateMap = {};
+  var identifierRequestSerial = 0;
+  var identifierDebounce = 0;
   var excludedTerms = {
     'dcterms:title': true,
     'dcterms:identifier': true,
@@ -164,19 +168,88 @@ $rest_nonce = wp_create_nonce('wp_rest');
   function clearValidationState(){
     form.querySelectorAll('.rk-field-invalid').forEach(function(el){ setInvalid(el, false); });
   }
-  function generateIdentifier(){
-    var now = new Date();
-    var yyyy = String(now.getFullYear());
-    var mm = String(now.getMonth() + 1).padStart(2, '0');
-    var dd = String(now.getDate()).padStart(2, '0');
-    var hh = String(now.getHours()).padStart(2, '0');
-    var min = String(now.getMinutes()).padStart(2, '0');
-    var ss = String(now.getSeconds()).padStart(2, '0');
-    var rand = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-    return 'RKI-' + yyyy + mm + dd + hh + min + ss + '-' + rand;
+  function localPrefixGuess(){
+    var classLabel = '';
+    if (classSelect && classSelect.selectedOptions && classSelect.selectedOptions[0]) {
+      classLabel = String(classSelect.selectedOptions[0].textContent || '');
+    }
+    var typeValue = String((document.getElementById('rk-item-type') || {}).value || '');
+    var haystack = (classLabel + ' ' + typeValue).toLowerCase();
+    if (/image|photo|photograph|stillimage|picture/.test(haystack)) return 'IMG';
+    if (/audio|sound|oral|interview|speech/.test(haystack)) return 'AUD';
+    if (/video|film|movingimage|movie/.test(haystack)) return 'VID';
+    if (/document|text|report|letter|manuscript|record/.test(haystack)) return 'DOC';
+    if (/map|cartograph|geospatial/.test(haystack)) return 'MAP';
+    if (/artifact|object|physical/.test(haystack)) return 'OBJ';
+    return 'GEN';
   }
-  function resetIdentifier(){
-    identifierInput.value = generateIdentifier();
+  function normalizeSegment(value, fallback){
+    var normalized = String(value || '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
+    if (!normalized) normalized = fallback;
+    normalized = normalized.slice(0, 3);
+    while (normalized.length < 3) normalized += 'X';
+    return normalized;
+  }
+  function fallbackIdentifier(){
+    var prefix = localPrefixGuess();
+    var community = normalizeSegment(String((document.getElementById('rk-item-community') || {}).value || ''), 'COM');
+    var dateRaw = String((document.getElementById('rk-item-date') || {}).value || '').replace(/[^0-9]/g, '');
+    if (dateRaw.length === 4) {
+      dateRaw += '0101000000';
+    } else if (dateRaw.length === 8) {
+      dateRaw += '000000';
+    }
+    if (dateRaw.length < 14) {
+      var now = new Date();
+      var yyyy = String(now.getUTCFullYear());
+      var mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+      var dd = String(now.getUTCDate()).padStart(2, '0');
+      var hh = String(now.getUTCHours()).padStart(2, '0');
+      var min = String(now.getUTCMinutes()).padStart(2, '0');
+      var ss = String(now.getUTCSeconds()).padStart(2, '0');
+      dateRaw = yyyy + mm + dd + hh + min + ss;
+    } else {
+      dateRaw = dateRaw.slice(0, 14);
+    }
+    var rand = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+    return 'RKI-' + prefix + '-' + community + '-' + dateRaw + '-' + rand;
+  }
+  function applyIdentifier(value){
+    identifierInput.value = String(value || '').trim();
+    if (!identifierInput.value) identifierInput.value = fallbackIdentifier();
+  }
+  function refreshIdentifier(force){
+    if (!force && String(identifierInput.value || '').trim() !== '') return;
+    identifierRequestSerial += 1;
+    var serial = identifierRequestSerial;
+    var params = new URLSearchParams();
+    var typeInput = document.getElementById('rk-item-type');
+    var communityInput = document.getElementById('rk-item-community');
+    var dateInput = document.getElementById('rk-item-date');
+    if (classSelect && classSelect.value) params.set('resource_class_id', String(classSelect.value));
+    if (typeInput && typeInput.value) params.set('type', String(typeInput.value));
+    if (communityInput && communityInput.value) params.set('community', String(communityInput.value));
+    if (dateInput && dateInput.value) params.set('date', String(dateInput.value));
+
+    fetch(identifierEndpoint + '?' + params.toString(), { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if (!r.ok) throw data || { message: 'Could not generate item ID.' };
+          return data;
+        });
+      })
+      .then(function(data){
+        if (serial !== identifierRequestSerial) return;
+        applyIdentifier(String((data || {}).identifier || ''));
+      })
+      .catch(function(){
+        if (serial !== identifierRequestSerial) return;
+        applyIdentifier('');
+      });
+  }
+  function scheduleIdentifierRefresh(force){
+    if (identifierDebounce) window.clearTimeout(identifierDebounce);
+    identifierDebounce = window.setTimeout(function(){ refreshIdentifier(force); }, 150);
   }
   function validateForm(){
     clearValidationState();
@@ -349,6 +422,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
     if (!selected) {
       classSelect.value = '';
       templateFieldsWrap.hidden = true;
+      scheduleIdentifierRefresh(true);
       return;
     }
 
@@ -390,10 +464,18 @@ $rest_nonce = wp_create_nonce('wp_rest');
     });
 
     templateFieldsWrap.hidden = templateFieldsGrid.children.length === 0;
+    scheduleIdentifierRefresh(true);
   }
 
   templateSelect.addEventListener('change', function(){
     renderTemplateFields(templateSelect.value);
+  });
+  classSelect.addEventListener('change', function(){ scheduleIdentifierRefresh(true); });
+  ['rk-item-type', 'rk-item-community', 'rk-item-date'].forEach(function(id){
+    var input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('input', function(){ scheduleIdentifierRefresh(true); });
+    input.addEventListener('change', function(){ scheduleIdentifierRefresh(true); });
   });
 
   form.addEventListener('submit', function(e){
@@ -451,9 +533,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
       }
       openModal('success', 'Item created', body, actions);
       form.reset();
-      resetIdentifier();
       clearValidationState();
       renderTemplateFields('');
+      scheduleIdentifierRefresh(true);
     })
     .catch(function(err){
       var message = String(err && err.message ? err.message : 'Item creation failed.');
@@ -467,7 +549,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
     input.addEventListener('change', function(){ setInvalid(input, false); });
   });
 
-  resetIdentifier();
+  scheduleIdentifierRefresh(true);
   loadCollections();
   loadTemplates();
   loadClasses();
