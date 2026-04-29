@@ -51,7 +51,7 @@ Use these meanings:
 
 ## Upload media to an item
 
-1. Sign in at `https://archive.ravenkey.org/admin`
+1. Sign in at `https://archive.example.org/admin`
 2. Open `Items`
 3. Open the target item
 4. Open the `Media` tab

@@ -8,6 +8,7 @@ Local-first demo stack for the RavenKey LLC portal (WordPress) and archive (Omek
 git clone <REPO_URL>
 cd ravenkey-platform
 cp .env.dev.example .env.dev
+# .env.dev is local-only and should be treated as a private file (not committed to git)
 make demo-bootstrap
 ```
 
