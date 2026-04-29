@@ -23,22 +23,16 @@ if ($can_access) {
     $rows = $q->posts;
 }
 ?>
-<main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">Staff Workflow</span>
-      <h1>Review access requests</h1>
-      <p>Portal-native review queue for account/login requests.</p>
-    </div>
-  </section>
-  <section class="section page-content-section">
-    <div class="wrap">
+<main class="rk-staff-workspace-page">
+  <section class="section page-content-section rk-staff-workspace-section">
+    <div class="wrap rk-staff-command-shell">
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>
       <?php else: ?>
       <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
       <?php ravenkey_render_staff_console_toolbar('staff-review-access-requests'); ?>
       <?php endif; ?>
+      <div class="rk-staff-command-content">
       <?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
       <div class="card rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?>"><p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p></div>
       <?php endif; ?>
@@ -81,6 +75,7 @@ if ($can_access) {
         </form>
         <?php endforeach; ?>
         <?php endif; ?>
+      </div>
       </div>
       <?php endif; ?>
     </div>
