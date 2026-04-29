@@ -30,11 +30,9 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
         </div>
       </div>
       <?php else: ?>
-      <nav class="rk-staff-tabs" aria-label="Staff sections">
-        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
-        <a class="rk-staff-tab is-active" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
-        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
-      </nav>
+      <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
+      <?php ravenkey_render_staff_console_toolbar('staff-admin'); ?>
+      <?php endif; ?>
       <div class="grid-2">
         <div class="card rk-staff-shell">
           <div class="rk-staff-shell-head">

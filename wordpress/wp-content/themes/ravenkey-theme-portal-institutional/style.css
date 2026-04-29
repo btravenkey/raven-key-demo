@@ -1080,6 +1080,14 @@ h1,h2,h3,h4{line-height:1.08}
   color:#04131c;
   background:var(--accent-2);
 }
+.rk-staff-toolbar{
+  display:grid;
+  gap:10px;
+  margin-bottom:18px;
+}
+.rk-staff-back-btn{
+  justify-self:start;
+}
 .rk-admin-link-list{
   display:grid;
   gap:10px;

@@ -36,13 +36,9 @@ $can_open_admin_hub = current_user_can('edit_theme_options') || current_user_can
         </div>
       </div>
       <?php else: ?>
-      <nav class="rk-staff-tabs" aria-label="Staff sections">
-        <a class="rk-staff-tab is-active" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
-        <?php if ($can_open_admin_hub): ?>
-        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
-        <?php endif; ?>
-        <a class="rk-staff-tab" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
-      </nav>
+      <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
+      <?php ravenkey_render_staff_console_toolbar('staff-console'); ?>
+      <?php endif; ?>
       <div class="grid-2">
         <div class="card">
           <h3>Create archive records</h3>

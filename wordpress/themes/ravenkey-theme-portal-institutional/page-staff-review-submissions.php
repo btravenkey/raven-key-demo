@@ -34,6 +34,9 @@ if ($can_access) {
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>
       <?php else: ?>
+      <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
+      <?php ravenkey_render_staff_console_toolbar('staff-review-submissions'); ?>
+      <?php endif; ?>
       <?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
       <div class="card rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?>"><p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p></div>
       <?php endif; ?>

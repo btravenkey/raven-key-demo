@@ -42,6 +42,9 @@ if ($can_access && function_exists('ravenkey_account_request_cpt') && function_e
       <?php if (!$can_access): ?>
       <div class="card"><p>User management permission required.</p></div>
       <?php else: ?>
+      <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
+      <?php ravenkey_render_staff_console_toolbar('staff-manage-users'); ?>
+      <?php endif; ?>
       <?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
       <div class="card rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?>"><p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p></div>
       <?php endif; ?>

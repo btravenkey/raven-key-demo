@@ -20,6 +20,28 @@ function ravenkey_staff_workflow_page_map(): array {
     ];
 }
 
+function ravenkey_render_staff_console_toolbar(string $active_slug): void {
+    if (!function_exists('ravenkey_current_user_can_staff_console') || !ravenkey_current_user_can_staff_console()) {
+        return;
+    }
+    $can_open_admin_hub = current_user_can('edit_theme_options') || current_user_can('manage_options') || current_user_can('edit_users');
+    $active = sanitize_key($active_slug);
+?>
+  <div class="rk-staff-toolbar">
+    <?php if ($active !== 'staff-console'): ?>
+    <a class="btn btn-ghost rk-staff-back-btn" href="<?php echo esc_url(home_url('/staff-console/')); ?>">← Back to Staff Console</a>
+    <?php endif; ?>
+    <nav class="rk-staff-tabs" aria-label="Staff sections">
+      <a class="rk-staff-tab <?php echo $active === 'staff-console' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
+      <?php if ($can_open_admin_hub): ?>
+      <a class="rk-staff-tab <?php echo $active === 'staff-admin' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
+      <?php endif; ?>
+      <a class="rk-staff-tab <?php echo $active === 'staff-settings' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
+    </nav>
+  </div>
+<?php
+}
+
 function ravenkey_ensure_staff_workflow_pages(): void {
     if (!function_exists('ravenkey_ensure_submission_page')) {
         return;

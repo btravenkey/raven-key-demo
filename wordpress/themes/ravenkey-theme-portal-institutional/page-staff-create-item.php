@@ -17,6 +17,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>
       <?php else: ?>
+      <?php if (function_exists('ravenkey_render_staff_console_toolbar')): ?>
+      <?php ravenkey_render_staff_console_toolbar('staff-create-item'); ?>
+      <?php endif; ?>
       <div class="card rk-staff-shell">
         <div class="rk-staff-shell-head">
           <h3>New item</h3>
