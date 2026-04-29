@@ -11,9 +11,9 @@
           "description": "Temporary sample record representing a set of summer fish camp photographs contributed by local families.",
           "record_type": "Photograph",
           "subject": "Fish camps",
-          "creator": "Ravenkey Demo Project",
+          "creator": "RavenKey LLC Demo Project",
           "contributor": "Nulato families",
-          "rights": "Demo record for Ravenkey planning and interface review.",
+          "rights": "Demo record for RavenKey LLC planning and interface review.",
           "date": "1950s"
         },
         {
@@ -21,9 +21,9 @@
           "description": "Temporary sample record for an oral history excerpt describing travel routes, river conditions, and subsistence patterns.",
           "record_type": "Oral History",
           "subject": "Oral history",
-          "creator": "Ravenkey Demo Project",
+          "creator": "RavenKey LLC Demo Project",
           "contributor": "Community interview participants",
-          "rights": "Demo record for Ravenkey planning and interface review.",
+          "rights": "Demo record for RavenKey LLC planning and interface review.",
           "date": "1978"
         },
         {
@@ -31,9 +31,9 @@
           "description": "Temporary sample record used to test community place-name references and metadata display on the public portal.",
           "record_type": "Document",
           "subject": "Place names",
-          "creator": "Ravenkey Demo Project",
+          "creator": "RavenKey LLC Demo Project",
           "contributor": "Village language working group",
-          "rights": "Demo record for Ravenkey planning and interface review.",
+          "rights": "Demo record for RavenKey LLC planning and interface review.",
           "date": "1986"
         }
       ]

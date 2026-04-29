@@ -1,13 +1,13 @@
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 <?php
 /**
- * Plugin Name: Ravenkey Archive Bridge
- * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Omeka S archive API.
+ * Plugin Name: RavenKey LLC Archive Bridge
+ * Description: Bridge between the RavenKey LLC WordPress portal, mobile clients, and the Omeka S archive API.
  * Version: 0.1.0
- * Author: Ravenkey
+ * Author: RavenKey LLC
  */
 
 if (!defined('ABSPATH')) {
@@ -38,8 +38,8 @@ final class Ravenkey_Archive_Bridge {
 
     public function register_settings_page(): void {
         add_options_page(
-            'Ravenkey Archive Bridge',
-            'Ravenkey Archive Bridge',
+            'RavenKey LLC Archive Bridge',
+            'RavenKey LLC Archive Bridge',
             'manage_options',
             'ravenkey-archive-bridge',
             [$this, 'render_settings_page']
@@ -60,7 +60,7 @@ final class Ravenkey_Archive_Bridge {
             'ravenkey_archive_bridge_main',
             'Omeka API Settings',
             function (): void {
-                echo '<p>Configure the Omeka S archive connection and mobile API behavior used by the Ravenkey portal.</p>';
+                echo '<p>Configure the Omeka S archive connection and mobile API behavior used by the RavenKey LLC portal.</p>';
             },
             'ravenkey-archive-bridge'
         );
@@ -154,7 +154,7 @@ final class Ravenkey_Archive_Bridge {
     public function render_settings_page(): void {
         ?>
         <div class="wrap">
-            <h1>Ravenkey Archive Bridge</h1>
+            <h1>RavenKey LLC Archive Bridge</h1>
             <form method="post" action="options.php">
                 <?php
                 settings_fields('ravenkey_archive_bridge');
@@ -477,9 +477,9 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $recipient = (string) $this->get_options()['mobile_request_email'];
-        $subject = sprintf('RavenKey Mobile Account Request: %s', $name);
+        $subject = sprintf('RavenKey LLC Mobile Account Request: %s', $name);
         $body = implode("\n", [
-            'A new RavenKey Mobile account request was submitted.',
+            'A new RavenKey LLC Mobile account request was submitted.',
             '',
             'Name: ' . $name,
             'Email: ' . $email,

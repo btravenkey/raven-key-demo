@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 DEV_ENV_FILE ?= .env.dev
 
-.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify demo-bootstrap demo-verify test-compose
+.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-links dev-verify-profile dev-verify-full demo-bootstrap demo-verify test-compose
 
 local-init:
 	@if [ ! -f "$(DEV_ENV_FILE)" ]; then cp .env.dev.example "$(DEV_ENV_FILE)"; fi
@@ -29,12 +29,20 @@ dev-rebuild:
 dev-verify:
 	./scripts/verify-dev-refresh.sh --env-file $(DEV_ENV_FILE)
 
+dev-verify-links:
+	./scripts/verify-no-external-ravenkey-links.sh --env-file $(DEV_ENV_FILE)
+
+dev-verify-profile:
+	./scripts/verify-deployment-profile.sh --env-file $(DEV_ENV_FILE)
+
+dev-verify-full:
+	./scripts/verify-full-e2e-regression.sh --env-file $(DEV_ENV_FILE)
+
 demo-bootstrap:
 	./scripts/bootstrap-local-demo.sh --env-file $(DEV_ENV_FILE) --yes
 
 demo-verify:
-	./scripts/verify-dev-refresh.sh --env-file $(DEV_ENV_FILE)
-	RAVENKEY_ENV_FILE=$(DEV_ENV_FILE) npm run test:e2e
+	./scripts/verify-full-e2e-regression.sh --env-file $(DEV_ENV_FILE)
 
 test-compose:
 	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml config >/dev/null

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 set -eu
 
 if [ -n "${DB_HOST:-}" ] && [ -n "${DB_USER:-}" ] && [ -n "${DB_PASSWORD:-}" ] && [ -n "${DB_NAME:-}" ] && [ -z "${OMEKA_DB_CONNECTION_URL:-}" ]; then
@@ -78,6 +78,23 @@ sync_bundled_themes() {
   chown -R www-data:www-data "$target_root"
 }
 
+sync_bundled_modules() {
+  bundled_root="/opt/ravenkey/omeka-bundled-modules"
+  target_root="/var/www/html/modules"
+
+  [ -d "$bundled_root" ] || return 0
+
+  mkdir -p "$target_root"
+  echo "Syncing bundled Omeka modules ..."
+  for module_dir in "$bundled_root"/*; do
+    [ -d "$module_dir" ] || continue
+    module_name="$(basename "$module_dir")"
+    rm -rf "$target_root/$module_name"
+    cp -a "$module_dir" "$target_root/$module_name"
+  done
+  chown -R www-data:www-data "$target_root"
+}
+
 wait_for_database() {
   if [ -z "${DB_HOST:-}" ] || [ -z "${DB_USER:-}" ] || [ -z "${DB_NAME:-}" ]; then
     return 0
@@ -115,7 +132,16 @@ reconcile_primary_site() {
   php /usr/local/bin/omeka-reconcile-site.php || true
 }
 
+reconcile_modules() {
+  [ -x /usr/local/bin/omeka-reconcile-modules.php ] || return 0
+  wait_for_database
+  echo "Reconciling Omeka modules ..."
+  php /usr/local/bin/omeka-reconcile-modules.php || true
+}
+
 sync_bundled_themes
+sync_bundled_modules
 reconcile_primary_site
+reconcile_modules
 
 exec docker-php-entrypoint "$@"

@@ -1,8 +1,8 @@
 <!--
-Copyright (c) 2026 RavenKey. All rights reserved.
+Copyright (c) 2026 RavenKey LLC. All rights reserved.
 Use of this source code is governed by the Business Source License 1.1
 included in the LICENSE file at the root of this repository.
-Author: RavenKey Engineering Team
+Author: RavenKey LLC
 -->
 <?php
 $translate = $this->plugin('translate');
@@ -19,10 +19,10 @@ $searchUrl = $this->url('site/resource', ['controller' => 'item', 'action' => 's
 
 // #9 OG tags for archive item
 $siteTitle = isset($site) ? $site->title() : 'Nulato Archive';
-$portalHomeUrl = rtrim(getenv('PORTAL_HOME_URL') ?: 'https://www.ravenkey.org', '/') . '/';
+$portalHomeUrl = rtrim(getenv('PORTAL_HOME_URL') ?: 'http://localhost:8090', '/') . '/';
 $itemDescription = strip_tags((string) $item->displayDescription());
 $this->headMeta()->setProperty('og:title', $title . ' · ' . $siteTitle);
-$this->headMeta()->setProperty('og:description', $itemDescription ?: 'Archive record in the Ravenkey digital archive.');
+$this->headMeta()->setProperty('og:description', $itemDescription ?: 'Archive record in the RavenKey LLC digital archive.');
 $this->headMeta()->setProperty('og:type', 'article');
 $this->headMeta()->setName('twitter:card', 'summary_large_image');
 $this->headMeta()->setName('twitter:title', $title . ' · ' . $siteTitle);
@@ -118,6 +118,6 @@ if (!$heroMedia && isset($placeholderImages[$item->id()])) {
     Browse more records
   </a>
   <a href="<?php echo $escape($portalHomeUrl . 'contact/'); ?>" class="archive-btn archive-btn-primary" rel="noopener noreferrer">
-    Contact Ravenkey
+    Contact RavenKey LLC
   </a>
 </div>

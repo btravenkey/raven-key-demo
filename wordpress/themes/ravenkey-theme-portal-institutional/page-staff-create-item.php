@@ -29,25 +29,27 @@ $rest_nonce = wp_create_nonce('wp_rest');
               <input id="rk-item-title" name="title" type="text" required>
             </div>
             <div class="field">
+              <label for="rk-item-identifier">Item ID <span aria-hidden="true">*</span></label>
+              <input id="rk-item-identifier" name="identifier" type="text" required readonly>
+              <p class="small">Auto-generated from class/type/community/date.</p>
+            </div>
+            <div class="field">
               <label for="rk-item-set-id">Collection</label>
               <select id="rk-item-set-id" name="item_set_id">
                 <option value="">No collection</option>
               </select>
-              <p id="rk-item-set-status" class="form-helper" hidden></p>
             </div>
             <div class="field">
               <label for="rk-item-template-id">Resource template</label>
               <select id="rk-item-template-id" name="resource_template_id">
                 <option value="">No template</option>
               </select>
-              <p id="rk-item-template-status" class="form-helper" hidden></p>
             </div>
             <div class="field" id="rk-item-class-row" hidden>
               <label for="rk-item-class-id">Resource class</label>
               <select id="rk-item-class-id" name="resource_class_id">
                 <option value="">No class</option>
               </select>
-              <p id="rk-item-class-status" class="form-helper" hidden></p>
             </div>
             <div class="field field-full" id="rk-item-template-fields" hidden>
               <label>Template fields</label>
@@ -104,13 +106,11 @@ $rest_nonce = wp_create_nonce('wp_rest');
 <script>
 (function(){
   var form = document.getElementById('rk-create-item-form');
+  var identifierInput = document.getElementById('rk-item-identifier');
   var itemSetSelect = document.getElementById('rk-item-set-id');
-  var itemSetStatus = document.getElementById('rk-item-set-status');
   var templateSelect = document.getElementById('rk-item-template-id');
-  var templateStatus = document.getElementById('rk-item-template-status');
   var classRow = document.getElementById('rk-item-class-row');
   var classSelect = document.getElementById('rk-item-class-id');
-  var classStatus = document.getElementById('rk-item-class-status');
   var templateFieldsWrap = document.getElementById('rk-item-template-fields');
   var templateFieldsGrid = document.getElementById('rk-item-template-fields-grid');
   var modal = document.getElementById('rk-create-item-modal');
@@ -119,15 +119,19 @@ $rest_nonce = wp_create_nonce('wp_rest');
   var modalTitle = document.getElementById('rk-create-item-modal-title');
   var modalBody = document.getElementById('rk-create-item-modal-body');
   var modalActions = document.getElementById('rk-create-item-modal-actions');
-  if (!form || !itemSetSelect || !itemSetStatus || !templateSelect || !templateStatus || !classSelect || !classStatus || !classRow || !templateFieldsWrap || !templateFieldsGrid || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
+  if (!form || !identifierInput || !itemSetSelect || !templateSelect || !classSelect || !classRow || !templateFieldsWrap || !templateFieldsGrid || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
   var itemSetsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var classesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-classes')); ?>;
+  var identifierEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-identifier-preview')); ?>;
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
   var templateMap = {};
+  var identifierRequestSerial = 0;
+  var identifierDebounce = 0;
   var excludedTerms = {
     'dcterms:title': true,
+    'dcterms:identifier': true,
     'dcterms:description': true,
     'dcterms:type': true,
     'dcterms:date': true,
@@ -136,19 +140,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
     'dcterms:spatial': true
   };
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
-  function setFieldStatus(node, message, isError){
-    if (!node) return;
-    var text = String(message || '').trim();
-    if (!text) {
-      node.hidden = true;
-      node.textContent = '';
-      node.style.removeProperty('color');
-      return;
-    }
-    node.hidden = false;
-    node.textContent = text;
-    node.style.color = isError ? '#b42318' : '#475467';
-  }
   function rkEscSelector(s){ return (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(String(s || '')) : String(s || '').replace(/([^a-zA-Z0-9_-])/g, '\\$1'); }
   function normalizeLabelText(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function fieldLabel(input){
@@ -176,6 +167,89 @@ $rest_nonce = wp_create_nonce('wp_rest');
   }
   function clearValidationState(){
     form.querySelectorAll('.rk-field-invalid').forEach(function(el){ setInvalid(el, false); });
+  }
+  function localPrefixGuess(){
+    var classLabel = '';
+    if (classSelect && classSelect.selectedOptions && classSelect.selectedOptions[0]) {
+      classLabel = String(classSelect.selectedOptions[0].textContent || '');
+    }
+    var typeValue = String((document.getElementById('rk-item-type') || {}).value || '');
+    var haystack = (classLabel + ' ' + typeValue).toLowerCase();
+    if (/image|photo|photograph|stillimage|picture/.test(haystack)) return 'IMG';
+    if (/audio|sound|oral|interview|speech/.test(haystack)) return 'AUD';
+    if (/video|film|movingimage|movie/.test(haystack)) return 'VID';
+    if (/document|text|report|letter|manuscript|record/.test(haystack)) return 'DOC';
+    if (/map|cartograph|geospatial/.test(haystack)) return 'MAP';
+    if (/artifact|object|physical/.test(haystack)) return 'OBJ';
+    return 'GEN';
+  }
+  function normalizeSegment(value, fallback){
+    var normalized = String(value || '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
+    if (!normalized) normalized = fallback;
+    normalized = normalized.slice(0, 3);
+    while (normalized.length < 3) normalized += 'X';
+    return normalized;
+  }
+  function fallbackIdentifier(){
+    var prefix = localPrefixGuess();
+    var community = normalizeSegment(String((document.getElementById('rk-item-community') || {}).value || ''), 'COM');
+    var dateRaw = String((document.getElementById('rk-item-date') || {}).value || '').replace(/[^0-9]/g, '');
+    if (dateRaw.length === 4) {
+      dateRaw += '0101000000';
+    } else if (dateRaw.length === 8) {
+      dateRaw += '000000';
+    }
+    if (dateRaw.length < 14) {
+      var now = new Date();
+      var yyyy = String(now.getUTCFullYear());
+      var mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+      var dd = String(now.getUTCDate()).padStart(2, '0');
+      var hh = String(now.getUTCHours()).padStart(2, '0');
+      var min = String(now.getUTCMinutes()).padStart(2, '0');
+      var ss = String(now.getUTCSeconds()).padStart(2, '0');
+      dateRaw = yyyy + mm + dd + hh + min + ss;
+    } else {
+      dateRaw = dateRaw.slice(0, 14);
+    }
+    var rand = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+    return 'RKI-' + prefix + '-' + community + '-' + dateRaw + '-' + rand;
+  }
+  function applyIdentifier(value){
+    identifierInput.value = String(value || '').trim();
+    if (!identifierInput.value) identifierInput.value = fallbackIdentifier();
+  }
+  function refreshIdentifier(force){
+    if (!force && String(identifierInput.value || '').trim() !== '') return;
+    identifierRequestSerial += 1;
+    var serial = identifierRequestSerial;
+    var params = new URLSearchParams();
+    var typeInput = document.getElementById('rk-item-type');
+    var communityInput = document.getElementById('rk-item-community');
+    var dateInput = document.getElementById('rk-item-date');
+    if (classSelect && classSelect.value) params.set('resource_class_id', String(classSelect.value));
+    if (typeInput && typeInput.value) params.set('type', String(typeInput.value));
+    if (communityInput && communityInput.value) params.set('community', String(communityInput.value));
+    if (dateInput && dateInput.value) params.set('date', String(dateInput.value));
+
+    fetch(identifierEndpoint + '?' + params.toString(), { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+      .then(function(r){
+        return r.json().then(function(data){
+          if (!r.ok) throw data || { message: 'Could not generate item ID.' };
+          return data;
+        });
+      })
+      .then(function(data){
+        if (serial !== identifierRequestSerial) return;
+        applyIdentifier(String((data || {}).identifier || ''));
+      })
+      .catch(function(){
+        if (serial !== identifierRequestSerial) return;
+        applyIdentifier('');
+      });
+  }
+  function scheduleIdentifierRefresh(force){
+    if (identifierDebounce) window.clearTimeout(identifierDebounce);
+    identifierDebounce = window.setTimeout(function(){ refreshIdentifier(force); }, 150);
   }
   function validateForm(){
     clearValidationState();
@@ -269,7 +343,6 @@ $rest_nonce = wp_create_nonce('wp_rest');
   });
 
   function loadCollections(){
-    setFieldStatus(itemSetStatus, 'Loading collections from the archive...', false);
     fetch(itemSetsEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
       .then(function(r){
         return r.json().then(function(data){
@@ -286,21 +359,13 @@ $rest_nonce = wp_create_nonce('wp_rest');
           opt.textContent = set.title ? (set.title + ' (#' + set.id + ')') : ('Collection #' + set.id);
           itemSetSelect.appendChild(opt);
         });
-        if (sets.length) {
-          setFieldStatus(itemSetStatus, '', false);
-        } else {
-          setFieldStatus(itemSetStatus, 'No collections were returned from Omeka.', false);
-        }
       })
       .catch(function(err){
-        var message = err && err.message ? err.message : 'Collections unavailable.';
-        setFieldStatus(itemSetStatus, message, true);
-        console.warn('Collections unavailable', message);
+        console.warn('Collections unavailable', err && err.message ? err.message : err);
       });
   }
 
   function loadTemplates(){
-    setFieldStatus(templateStatus, 'Loading resource templates from the archive...', false);
     fetch(templatesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
       .then(function(r){
         return r.json().then(function(data){
@@ -319,21 +384,13 @@ $rest_nonce = wp_create_nonce('wp_rest');
           templateSelect.appendChild(opt);
         });
         renderTemplateFields(templateSelect.value);
-        if (templates.length) {
-          setFieldStatus(templateStatus, '', false);
-        } else {
-          setFieldStatus(templateStatus, 'No resource templates were returned from Omeka.', false);
-        }
       })
       .catch(function(err){
-        var message = err && err.message ? err.message : 'Templates unavailable.';
-        setFieldStatus(templateStatus, message, true);
-        console.warn('Templates unavailable', message);
+        console.warn('Templates unavailable', err && err.message ? err.message : err);
       });
   }
 
   function loadClasses(){
-    setFieldStatus(classStatus, 'Loading resource classes from the archive...', false);
     fetch(classesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
       .then(function(r){
         return r.json().then(function(data){
@@ -352,16 +409,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
         });
         // Re-apply template-driven class selection once options exist.
         renderTemplateFields(templateSelect.value);
-        if (classes.length) {
-          setFieldStatus(classStatus, '', false);
-        } else {
-          setFieldStatus(classStatus, 'No resource classes were returned from Omeka.', false);
-        }
       })
       .catch(function(err){
-        var message = err && err.message ? err.message : 'Classes unavailable.';
-        setFieldStatus(classStatus, message, true);
-        console.warn('Classes unavailable', message);
+        console.warn('Classes unavailable', err && err.message ? err.message : err);
       });
   }
 
@@ -372,6 +422,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
     if (!selected) {
       classSelect.value = '';
       templateFieldsWrap.hidden = true;
+      scheduleIdentifierRefresh(true);
       return;
     }
 
@@ -413,10 +464,18 @@ $rest_nonce = wp_create_nonce('wp_rest');
     });
 
     templateFieldsWrap.hidden = templateFieldsGrid.children.length === 0;
+    scheduleIdentifierRefresh(true);
   }
 
   templateSelect.addEventListener('change', function(){
     renderTemplateFields(templateSelect.value);
+  });
+  classSelect.addEventListener('change', function(){ scheduleIdentifierRefresh(true); });
+  ['rk-item-type', 'rk-item-community', 'rk-item-date'].forEach(function(id){
+    var input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('input', function(){ scheduleIdentifierRefresh(true); });
+    input.addEventListener('change', function(){ scheduleIdentifierRefresh(true); });
   });
 
   form.addEventListener('submit', function(e){
@@ -425,6 +484,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
     var fd = new FormData(form);
     var payload = {
       title: String(fd.get('title') || '').trim(),
+      identifier: String(fd.get('identifier') || '').trim(),
       item_set_id: String(fd.get('item_set_id') || '').trim(),
       resource_template_id: String(fd.get('resource_template_id') || '').trim(),
       resource_class_id: String(fd.get('resource_class_id') || '').trim(),
@@ -461,14 +521,21 @@ $rest_nonce = wp_create_nonce('wp_rest');
     .then(function(data){
       var item = data.item || {};
       var title = esc(item.title || payload.title || 'Untitled');
+      var itemId = String(item.id || '').trim();
+      var itemIdentifier = String(item.identifier || itemId || payload.identifier || '').trim();
       var actions = '<button type="button" class="btn btn-primary" data-rk-create-item-close>OK</button>';
       if (item.portal_url) {
         actions = '<a class="btn btn-primary" href="' + esc(item.portal_url) + '">Open Item</a> ' + actions;
       }
-      openModal('success', 'Item created', 'Item created: <strong>' + title + '</strong>', actions);
+      var body = 'Item created: <strong>' + title + '</strong>';
+      if (itemIdentifier) {
+        body += '<br>Item ID: <strong>' + esc(itemIdentifier) + '</strong>';
+      }
+      openModal('success', 'Item created', body, actions);
       form.reset();
       clearValidationState();
       renderTemplateFields('');
+      scheduleIdentifierRefresh(true);
     })
     .catch(function(err){
       var message = String(err && err.message ? err.message : 'Item creation failed.');
@@ -482,6 +549,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
     input.addEventListener('change', function(){ setInvalid(input, false); });
   });
 
+  scheduleIdentifierRefresh(true);
   loadCollections();
   loadTemplates();
   loadClasses();

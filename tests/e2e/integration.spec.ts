@@ -3,8 +3,9 @@ import { OMEKA_SITE_SLUG, OMEKA_URL, WP_URL } from './utils/env';
 
 const stagingWp = 'https://staging.ravenkey.org';
 const stagingOmeka = 'https://archive-staging.ravenkey.org';
+const remoteParityEnabled = process.env.RK_ENABLE_REMOTE_PARITY === '1';
 
-test.describe('WordPress ↔ Omeka integration and staging parity checks', () => {
+test.describe('WordPress ↔ Archive integration and staging parity checks', () => {
   test('wordpress archive to omeka flow works without API errors', async ({ page, request }) => {
     await page.goto(`${WP_URL}/archive/`, { waitUntil: 'networkidle' });
     await expect(page.locator('text=/cURL error|Archive API request failed|Fatal error/i')).toHaveCount(0);
@@ -29,7 +30,7 @@ test.describe('WordPress ↔ Omeka integration and staging parity checks', () =>
       expect(itemResp.ok()).toBeTruthy();
       const items = (await itemResp.json()) as Array<{ 'o:id'?: number }>;
       const firstId = items[0]?.['o:id'];
-      expect(firstId, 'No Omeka item ID available for direct portal detail navigation').toBeTruthy();
+      expect(firstId, 'No Archive item ID available for direct portal detail navigation').toBeTruthy();
       await page.goto(`${WP_URL}/archive-item/?id=${firstId}`, { waitUntil: 'networkidle' });
     }
     await expect(page.locator('text=/Back to Archive Items|Portal|Archive/i').first()).toBeVisible();
@@ -40,7 +41,7 @@ test.describe('WordPress ↔ Omeka integration and staging parity checks', () =>
 
     const portalLinks = page.locator(`a[href^="${WP_URL}"]`);
     const count = await portalLinks.count();
-    expect(count, 'Expected at least one Omeka portal link to localhost WordPress').toBeGreaterThan(0);
+    expect(count, 'Expected at least one Archive portal link to localhost WordPress').toBeGreaterThan(0);
 
     await portalLinks.first().click();
     await page.waitForLoadState('networkidle');
@@ -62,6 +63,7 @@ test.describe('WordPress ↔ Omeka integration and staging parity checks', () =>
   });
 
   test('staging parity: key link markers exist in both staging and local', async ({ request }) => {
+    test.skip(!remoteParityEnabled, 'Remote parity checks are disabled by default for local/offline regression runs.');
     const targets = [
       { local: `${WP_URL}/`, staging: `${stagingWp}/beta-login/` },
       { local: `${WP_URL}/archive/`, staging: `${stagingWp}/beta-login/` },
@@ -76,7 +78,7 @@ test.describe('WordPress ↔ Omeka integration and staging parity checks', () =>
       const localHtml = await localRes.text();
       const stagingHtml = await stagingRes.text();
 
-      const sharedMarkers = ['Ravenkey', 'archive', 'contact'];
+      const sharedMarkers = ['RavenKey LLC', 'archive', 'contact'];
       for (const marker of sharedMarkers) {
         const localHas = localHtml.toLowerCase().includes(marker);
         const stagingHas = stagingHtml.toLowerCase().includes(marker);

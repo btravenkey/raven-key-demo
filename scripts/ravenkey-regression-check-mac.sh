@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 set -Eeuo pipefail
 
-# RavenKey all-in-one regression checker
+# RavenKey LLC all-in-one regression checker
 # Usage:
 #   chmod +x ravenkey-regression-check.sh
 #   ./ravenkey-regression-check.sh
@@ -25,7 +25,7 @@ EXPECT_WP_THEME="${EXPECT_WP_THEME:-ravenkey-theme-portal-institutional}"
 EXPECT_OMEKA_THEME="${EXPECT_OMEKA_THEME:-ravenkey-archive}"
 EXPECT_OMEKA_SLUG="${EXPECT_OMEKA_SLUG:-archive}"
 EXPECT_ARCHIVE_TITLE="${EXPECT_ARCHIVE_TITLE:-Nulato Archive}"
-EXPECT_PORTAL_TEXT="${EXPECT_PORTAL_TEXT:-Ravenkey}"
+EXPECT_PORTAL_TEXT="${EXPECT_PORTAL_TEXT:-RavenKey LLC}"
 EXPECT_ARCHIVE_TEXT="${EXPECT_ARCHIVE_TEXT:-Archive}"
 
 while [[ $# -gt 0 ]]; do
