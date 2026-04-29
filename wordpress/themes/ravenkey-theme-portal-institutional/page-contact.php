@@ -2,9 +2,9 @@
 <main>
   <section class="page-hero">
     <div class="wrap">
-      <span class="kicker">Contact Ravenkey</span>
+      <span class="kicker">Contact RavenKey LLC</span>
       <h1><?php the_title(); ?></h1>
-      <p>Reach out about village partnerships, archival collaboration, grants, public history planning, or questions about the Ravenkey platform.</p>
+      <p>Reach out about village partnerships, archival collaboration, grants, public history planning, or questions about the RavenKey LLC platform.</p>
     </div>
   </section>
 
@@ -29,7 +29,7 @@
         <div class="card">
           <h3>Primary contact</h3>
           <p><a href="mailto:info@ravenkey.org">info@ravenkey.org</a></p>
-          <p class="small">Email is the simplest and most reliable way to reach Ravenkey right now.</p>
+          <p class="small">Email is the simplest and most reliable way to reach RavenKey LLC right now.</p>
         </div>
       </aside>
     </div>
@@ -46,8 +46,8 @@
           <li>Note whether the request relates to partnership, funding, stewardship, or archival access.</li>
         </ul>
         <div class="cta-row">
-          <a class="btn btn-primary" href="mailto:info@ravenkey.org">Email Ravenkey</a>
-          <a class="btn btn-secondary" href="<?php echo esc_url(home_url('/about/')); ?>">Learn More About Ravenkey</a>
+          <a class="btn btn-primary" href="mailto:info@ravenkey.org">Email RavenKey LLC</a>
+          <a class="btn btn-secondary" href="<?php echo esc_url(home_url('/about/')); ?>">Learn More About RavenKey LLC</a>
         </div>
       </div>
     </div>

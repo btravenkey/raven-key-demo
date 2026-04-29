@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-labelledby="title desc">
-  <title id="title">Ravenkey Heritage</title>
-  <desc id="desc">Ravenkey heritage logo with archival ribbon motif</desc>
+  <title id="title">RavenKey LLC Heritage</title>
+  <desc id="desc">RavenKey LLC heritage logo with archival ribbon motif</desc>
   <defs>
     <linearGradient id="rkHeritageAccent" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0A7F90"/>
@@ -16,7 +16,7 @@
     <rect x="64.7" y="54" width="2.6" height="13" fill="#1E354E"/>
   </g>
   <g transform="translate(126 40)">
-    <text x="0" y="34" font-family="'Fraunces', Georgia, serif" font-size="50" font-weight="560" fill="#1D2C40">Ravenkey</text>
+    <text x="0" y="34" font-family="'Fraunces', Georgia, serif" font-size="50" font-weight="560" fill="#1D2C40">RavenKey LLC</text>
     <text x="2" y="60" font-family="'Source Sans 3', 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#4F6174" letter-spacing="1.8">PRESERVATION PORTAL</text>
   </g>
 </svg>

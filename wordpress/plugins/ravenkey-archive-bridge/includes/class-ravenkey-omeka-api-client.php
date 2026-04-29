@@ -1,6 +1,6 @@
 <?php
 /**
- * Ravenkey Omeka API client.
+ * RavenKey LLC Omeka API client.
  *
  * Centralizes Omeka request behavior so portal features can share one stable
  * integration path.

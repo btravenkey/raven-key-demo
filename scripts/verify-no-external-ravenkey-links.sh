@@ -57,11 +57,11 @@ scan_html_forbidden_domains() {
 
   matches="$(printf '%s' "$html" | grep -Eo 'https?://[^"'"'"'\'')<> ]+' | grep -E "$FORBIDDEN_DOMAIN_REGEX" | sort -u || true)"
   if [[ -n "$matches" ]]; then
-    echo "FAIL: ${label} contains forbidden external Ravenkey links (${url})"
+    echo "FAIL: ${label} contains forbidden external RavenKey LLC links (${url})"
     printf '%s\n' "$matches"
     failures=$((failures + 1))
   else
-    echo "PASS: ${label} has no forbidden external Ravenkey links"
+    echo "PASS: ${label} has no forbidden external RavenKey LLC links"
   fi
 }
 
@@ -74,9 +74,9 @@ scan_wordpress_db() {
   ) t WHERE t.v REGEXP 'https?://(www\\.)?ravenkey\\.org|https?://(dev|staging)\\.ravenkey\\.org|https?://archive(-dev|-staging)?\\.ravenkey\\.org';"
   result="$(docker exec ravenkey-wordpress-dev wp db query "$query" --skip-column-names --allow-root --path=/var/www/html 2>/dev/null | tr -d '[:space:]' || true)"
   if [[ "$result" =~ ^[0-9]+$ ]] && (( result == 0 )); then
-    echo "PASS: WordPress DB contains no forbidden external Ravenkey links"
+    echo "PASS: WordPress DB contains no forbidden external RavenKey LLC links"
   else
-    echo "FAIL: WordPress DB still contains forbidden external Ravenkey links (count=${result:-unknown})"
+    echo "FAIL: WordPress DB still contains forbidden external RavenKey LLC links (count=${result:-unknown})"
     failures=$((failures + 1))
   fi
 }
@@ -95,11 +95,11 @@ scan_omeka_db() {
     | grep -E "$FORBIDDEN_DOMAIN_REGEX" \
     | sort -u || true)"
   if [[ -n "$matches" ]]; then
-    echo "FAIL: Omeka DB contains forbidden external Ravenkey links"
+    echo "FAIL: Omeka DB contains forbidden external RavenKey LLC links"
     printf '%s\n' "$matches"
     failures=$((failures + 1))
   else
-    echo "PASS: Omeka DB contains no forbidden external Ravenkey links"
+    echo "PASS: Omeka DB contains no forbidden external RavenKey LLC links"
   fi
 }
 
@@ -123,8 +123,8 @@ scan_wordpress_db
 scan_omeka_db
 
 if (( failures > 0 )); then
-  echo "External Ravenkey link verification failed with ${failures} issue(s)."
+  echo "External RavenKey LLC link verification failed with ${failures} issue(s)."
   exit 1
 fi
 
-echo "External Ravenkey link verification passed."
+echo "External RavenKey LLC link verification passed."

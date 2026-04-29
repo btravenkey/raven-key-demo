@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Ravenkey Archive Bridge
- * Description: Bridge between the Ravenkey WordPress portal, mobile clients, and the Archive archive API.
+ * Plugin Name: RavenKey LLC Archive Bridge
+ * Description: Bridge between the RavenKey LLC WordPress portal, mobile clients, and the Archive archive API.
  * Version: 0.1.0
- * Author: Ravenkey
+ * Author: RavenKey LLC
  */
 
 if (!defined('ABSPATH')) {
@@ -159,7 +159,7 @@ final class Ravenkey_Archive_Bridge {
     <img class="rk-logo" src="<?php echo esc_url($logoUrl); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
     <p class="rk-kicker">BETA Access Required</p>
     <h1>This site is not yet available during development without a login.</h1>
-    <p class="rk-copy">Sign in with your Ravenkey account to continue.</p>
+    <p class="rk-copy">Sign in with your RavenKey LLC account to continue.</p>
     <p class="rk-note">Authorized users only during development.</p>
     <?php if ($loginError !== '') : ?>
       <p class="rk-error"><?php echo esc_html($loginError); ?></p>
@@ -210,8 +210,8 @@ final class Ravenkey_Archive_Bridge {
 
     public function register_settings_page(): void {
         add_options_page(
-            'Ravenkey Archive Bridge',
-            'Ravenkey Archive Bridge',
+            'RavenKey LLC Archive Bridge',
+            'RavenKey LLC Archive Bridge',
             'manage_options',
             'ravenkey-archive-bridge',
             [$this, 'render_settings_page']
@@ -232,7 +232,7 @@ final class Ravenkey_Archive_Bridge {
             'ravenkey_archive_bridge_main',
             'Archive API Settings',
             function (): void {
-                echo '<p>Configure the Archive archive connection and mobile API behavior used by the Ravenkey portal.</p>';
+                echo '<p>Configure the Archive archive connection and mobile API behavior used by the RavenKey LLC portal.</p>';
             },
             'ravenkey-archive-bridge'
         );
@@ -335,7 +335,7 @@ final class Ravenkey_Archive_Bridge {
     public function render_settings_page(): void {
         ?>
         <div class="wrap">
-            <h1>Ravenkey Archive Bridge</h1>
+            <h1>RavenKey LLC Archive Bridge</h1>
             <form method="post" action="options.php">
                 <?php
                 settings_fields('ravenkey_archive_bridge');
@@ -1111,13 +1111,13 @@ final class Ravenkey_Archive_Bridge {
     }
 
     /**
-     * #4 Cache Invalidation handler — clears all Ravenkey archive transients.
+     * #4 Cache Invalidation handler — clears all RavenKey LLC archive transients.
      */
     public function handle_purge_cache(WP_REST_Request $request) {
         $this->clear_archive_cache();
         return rest_ensure_response([
             'purged' => true,
-            'message' => 'Ravenkey archive cache cleared.',
+            'message' => 'RavenKey LLC archive cache cleared.',
             'timestamp' => gmdate('c'),
         ]);
     }
@@ -1386,9 +1386,9 @@ final class Ravenkey_Archive_Bridge {
         }
 
         $recipient = (string) $this->get_options()['mobile_request_email'];
-        $subject = sprintf('RavenKey Mobile Account Request: %s', $name);
+        $subject = sprintf('RavenKey LLC Mobile Account Request: %s', $name);
         $body = implode("\n", [
-            'A new RavenKey Mobile account request was submitted.',
+            'A new RavenKey LLC Mobile account request was submitted.',
             '',
             'Name: ' . $name,
             'Email: ' . $email,
@@ -2438,7 +2438,7 @@ final class Ravenkey_Archive_Bridge {
         \WP_CLI::add_command('ravenkey archive-cache-clear', function (): void {
             $bridge = new self();
             $bridge->clear_archive_cache();
-            \WP_CLI::success('Ravenkey archive cache cleared.');
+            \WP_CLI::success('RavenKey LLC archive cache cleared.');
         });
     }
 
@@ -2448,7 +2448,7 @@ final class Ravenkey_Archive_Bridge {
         if ($identity === '' || $credential === '') {
             return new WP_Error(
                 'rab_publish_api_not_configured',
-                'Archive publish API credentials are not configured. Set Mobile Publish API Key Identity/Credential in Ravenkey Archive Bridge settings.',
+                'Archive publish API credentials are not configured. Set Mobile Publish API Key Identity/Credential in RavenKey LLC Archive Bridge settings.',
                 ['status' => 500]
             );
         }
@@ -2480,7 +2480,7 @@ final class Ravenkey_Archive_Bridge {
 
         return new WP_Error(
             'rab_staff_lookup_api_not_configured',
-            'Archive lookup API credentials are not configured. Set the Ravenkey Archive Bridge read or publish API credentials.',
+            'Archive lookup API credentials are not configured. Set the RavenKey LLC Archive Bridge read or publish API credentials.',
             ['status' => 500]
         );
     }

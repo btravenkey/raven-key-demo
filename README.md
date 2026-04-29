@@ -1,6 +1,6 @@
-# Ravenkey Platform
+# RavenKey LLC Platform
 
-Local-first demo stack for Ravenkey Portal (WordPress) and Archive (Omeka).
+Local-first demo stack for the RavenKey LLC portal (WordPress) and archive (Omeka).
 
 ## Quick Start
 

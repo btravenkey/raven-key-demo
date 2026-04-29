@@ -1,9 +1,9 @@
 #!/usr/bin/env php
 /*
- * Copyright (c) 2026 RavenKey. All rights reserved.
+ * Copyright (c) 2026 RavenKey LLC. All rights reserved.
  * Use of this source code is governed by the Business Source License 1.1
  * included in the LICENSE file at the root of this repository.
- * Author: RavenKey Engineering Team
+ * Author: RavenKey LLC
  */
 <?php
 
@@ -63,22 +63,22 @@ $pages = [
     [
         'title' => 'Privacy Notice',
         'slug' => 'privacy',
-        'content' => '<p>Ravenkey respects the privacy of visitors, contributors, and partner communities using this public portal.</p>',
+        'content' => '<p>RavenKey LLC respects the privacy of visitors, contributors, and partner communities using this public portal.</p>',
     ],
     [
         'title' => 'Terms of Use',
         'slug' => 'terms',
-        'content' => '<p>Ravenkey provides public access to village history, descriptive information, and approved archival materials for educational, cultural, and research use.</p>',
+        'content' => '<p>RavenKey LLC provides public access to village history, descriptive information, and approved archival materials for educational, cultural, and research use.</p>',
     ],
     [
         'title' => 'Accessibility',
         'slug' => 'accessibility',
-        'content' => '<p>Ravenkey aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>',
+        'content' => '<p>RavenKey LLC aims to provide a public portal that is usable across devices and accessible to a broad range of visitors.</p>',
     ],
     [
         'title' => 'Funding & Partnerships',
         'slug' => 'funding-partnerships',
-        'content' => '<p>Ravenkey is designed as a community-centered public history and archival access platform for sustainable village-by-village growth.</p>',
+        'content' => '<p>RavenKey LLC is designed as a community-centered public history and archival access platform for sustainable village-by-village growth.</p>',
     ],
 ];
 

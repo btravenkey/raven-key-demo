@@ -6,7 +6,7 @@ get_header(); ?>
     <div class="wrap">
       <span class="kicker">Village directory</span>
       <h1><?php the_title(); ?></h1>
-      <p>Browse the village pages that make up the Ravenkey platform. Each page can carry its own local context while connecting visitors to related archival materials.</p>
+      <p>Browse the village pages that make up the RavenKey LLC platform. Each page can carry its own local context while connecting visitors to related archival materials.</p>
       <?php ravenkey_seed_notice(); ?>
     </div>
   </section>

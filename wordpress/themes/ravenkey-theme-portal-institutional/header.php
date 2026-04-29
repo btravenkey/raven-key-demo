@@ -18,7 +18,7 @@ if (strpos($rk_banner_host, 'dev.') !== false) {
 ?>
 <div class="rk-env-banner <?php echo esc_attr($rk_env_banner_class); ?>" role="status" aria-live="polite">
   <div class="wrap">
-    <strong>Development Notice:</strong> Ravenkey portal and archive are currently in active development.
+    <strong>Development Notice:</strong> RavenKey LLC portal and archive are currently in active development.
   </div>
 </div>
 <?php
@@ -43,8 +43,8 @@ $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? raven
 <header class="site-header">
   <div class="wrap header-inner">
     <div class="branding">
-      <a href="<?php echo esc_url(home_url('/')); ?>" aria-label="Ravenkey home">
-        <img src="<?php echo esc_url(ravenkey_logo_url()); ?>" alt="Ravenkey logo">
+      <a href="<?php echo esc_url(home_url('/')); ?>" aria-label="RavenKey LLC home">
+        <img src="<?php echo esc_url(ravenkey_logo_url()); ?>" alt="RavenKey LLC logo">
       </a>
     </div>
     <button
@@ -70,7 +70,7 @@ $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? raven
         ));
         ?>
       </nav>
-      <div class="nav-utility-links" aria-label="Ravenkey quick links">
+      <div class="nav-utility-links" aria-label="RavenKey LLC quick links">
         <?php if ($rk_is_staff_user): ?>
         <details class="nav-login-dropdown nav-staff-dropdown">
           <summary class="nav-login-summary">Staff Portal</summary>
@@ -159,7 +159,7 @@ $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? raven
     <button class="rk-login-close" type="button" aria-label="Close login" data-login-modal-close>&times;</button>
     <p class="rk-login-kicker">Welcome Back</p>
     <h2 id="rk-login-title">Portal Login</h2>
-    <p class="rk-login-copy">Sign in to manage submissions and access your Ravenkey account dashboard.</p>
+    <p class="rk-login-copy">Sign in to manage submissions and access your RavenKey LLC account dashboard.</p>
     <?php if ($rk_login_error !== ''): ?>
     <p class="rk-login-error"><?php echo esc_html($rk_login_error); ?></p>
     <?php endif; ?>

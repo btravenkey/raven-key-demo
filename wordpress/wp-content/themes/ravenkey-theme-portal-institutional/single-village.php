@@ -24,7 +24,7 @@
         <div class="village-page-hero-main">
           <span class="kicker"><?php echo esc_html($status); ?></span>
           <h1><?php the_title(); ?></h1>
-          <p><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'A village page within Ravenkey focused on local history, community memory, and archival pathways.'); ?></p>
+          <p><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'A village page within RavenKey LLC focused on local history, community memory, and archival pathways.'); ?></p>
           <div class="meta-row"><span><?php echo esc_html($region); ?></span></div>
           <div class="cta-row village-page-hero-actions">
             <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
@@ -106,7 +106,7 @@
   <section class="section feature-band">
     <div class="wrap">
       <h2>Collection highlights</h2>
-      <p class="lead">These are the types of materials Ravenkey can surface for a village page as collections and records grow over time.</p>
+      <p class="lead">These are the types of materials RavenKey LLC can surface for a village page as collections and records grow over time.</p>
       <?php ravenkey_render_archive_grid(); ?>
     </div>
   </section>

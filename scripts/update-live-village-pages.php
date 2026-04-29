@@ -1,9 +1,9 @@
 #!/usr/bin/env php
 /*
- * Copyright (c) 2026 RavenKey. All rights reserved.
+ * Copyright (c) 2026 RavenKey LLC. All rights reserved.
  * Use of this source code is governed by the Business Source License 1.1
  * included in the LICENSE file at the root of this repository.
- * Author: RavenKey Engineering Team
+ * Author: RavenKey LLC
  */
 <?php
 
@@ -13,7 +13,7 @@ require '/var/www/html/wp-load.php';
 
 $pages = [
     'nulato' => <<<HTML
-<p>Nulato is the first fully connected village page in Ravenkey, linking public interpretation with published archive records.</p>
+<p>Nulato is the first fully connected village page in RavenKey LLC, linking public interpretation with published archive records.</p>
 
 [ravenkey_omeka_village_showcase village_key="nulato" community="Nulato" limit="4" heading="Nulato"]
 

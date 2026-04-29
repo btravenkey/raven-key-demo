@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-labelledby="title desc">
-  <title id="title">Ravenkey</title>
-  <desc id="desc">Ravenkey institutional archival logo</desc>
+  <title id="title">RavenKey LLC</title>
+  <desc id="desc">RavenKey LLC institutional archival logo</desc>
   <defs>
     <linearGradient id="rkLogoAccent" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0A7F90"/>
@@ -18,7 +18,7 @@
   </g>
 
   <g transform="translate(126 40)">
-    <text x="0" y="34" font-family="'Fraunces', Georgia, 'Times New Roman', serif" font-size="52" font-weight="560" fill="#1D2C40" letter-spacing="0.3">Ravenkey</text>
+    <text x="0" y="34" font-family="'Fraunces', Georgia, 'Times New Roman', serif" font-size="52" font-weight="560" fill="#1D2C40" letter-spacing="0.3">RavenKey LLC</text>
     <text x="2" y="60" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#4D6074" letter-spacing="1.5">ARCHIVE PORTAL</text>
   </g>
 </svg>

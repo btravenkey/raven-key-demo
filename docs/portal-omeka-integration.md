@@ -1,14 +1,14 @@
 <!--
-Copyright (c) 2026 RavenKey. All rights reserved.
+Copyright (c) 2026 RavenKey LLC. All rights reserved.
 Use of this source code is governed by the Business Source License 1.1
 included in the LICENSE file at the root of this repository.
-Author: RavenKey Engineering Team
+Author: RavenKey LLC
 -->
 # Portal to Omeka Integration
 
 ## Content model
 
-For the Ravenkey platform, use:
+For the RavenKey LLC platform, use:
 
 - WordPress as the public-facing portal
 - Omeka S as the archival system of record
@@ -35,7 +35,7 @@ Mobile auth reference:
 
 It provides:
 
-- a settings page under `Settings > Ravenkey Archive Bridge`
+- a settings page under `Settings > RavenKey LLC Archive Bridge`
 - Omeka API configuration
 - shortcodes for archive items, item sets, village showcases, and search handoff
 - item queries by canonical village key and record type

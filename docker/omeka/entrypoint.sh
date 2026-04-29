@@ -1,8 +1,8 @@
 #!/bin/sh
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 set -eu
 
 if [ -n "${DB_HOST:-}" ] && [ -n "${DB_USER:-}" ] && [ -n "${DB_PASSWORD:-}" ] && [ -n "${DB_NAME:-}" ] && [ -z "${OMEKA_DB_CONNECTION_URL:-}" ]; then

@@ -1,6 +1,6 @@
 # Laptop Demo Setup (Local-First)
 
-Use this workflow to run Ravenkey locally with no external cloud dependency.
+Use this workflow to run RavenKey LLC locally with no external cloud dependency.
 
 ## 1) Download the repository
 

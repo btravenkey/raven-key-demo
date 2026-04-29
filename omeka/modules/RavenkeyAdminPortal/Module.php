@@ -1,6 +1,6 @@
 <?php
 /**
- * Ravenkey Omeka admin portal integration module.
+ * RavenKey LLC Omeka admin portal integration module.
  */
 
 use Laminas\EventManager\Event;

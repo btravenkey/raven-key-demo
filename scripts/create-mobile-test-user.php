@@ -1,9 +1,9 @@
 <?php
 /*
- * Copyright (c) 2026 RavenKey. All rights reserved.
+ * Copyright (c) 2026 RavenKey LLC. All rights reserved.
  * Use of this source code is governed by the Business Source License 1.1
  * included in the LICENSE file at the root of this repository.
- * Author: RavenKey Engineering Team
+ * Author: RavenKey LLC
  */
 require "/var/www/html/wp-load.php";
 
@@ -11,7 +11,7 @@ $username = getenv('RK_TEST_USERNAME') ?: 'ravenkey_mobile_tester';
 $email = getenv('RK_TEST_EMAIL') ?: 'mobile-tester@ravenkey.org';
 $password = getenv('RK_TEST_PASSWORD') ?: 'ChangeMeNow123!';
 $role = getenv('RK_TEST_ROLE') ?: 'editor';
-$displayName = getenv('RK_TEST_DISPLAY_NAME') ?: 'RavenKey Mobile Tester';
+$displayName = getenv('RK_TEST_DISPLAY_NAME') ?: 'RavenKey LLC Mobile Tester';
 
 $user = get_user_by('login', $username);
 if (!$user) {

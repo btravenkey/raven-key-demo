@@ -4,7 +4,7 @@
     <div class="wrap">
       <span class="kicker">Village archive</span>
       <h1>Villages</h1>
-      <p>Browse all village pages inside the Ravenkey portal.</p>
+      <p>Browse all village pages inside the RavenKey LLC portal.</p>
     </div>
   </section>
   <section class="section">

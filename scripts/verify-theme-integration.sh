@@ -70,7 +70,7 @@ ensure_admin_user() {
   local user_id
   user_id="$(wp_cli user get "$ADMIN_USER" --field=ID 2>/dev/null || true)"
   if [[ -z "$user_id" ]]; then
-    wp_cli user create "$ADMIN_USER" "$ADMIN_EMAIL" --role=administrator --user_pass="$ADMIN_PASSWORD" --display_name="Ravenkey Theme Audit" >/dev/null
+    wp_cli user create "$ADMIN_USER" "$ADMIN_EMAIL" --role=administrator --user_pass="$ADMIN_PASSWORD" --display_name="RavenKey LLC Theme Audit" >/dev/null
     ADMIN_CREATED=1
   else
     wp_cli user update "$user_id" --role=administrator --user_pass="$ADMIN_PASSWORD" --user_email="$ADMIN_EMAIL" >/dev/null
@@ -155,7 +155,7 @@ check_wp_admin_surfaces() {
       fail "WordPress admin route reachable (${route} -> ${code})"
       continue
     fi
-    assert_contains "$file" "ravenkey-admin-portal" "WordPress admin route uses Ravenkey admin body class (${route})"
+    assert_contains "$file" "ravenkey-admin-portal" "WordPress admin route uses RavenKey LLC admin body class (${route})"
     assert_contains "$file" "admin-portal\.css" "WordPress admin route includes admin portal CSS (${route})"
   done
 
@@ -187,8 +187,8 @@ check_omeka_admin_surfaces() {
     fail "Archive admin route reachable (${admin_code})"
   fi
 
-  assert_contains "$login_file" "RavenkeyAdminPortal" "Archive login includes Ravenkey admin integration assets"
-  assert_contains "$admin_file" "RavenkeyAdminPortal" "Archive admin surface includes Ravenkey admin integration assets"
+  assert_contains "$login_file" "RavenkeyAdminPortal" "Archive login includes RavenKey LLC admin integration assets"
+  assert_contains "$admin_file" "RavenkeyAdminPortal" "Archive admin surface includes RavenKey LLC admin integration assets"
 }
 
 check_public_shell_markers() {
@@ -221,7 +221,7 @@ check_public_shell_markers() {
   else
     fail "Public surface reachable (${OMEKA_PUBLIC_URL%/}/ -> ${omeka_root_code})"
   fi
-  assert_contains "$omeka_root_file" "Ravenkey" "Archive root page renders Ravenkey branding"
+  assert_contains "$omeka_root_file" "RavenKey LLC" "Archive root page renders RavenKey LLC branding"
 }
 
 ensure_admin_user

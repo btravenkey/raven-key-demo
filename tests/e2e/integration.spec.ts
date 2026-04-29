@@ -78,7 +78,7 @@ test.describe('WordPress ↔ Archive integration and staging parity checks', () 
       const localHtml = await localRes.text();
       const stagingHtml = await stagingRes.text();
 
-      const sharedMarkers = ['Ravenkey', 'archive', 'contact'];
+      const sharedMarkers = ['RavenKey LLC', 'archive', 'contact'];
       for (const marker of sharedMarkers) {
         const localHas = localHtml.toLowerCase().includes(marker);
         const stagingHas = stagingHtml.toLowerCase().includes(marker);

@@ -62,7 +62,7 @@ run_stage \
   ./scripts/verify-dev-refresh.sh --env-file "$ENV_FILE"
 
 run_stage \
-  "External link leakage check (no dev/staging/prod Ravenkey URLs)" \
+  "External link leakage check (no dev/staging/prod RavenKey LLC URLs)" \
   ./scripts/verify-no-external-ravenkey-links.sh --env-file "$ENV_FILE"
 
 run_stage \

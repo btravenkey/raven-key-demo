@@ -1,6 +1,6 @@
 <?php
 /**
- * Ravenkey "Submit a Record" workflow.
+ * RavenKey LLC "Submit a Record" workflow.
  *
  * Handles:
  * - public submission intake
@@ -538,9 +538,9 @@ function ravenkey_notify_submission_received(int $submission_id): void {
     $sensitivity = (string) get_post_meta($submission_id, $meta['cultural_sensitivity'], true);
 
     $review_email = (string) get_option('ravenkey_submission_email', (string) get_option('admin_email'));
-    $admin_subject = sprintf('[Ravenkey] New submission: %s', $record_title !== '' ? $record_title : 'Untitled');
+    $admin_subject = sprintf('[RavenKey LLC] New submission: %s', $record_title !== '' ? $record_title : 'Untitled');
     $admin_body = implode("\n", [
-        'A new Ravenkey submission is pending review.',
+        'A new RavenKey LLC submission is pending review.',
         '',
         'Submission ID: ' . $submission_id,
         'Contributor: ' . $contributor_name,
@@ -551,11 +551,11 @@ function ravenkey_notify_submission_received(int $submission_id): void {
     wp_mail($review_email, $admin_subject, $admin_body, ['Content-Type: text/plain; charset=UTF-8']);
 
     if (is_email($contributor_email)) {
-        $contributor_subject = 'Thank you for your Ravenkey submission';
+        $contributor_subject = 'Thank you for your RavenKey LLC submission';
         $contributor_body = implode("\n", [
             'Your story matters.',
             '',
-            'Thank you for submitting materials to Ravenkey.',
+            'Thank you for submitting materials to RavenKey LLC.',
             'Nothing is published automatically. All submissions are reviewed before inclusion.',
             '',
             'If needed, our archivists will contact you for follow-up.',

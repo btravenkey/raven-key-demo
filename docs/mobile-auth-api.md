@@ -1,12 +1,12 @@
 <!--
-Copyright (c) 2026 RavenKey. All rights reserved.
+Copyright (c) 2026 RavenKey LLC. All rights reserved.
 Use of this source code is governed by the Business Source License 1.1
 included in the LICENSE file at the root of this repository.
-Author: RavenKey Engineering Team
+Author: RavenKey LLC
 -->
-# RavenKey Mobile Auth API
+# RavenKey LLC Mobile Auth API
 
-The RavenKey WordPress bridge now exposes mobile endpoints under:
+The RavenKey LLC WordPress bridge now exposes mobile endpoints under:
 
 - `POST /wp-json/ravenkey/v1/mobile-login`
 - `GET /wp-json/ravenkey/v1/mobile-session`
@@ -94,7 +94,7 @@ Request:
 {
   "name": "New User",
   "email": "new.user@example.org",
-  "organization": "RavenKey",
+  "organization": "RavenKey LLC",
   "note": "Please create a mobile archive account."
 }
 ```

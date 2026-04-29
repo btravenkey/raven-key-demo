@@ -1,7 +1,7 @@
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 #!/usr/bin/env python3
 """Seed Omeka S with example village collections and items."""
 
@@ -111,7 +111,7 @@ def seed(base_url: str, fixture_path: Path, auth: dict[str, str]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Seed Omeka S with Ravenkey demo village data.")
+    parser = argparse.ArgumentParser(description="Seed Omeka S with RavenKey LLC demo village data.")
     parser.add_argument("--base-url", required=True, help="Omeka S base URL, for example http://104.155.130.7")
     parser.add_argument("--key-identity", required=True, help="Omeka API key identity")
     parser.add_argument("--key-credential", required=True, help="Omeka API key credential")

@@ -1,14 +1,14 @@
 <!--
-Copyright (c) 2026 RavenKey. All rights reserved.
+Copyright (c) 2026 RavenKey LLC. All rights reserved.
 Use of this source code is governed by the Business Source License 1.1
 included in the LICENSE file at the root of this repository.
-Author: RavenKey Engineering Team
+Author: RavenKey LLC
 -->
-# Ravenkey Metadata Model
+# RavenKey LLC Metadata Model
 
 ## Purpose
 
-This model defines the minimum shared metadata needed for Ravenkey to keep WordPress village pages, Omeka archive records, and future filters aligned.
+This model defines the minimum shared metadata needed for RavenKey LLC to keep WordPress village pages, Omeka archive records, and future filters aligned.
 
 The immediate goal is stability:
 

@@ -1,7 +1,7 @@
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 ARG WORDPRESS_BASE_IMAGE=wordpress:php8.3-apache
 FROM ${WORDPRESS_BASE_IMAGE}
 

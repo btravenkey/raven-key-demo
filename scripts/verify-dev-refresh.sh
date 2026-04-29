@@ -221,7 +221,7 @@ check_wordpress_footer_markup() {
   fi
 
   local footer_markers=(
-    "footer-title\">Ravenkey"
+    "footer-title\">RavenKey LLC"
     "info@ravenkey.org"
     "/privacy/"
     "/terms/"
@@ -267,7 +267,7 @@ check_wordpress_theme_consistency() {
   local markers=(
     "wp-theme-ravenkey-theme-portal-institutional"
     "<header class=\"site-header\">"
-    "footer-title\">Ravenkey"
+    "footer-title\">RavenKey LLC"
   )
 
   for route in "${routes[@]}"; do
@@ -355,7 +355,7 @@ check_omeka_theme_consistency() {
       for root_marker in \
         "ravenkey-archive-theme" \
         "<header class=\"site-header\">" \
-        "footer-title\">Ravenkey" \
+        "footer-title\">RavenKey LLC" \
         "${WORDPRESS_PUBLIC_URL%/}/archive/"
       do
         if ! printf '%s' "$root_html" | grep -Fq "$root_marker"; then
@@ -394,7 +394,7 @@ check_omeka_theme_consistency() {
   local markers=(
     "ravenkey-archive-theme"
     "<header class=\"site-header\">"
-    "footer-title\">Ravenkey"
+    "footer-title\">RavenKey LLC"
   )
 
   for route in "${routes[@]}"; do

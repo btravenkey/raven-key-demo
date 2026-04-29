@@ -8,12 +8,12 @@ WP_PATH="${WP_PATH:-/var/www/html}"
 RUN_ID="$(date +%Y%m%d%H%M%S)"
 TEST_USERNAME="${RK_E2E_USERNAME:-rk_e2e_submitter}"
 TEST_EMAIL="${RK_E2E_EMAIL:-rk_e2e_submitter@ravenkey.local}"
-TEST_DISPLAY_NAME="Ravenkey E2E Submitter"
+TEST_DISPLAY_NAME="RavenKey LLC E2E Submitter"
 PASSWORD_ORIGINAL="${RK_E2E_PASSWORD_ORIGINAL:-RkE2e!Start12345}"
 PASSWORD_CHANGED="${RK_E2E_PASSWORD_CHANGED:-RkE2e!Changed12345}"
 SUBMISSION_TITLE="E2E Item Suggestion ${RUN_ID}"
 REQUEST_EMAIL="rk-request-${RUN_ID}@example.test"
-REQUEST_NAME="Ravenkey E2E ${RUN_ID}"
+REQUEST_NAME="RavenKey LLC E2E ${RUN_ID}"
 
 TMP_DIR="$(mktemp -d)"
 COOKIE_FILE="${TMP_DIR}/portal.cookies.txt"
@@ -148,7 +148,7 @@ submit_item_suggestion() {
       -c "$COOKIE_FILE" -b "$COOKIE_FILE" \
       -F "ravenkey_submission_action=submit_record" \
       -F "ravenkey_submission_nonce=${nonce}" \
-      -F "contributor_name=Ravenkey E2E" \
+      -F "contributor_name=RavenKey LLC E2E" \
       -F "contributor_email=${TEST_EMAIL}" \
       -F "phone=907-555-0100" \
       -F "village=Nulato" \
@@ -192,7 +192,7 @@ submit_access_request() {
       --data-urlencode "name=${REQUEST_NAME}" \
       --data-urlencode "email=${REQUEST_EMAIL}" \
       --data "phone=907-555-0199" \
-      --data "organization=Ravenkey E2E" \
+      --data "organization=RavenKey LLC E2E" \
       --data "requested_role=submitter" \
       --data "login_method=portal" \
       --data "password=RkAccess!12345" \

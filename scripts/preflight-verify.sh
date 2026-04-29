@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-echo "== Ravenkey preflight verification =="
+echo "== RavenKey LLC preflight verification =="
 
 echo ""
 echo "1) Shell syntax checks"

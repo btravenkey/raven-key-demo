@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <p class="footer-title">Ravenkey</p>
+        <p class="footer-title">RavenKey LLC</p>
         <p class="small">A portal for tribal village history, oral histories, photographs, language materials, documents, and community memory.</p>
       </div>
       <div class="footer-links">
@@ -33,7 +33,7 @@
       </div>
     </div>
     <div class="footer-meta">
-      <p class="small">© <?php echo esc_html(date('Y')); ?> Ravenkey. All rights reserved.</p>
+      <p class="small">© <?php echo esc_html(date('Y')); ?> RavenKey LLC. All rights reserved.</p>
       <p class="small">Public portal content and archival materials may carry community-specific rights, permissions, and cultural use considerations.</p>
     </div>
   </div>

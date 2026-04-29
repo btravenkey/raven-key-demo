@@ -2,7 +2,7 @@
   "name": "ravenkey-dev-e2e",
   "private": true,
   "version": "1.0.0",
-  "description": "Ravenkey DEV full-stack validation tests",
+  "description": "RavenKey LLC DEV full-stack validation tests",
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",

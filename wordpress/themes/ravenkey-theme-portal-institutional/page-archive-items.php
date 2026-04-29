@@ -7,7 +7,7 @@ get_header();
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive</span>
       <h1>Archive items</h1>
-      <p>Browse portal-rendered archive items sourced from the Ravenkey archive backend.</p>
+      <p>Browse portal-rendered archive items sourced from the RavenKey LLC archive backend.</p>
     </div>
   </section>
   <section class="section archive-gateway-main">

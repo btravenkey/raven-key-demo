@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 RavenKey. All rights reserved.
+# Copyright (c) 2026 RavenKey LLC. All rights reserved.
 # Use of this source code is governed by the Business Source License 1.1
 # included in the LICENSE file at the root of this repository.
-# Author: RavenKey Engineering Team
+# Author: RavenKey LLC
 # scripts/health-check-content.sh
 # Enhancement #3 — Content Health Check Script
 # Verifies all critical WordPress pages and archive endpoints return 200.
@@ -14,7 +14,7 @@ set -euo pipefail
 
 ENV="${1:-dev}"
 ALERT_EMAIL="${ALERT_EMAIL:-info@ravenkey.org}"
-SUBJECT_PREFIX="[Ravenkey Content Health]"
+SUBJECT_PREFIX="[RavenKey LLC Content Health]"
 BODY_FILE="$(mktemp /tmp/rk_health_body.XXXXXX)"
 trap 'rm -f "$BODY_FILE"' EXIT
 
@@ -58,7 +58,7 @@ check_url() {
   PASS=$((PASS + 1))
 }
 
-echo "=== Ravenkey Content Health Check — $ENV ==="
+echo "=== RavenKey LLC Content Health Check — $ENV ==="
 echo "Portal: $PORTAL_BASE"
 echo "Archive: $ARCHIVE_BASE"
 echo ""
@@ -66,8 +66,8 @@ echo ""
 # ------------------------------------------
 # WordPress Portal: Core Pages
 # ------------------------------------------
-check_url "Homepage"                   "$PORTAL_BASE/"                            "Ravenkey"
-check_url "About"                      "$PORTAL_BASE/about/"                     "Ravenkey"
+check_url "Homepage"                   "$PORTAL_BASE/"                            "RavenKey LLC"
+check_url "About"                      "$PORTAL_BASE/about/"                     "RavenKey LLC"
 check_url "Villages"                   "$PORTAL_BASE/villages/"                  "Villages"
 check_url "Archive Gateway"            "$PORTAL_BASE/archive/"                   "archive"
 check_url "Oral Histories"             "$PORTAL_BASE/oral-histories/"            "Oral"
@@ -113,7 +113,7 @@ if [[ $FAIL -gt 0 ]]; then
 
   # Send alert email if mail is available
   if command -v mail &>/dev/null || command -v sendmail &>/dev/null; then
-    BODY="Ravenkey content health check detected $FAIL failure(s) on $ENV."$'\n\n'
+    BODY="RavenKey LLC content health check detected $FAIL failure(s) on $ENV."$'\n\n'
     for f in "${FAILURES[@]}"; do
       BODY+="  - $f"$'\n'
     done

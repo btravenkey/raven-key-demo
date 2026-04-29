@@ -1,14 +1,14 @@
 <!--
-Copyright (c) 2026 RavenKey. All rights reserved.
+Copyright (c) 2026 RavenKey LLC. All rights reserved.
 Use of this source code is governed by the Business Source License 1.1
 included in the LICENSE file at the root of this repository.
-Author: RavenKey Engineering Team
+Author: RavenKey LLC
 -->
 # Omeka Admin Runbook
 
 ## Purpose
 
-This runbook covers the minimum Ravenkey editorial workflow for keeping Omeka archive records aligned with the public portal and archive filters.
+This runbook covers the minimum RavenKey LLC editorial workflow for keeping Omeka archive records aligned with the public portal and archive filters.
 
 ## Required metadata for village collections
 
@@ -44,7 +44,7 @@ For each public item, confirm these public fields are present:
 Use these meanings:
 
 - `dcterms:spatial`: public village name
-- `dcterms:identifier`: canonical village key used by Ravenkey integrations
+- `dcterms:identifier`: canonical village key used by RavenKey LLC integrations
 - `dcterms:type`: public record type, for example `Photograph`, `Oral History`, `Document`, `Audio`
 - `dcterms:date`: source or item date when known
 - `dcterms:rights`: rights or access statement
