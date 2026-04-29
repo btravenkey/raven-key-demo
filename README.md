@@ -84,6 +84,19 @@ docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWO
 ## Notes
 
 - `make demo-bootstrap` is destructive to local dev volumes and runtime content.
+- Public-repo boundary guardrails are enforced by `scripts/verify-public-boundaries.sh`
+  and run automatically on every push/PR via GitHub Actions.
+
+  Keep the repo free of:
+  - private/local-only operations notes or placeholders,
+  - internal cloud deployment details (Google Cloud, service account secrets, credential paths),
+  - non-public development banner text,
+  - and unrelated private project folders like `ravenkey-autonomous/`.
+
+  Run before commit:
+  ```bash
+  make verify-public-boundaries
+  ```
 
 ## Legal
 

@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 DEV_ENV_FILE ?= .env.dev
 
-.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-links dev-verify-profile dev-verify-full demo-bootstrap demo-verify test-compose
+.PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-links dev-verify-profile dev-verify-full demo-bootstrap demo-verify verify-public-boundaries verify-quality test-compose
 
 local-init:
 	@if [ ! -f "$(DEV_ENV_FILE)" ]; then cp .env.dev.example "$(DEV_ENV_FILE)"; fi
@@ -43,6 +43,12 @@ demo-bootstrap:
 
 demo-verify:
 	./scripts/verify-full-e2e-regression.sh --env-file $(DEV_ENV_FILE)
+
+verify-public-boundaries:
+	./scripts/verify-public-boundaries.sh
+
+verify-quality:
+	./scripts/verify-quality-pipeline.sh
 
 test-compose:
 	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml config >/dev/null

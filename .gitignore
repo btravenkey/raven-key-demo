@@ -37,6 +37,7 @@ temp/
 uploads/
 backups/
 db-dumps/
+node_modules/
 
 # docker overrides
 docker-compose.override.yml
