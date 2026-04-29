@@ -104,107 +104,176 @@ function ravenkey_render_staff_console_toolbar(string $active_slug): void {
         ],
     ];
 ?>
-  <aside class="rk-staff-toolbar" aria-label="Staff menu">
-    <div class="rk-staff-command-panel">
-      <div class="rk-staff-command-head">
-        <div class="rk-staff-brand">
-          <span class="rk-staff-brand-mark" aria-hidden="true">◉</span>
-          <span class="rk-staff-brand-copy">
-            <strong>Staff Console</strong>
-            <em>portal command</em>
-          </span>
-        </div>
-        <button class="rk-staff-sidebar-toggle" type="button" aria-expanded="true" aria-label="Collapse staff menu" data-rk-staff-sidebar-toggle>
-          <span aria-hidden="true">‹</span>
-        </button>
+  <div class="rk-staff-toolbar card" id="rk-staff-command-rail" aria-label="Staff command center">
+    <div class="rk-staff-command-head">
+      <div class="rk-staff-command-copy">
+        <p class="rk-staff-command-kicker">Staff Operations</p>
+        <h2 class="rk-staff-command-title">Portal Command Center</h2>
+        <p class="rk-staff-subtitle">Command, review, and run staff workflows from one lane.</p>
       </div>
-      <p class="rk-staff-command-kicker">Staff Operations</p>
-      <h2 class="rk-staff-command-title">Portal Command Menu</h2>
-      <nav class="rk-staff-nav-grid" aria-label="Staff sections">
-        <?php foreach ($menu_items as $item): ?>
-        <?php if (($item['requires_admin'] ?? false) && !$can_open_admin_hub): ?>
-        <?php continue; ?>
+      <button type="button" class="rk-staff-nav-toggle" data-staff-rail-toggle aria-expanded="true" aria-controls="rk-staff-nav-grid">
+        <span class="rk-staff-toggle-label">Collapse</span>
+        <span class="rk-staff-toggle-icon" aria-hidden="true">⟨</span>
+      </button>
+    </div>
+    <div class="rk-staff-nav-search-wrap">
+      <label class="sr-only" for="rk-staff-nav-search">Filter staff commands</label>
+      <input class="rk-staff-nav-search" id="rk-staff-nav-search" data-staff-rail-search type="search" placeholder="Filter staff commands..." autocomplete="off">
+    </div>
+    <nav class="rk-staff-nav-grid" id="rk-staff-nav-grid" aria-label="Staff sections">
+      <?php foreach ($menu_items as $item): ?>
+      <?php if (($item['requires_admin'] ?? false) && !$can_open_admin_hub): ?>
+      <?php continue; ?>
+      <?php endif; ?>
+      <?php
+      $search_index = strtolower((string) ($item['label'] . ' ' . $item['desc'] . ' ' . $item['slug']));
+      ?>
+      <a class="rk-staff-nav-item <?php echo $active === $item['slug'] ? 'is-active' : ''; ?>" data-command="<?php echo esc_attr((string) $item['label']); ?>" data-search="<?php echo esc_attr((string) $search_index); ?>" href="<?php echo esc_url((string) $item['url']); ?>" <?php echo $active === $item['slug'] ? 'aria-current="page"' : ''; ?>>
+        <span class="rk-staff-nav-icon" aria-hidden="true"><?php echo esc_html((string) $item['icon']); ?></span>
+        <span class="rk-staff-nav-text">
+          <span class="rk-staff-nav-main"><?php echo esc_html((string) $item['label']); ?></span>
+          <span class="rk-staff-nav-sub"><?php echo esc_html((string) $item['desc']); ?></span>
+        </span>
+        <?php if ($item['slug'] === 'staff-review-submissions'): ?>
+        <span class="rk-staff-nav-count" aria-label="Pending submission count"><?php echo esc_html((string) $staff_counts['submission_pending']); ?></span>
+        <?php elseif ($item['slug'] === 'staff-review-access-requests'): ?>
+        <span class="rk-staff-nav-count" aria-label="Pending access requests count"><?php echo esc_html((string) $staff_counts['access_pending']); ?></span>
         <?php endif; ?>
-        <a class="rk-staff-nav-item <?php echo $active === $item['slug'] ? 'is-active' : ''; ?>" href="<?php echo esc_url((string) $item['url']); ?>">
-          <span class="rk-staff-nav-icon" aria-hidden="true"><?php echo esc_html((string) $item['icon']); ?></span>
-          <span class="rk-staff-nav-text">
-            <span class="rk-staff-nav-main"><?php echo esc_html((string) $item['label']); ?></span>
-            <span class="rk-staff-nav-sub"><?php echo esc_html((string) $item['desc']); ?></span>
-          </span>
-          <?php if ($item['slug'] === 'staff-review-submissions'): ?>
-          <span class="rk-staff-nav-count" aria-label="Pending submission count"><?php echo esc_html((string) $staff_counts['submission_pending']); ?></span>
-          <?php elseif ($item['slug'] === 'staff-review-access-requests'): ?>
-          <span class="rk-staff-nav-count" aria-label="Pending access requests count"><?php echo esc_html((string) $staff_counts['access_pending']); ?></span>
-          <?php endif; ?>
-        </a>
-        <?php endforeach; ?>
-      </nav>
-      <div class="rk-staff-quick-stats">
-        <div class="rk-staff-stat">
-          <span>Submissions Pending</span>
-          <strong><?php echo esc_html((string) $staff_counts['submission_pending']); ?></strong>
-        </div>
-        <div class="rk-staff-stat">
-          <span>Submissions Follow-up</span>
-          <strong><?php echo esc_html((string) $staff_counts['submission_followup']); ?></strong>
-        </div>
-        <div class="rk-staff-stat">
-          <span>Access Pending</span>
-          <strong><?php echo esc_html((string) $staff_counts['access_pending']); ?></strong>
-        </div>
-        <div class="rk-staff-stat">
-          <span>Access Follow-up</span>
-          <strong><?php echo esc_html((string) $staff_counts['access_followup']); ?></strong>
-        </div>
+      </a>
+      <?php endforeach; ?>
+      <p class="rk-staff-nav-empty" data-staff-nav-empty hidden>No commands match your filter.</p>
+    </nav>
+    <div class="rk-staff-quick-stats">
+      <div class="rk-staff-stat">
+        <span>Submissions Pending</span>
+        <strong><?php echo esc_html((string) $staff_counts['submission_pending']); ?></strong>
+      </div>
+      <div class="rk-staff-stat">
+        <span>Submissions Follow-up</span>
+        <strong><?php echo esc_html((string) $staff_counts['submission_followup']); ?></strong>
+      </div>
+      <div class="rk-staff-stat">
+        <span>Access Pending</span>
+        <strong><?php echo esc_html((string) $staff_counts['access_pending']); ?></strong>
+      </div>
+      <div class="rk-staff-stat">
+        <span>Access Follow-up</span>
+        <strong><?php echo esc_html((string) $staff_counts['access_followup']); ?></strong>
       </div>
     </div>
-  </aside>
+  </div>
   <script>
-    (function () {
-      var menu = document.querySelector('.rk-staff-toolbar');
-      if (!menu || menu.dataset.rkStaffMenuReady === '1') {
-        return;
+(function () {
+  var toolbar = document.getElementById('rk-staff-command-rail');
+  if (!toolbar) return;
+
+  var wrap = toolbar.closest('.page-content-section .wrap');
+  if (wrap) {
+    wrap.classList.add('rk-staff-has-command-rail', 'rk-staff-command-layout', 'rk-staff-command-shell');
+  }
+
+  var toggle = toolbar.querySelector('[data-staff-rail-toggle]');
+  var search = toolbar.querySelector('[data-staff-rail-search]');
+  var nav = toolbar.querySelector('.rk-staff-nav-grid');
+  var navEmpty = toolbar.querySelector('[data-staff-nav-empty]');
+  var navItems = Array.prototype.slice.call(toolbar.querySelectorAll('.rk-staff-nav-item'));
+  var labelNode = toolbar.querySelector('.rk-staff-toggle-label');
+  var iconNode = toolbar.querySelector('.rk-staff-toggle-icon');
+  var viewport = window.matchMedia('(min-width: 1180px)');
+  var storageKey = 'rk-staff-rail-collapsed-v2';
+
+  function canPersist() {
+    try {
+      var testKey = '__rk_stored';
+      window.localStorage.setItem(testKey, '1');
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setCollapsed(next) {
+    if (!viewport.matches) return;
+
+    toolbar.classList.toggle('is-collapsed', !!next);
+    if (wrap) {
+      wrap.classList.toggle('rk-staff-rail-collapsed', !!next);
+    }
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', next ? 'false' : 'true');
+      if (labelNode) {
+        labelNode.textContent = next ? 'Expand' : 'Collapse';
       }
-      menu.dataset.rkStaffMenuReady = '1';
-
-      var section = menu.closest('section.page-content-section');
-      if (section) {
-        var wrap = section.querySelector('.wrap');
-        if (wrap) {
-          wrap.classList.add('rk-staff-toolbar-layout');
-        }
+      if (iconNode) {
+        iconNode.textContent = next ? '⟩' : '⟨';
       }
-
-      var toggle = menu.querySelector('[data-rk-staff-sidebar-toggle]');
-      if (!toggle) {
-        return;
+    }
+    if (canPersist()) {
+      if (next) {
+        window.localStorage.setItem(storageKey, '1');
+      } else {
+        window.localStorage.removeItem(storageKey);
       }
+    }
+  }
 
-      var key = 'rk-staff-toolbar-collapsed';
-      var collapsed = false;
-      try {
-        collapsed = window.localStorage.getItem(key) === '1';
-      } catch (error) {
-        collapsed = false;
+  function syncFromStorage() {
+    if (!viewport.matches) {
+      setCollapsed(false);
+      return;
+    }
+    var persisted = canPersist() ? window.localStorage.getItem(storageKey) : null;
+    setCollapsed(persisted === '1');
+  }
+
+  function applyFilter() {
+    var query = (search && search.value ? search.value.toLowerCase() : '');
+    var visible = 0;
+    navItems.forEach(function (item) {
+      var visibleNow = item.getAttribute('data-search').indexOf(query) !== -1;
+      item.hidden = !visibleNow;
+      if (visibleNow) {
+        visible++;
       }
+    });
+    if (navEmpty) {
+      navEmpty.hidden = visible > 0 || query.length === 0;
+      if (visible === 0 && query.length > 0) {
+        navEmpty.textContent = 'No commands match "' + query + '".';
+      }
+    }
+  }
 
-      var applyState = function (nextCollapsed) {
-        menu.classList.toggle('is-collapsed', nextCollapsed);
-        toggle.setAttribute('aria-expanded', nextCollapsed ? 'false' : 'true');
-        toggle.setAttribute('aria-label', nextCollapsed ? 'Expand staff menu' : 'Collapse staff menu');
-      };
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      if (!viewport.matches) return;
+      setCollapsed(!toolbar.classList.contains('is-collapsed'));
+    });
+  }
 
-      toggle.addEventListener('click', function () {
-        var nextCollapsed = !menu.classList.contains('is-collapsed');
-        applyState(nextCollapsed);
-        try {
-          window.localStorage.setItem(key, nextCollapsed ? '1' : '0');
-        } catch (error) {}
-      });
+  if (search) {
+    search.addEventListener('input', function () {
+      if (!search.value && navEmpty) {
+        navEmpty.textContent = 'No commands match your filter.';
+      }
+      applyFilter();
+      if (search.value && toolbar.classList.contains('is-collapsed')) {
+        setCollapsed(false);
+      }
+    });
+  }
 
-      applyState(collapsed);
-    }());
-  </script>
+  if (viewport.addEventListener) {
+    viewport.addEventListener('change', syncFromStorage);
+  } else if (viewport.addListener) {
+    viewport.addListener(syncFromStorage);
+  }
+
+  syncFromStorage();
+  applyFilter();
+}());
+</script>
 <?php
 }
 
