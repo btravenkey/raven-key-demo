@@ -2,7 +2,7 @@
   function updateBranding() {
     var siteVersion = document.querySelector('footer .site-version');
     if (siteVersion) {
-      siteVersion.innerHTML = '<span>RavenKey LLC Archive Platform</span>';
+      siteVersion.innerHTML = '<span>Ravenkey Archive Platform</span>';
     }
 
     var supportLinks = Array.prototype.slice.call(document.querySelectorAll('footer a'));

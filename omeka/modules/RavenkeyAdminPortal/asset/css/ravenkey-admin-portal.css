@@ -92,6 +92,30 @@ body {
   box-shadow: 0 8px 20px rgba(76, 51, 20, 0.07);
 }
 
+body.site.browse.front #content > h1,
+body.site.browse.front #content > h1 a,
+body.site.browse.front #content > h2,
+body.site.browse.front #content > p {
+  background: transparent !important;
+  color: var(--rk-text) !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+body.site.browse.front #content > h1 a {
+  text-decoration: none;
+}
+
+body.site.browse.front #content .site-list,
+body.site.browse.front #content nav.pagination,
+body.site.browse.front #content form.sitewide-search-form {
+  background: var(--rk-surface) !important;
+  border: 1px solid var(--rk-border-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px rgba(76, 51, 20, 0.07);
+  padding: 12px 14px;
+}
+
 .button,
 button,
 input[type="submit"] {
