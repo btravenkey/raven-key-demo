@@ -202,7 +202,8 @@ run_cycle() {
   npx playwright install --with-deps chromium
 
   echo "=== [$cycle_name] Browser e2e ==="
-  npm run test:e2e | tee "test-results/${cycle_name}-e2e.txt"
+  RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK:-${CI:-0}}" \
+    npm run test:e2e | tee "test-results/${cycle_name}-e2e.txt"
 }
 
 run_cycle cycle-1

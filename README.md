@@ -103,6 +103,13 @@ docker exec ravenkey-omeka-db-dev sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWO
   pre-commit install
   ```
 
+CI behavior for media assertions:
+- `RAVENKEY_STRICT_OMEKA_MEDIA_CHECK` enables strict media-download assertions in E2E.
+- Pipeline scripts pass this automatically from `CI` when available; for local strict runs:
+  ```bash
+  RAVENKEY_STRICT_OMEKA_MEDIA_CHECK=true make ... # any e2e-oriented script call
+  ```
+
 ## Legal
 
 - Software and official technical documentation in this repository are licensed under `BUSL-1.1`; see [LICENSE](LICENSE).

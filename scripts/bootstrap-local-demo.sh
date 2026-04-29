@@ -243,4 +243,6 @@ fi
 npx playwright install --with-deps chromium
 
 echo "=== Run Playwright end-to-end tests ==="
-RAVENKEY_ENV_FILE="$ENV_FILE" npm run test:e2e
+RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK:-${CI:-0}}" \
+  RAVENKEY_ENV_FILE="$ENV_FILE" \
+  npm run test:e2e

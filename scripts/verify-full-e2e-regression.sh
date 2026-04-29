@@ -79,7 +79,10 @@ run_stage \
 
 run_stage \
   "Browser E2E verification (Playwright)" \
-  env RAVENKEY_ENV_FILE="$ENV_FILE" npm run test:e2e
+  env \
+    RAVENKEY_STRICT_OMEKA_MEDIA_CHECK="${RAVENKEY_STRICT_OMEKA_MEDIA_CHECK:-${CI:-0}}" \
+    RAVENKEY_ENV_FILE="$ENV_FILE" \
+    npm run test:e2e
 
 echo ""
 echo "==== Regression Summary ===="
