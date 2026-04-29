@@ -79,9 +79,9 @@ services:
       OMEKA_INTERNAL_URL: ${OMEKA_INTERNAL_URL:-http://omeka}
       WORDPRESS_PRUNE_CONTENT: "0"
     volumes:
-      - ../wordpress/themes:/var/www/html/wp-content/themes
-      - ../wordpress/plugins:/var/www/html/wp-content/plugins
-      - ../wordpress/uploads:/var/www/html/wp-content/uploads
+      - ./wordpress/themes:/var/www/html/wp-content/themes
+      - ./wordpress/plugins:/var/www/html/wp-content/plugins
+      - ./wordpress/uploads:/var/www/html/wp-content/uploads
     depends_on:
       wp_db:
         condition: service_healthy
@@ -110,10 +110,10 @@ services:
       OMEKA_ENSURE_MODULES: ${OMEKA_ENSURE_MODULES:-RavenkeyAdminPortal}
       RAVENKEY_BETA_LOCK_ENABLED: ${RAVENKEY_BETA_LOCK_ENABLED}
     volumes:
-      - ../omeka/themes:/var/www/html/themes
-      - ../omeka/modules:/var/www/html/modules
-      - ../omeka/files:/var/www/html/files
-      - ../omeka/config:/var/www/html/config
+      - ./omeka/themes:/var/www/html/themes
+      - ./omeka/modules:/var/www/html/modules
+      - ./omeka/files:/var/www/html/files
+      - ./omeka/config:/var/www/html/config
     depends_on:
       omeka_db:
         condition: service_healthy
