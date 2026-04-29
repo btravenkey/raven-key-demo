@@ -1,4 +1,4 @@
-RavenKey LLC Village Portal Theme
+RavenKey Village Portal Theme
 
 This package is the upgraded portal version with:
 - Custom Post Type: Villages
@@ -11,7 +11,7 @@ This package is the upgraded portal version with:
 
 Install:
 1. Upload or copy the folder `ravenkey-theme-portal-pro` to `wp-content/themes/`
-2. Activate "RavenKey LLC Village Portal"
+2. Activate "RavenKey Village Portal"
 3. Go to Settings > Permalinks and click Save once
 4. Create pages with these slugs:
    - archive

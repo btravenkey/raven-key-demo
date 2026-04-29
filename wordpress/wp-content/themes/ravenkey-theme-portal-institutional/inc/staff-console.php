@@ -1,6 +1,6 @@
 <?php
 /**
- * RavenKey LLC staff console helpers.
+ * RavenKey staff console helpers.
  */
 
 if (!defined('ABSPATH')) {

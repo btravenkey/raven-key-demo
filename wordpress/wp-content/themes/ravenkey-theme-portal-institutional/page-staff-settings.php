@@ -40,7 +40,7 @@ if ($archive_admin_base !== '') {
     <div class="wrap">
       <span class="kicker">Staff Workflow</span>
       <h1>Settings</h1>
-      <p>Unified settings control plane for RavenKey LLC portal and archive administration.</p>
+      <p>Unified settings control plane for RavenKey portal and archive administration.</p>
     </div>
   </section>
   <section class="section page-content-section">
@@ -69,7 +69,7 @@ if ($archive_admin_base !== '') {
         <div class="card rk-staff-shell">
           <div class="rk-staff-shell-head">
             <h3>Portal admin settings</h3>
-            <p>Core system settings and management links for the RavenKey LLC portal.</p>
+            <p>Core system settings and management links for the RavenKey portal.</p>
           </div>
           <div class="rk-admin-link-list">
             <?php foreach ($portal_settings_links as $link): ?>

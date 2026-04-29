@@ -5,14 +5,14 @@
       <div>
         <span class="kicker">Portal for tribal village history • Oral histories • Community memory</span>
         <h1>Village history, archival access, and community memory in one public portal.</h1>
-        <p>RavenKey LLC is building a village-centered platform that connects public storytelling with searchable archival materials, beginning with Nulato and designed to expand community by community over time.</p>
+        <p>RavenKey is building a village-centered platform that connects public storytelling with searchable archival materials, beginning with Nulato and designed to expand community by community over time.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="<?php echo esc_url(home_url('/villages/')); ?>">Explore Villages</a>
           <a class="btn btn-secondary" href="<?php echo esc_url(ravenkey_get_archive_url()); ?>">Enter the Archive</a>
         </div>
       </div>
       <aside class="hero-card">
-        <h3 class="rk-u-mt-0">How RavenKey LLC works</h3>
+        <h3 class="rk-u-mt-0">How RavenKey works</h3>
         <p class="small">A single public front door, village-specific pathways, and a structured archive working together behind the scenes.</p>
         <div class="metric-grid">
           <div class="metric"><strong>Portal</strong>A public site for context, discovery, and partnership.</div>
@@ -27,7 +27,7 @@
   <section class="section feature-band home-explore-section">
     <div class="wrap">
       <h2>What visitors can explore</h2>
-      <p class="lead">RavenKey LLC is organized around the materials that most often carry community memory forward.</p>
+      <p class="lead">RavenKey is organized around the materials that most often carry community memory forward.</p>
       <?php ravenkey_render_archive_grid(); ?>
     </div>
   </section>
@@ -35,7 +35,7 @@
   <section class="section home-foundation-section">
     <div class="wrap">
       <div class="grid-2 home-foundation-grid">
-        <div class="quote home-foundation-quote">“RavenKey LLC begins with one community done well, then grows into a wider platform where each village can be represented clearly, respectfully, and on its own terms.”</div>
+        <div class="quote home-foundation-quote">“RavenKey begins with one community done well, then grows into a wider platform where each village can be represented clearly, respectfully, and on its own terms.”</div>
         <div class="card home-foundation-card">
           <h3>Starting with Nulato</h3>
           <p>Nulato is the first village represented in the portal and serves as the initial model for a public history presence that is discoverable, useful, and grounded in community context.</p>
@@ -53,10 +53,10 @@
   <section class="section">
     <div class="wrap">
       <div class="cta-banner">
-        <h2>Help shape the RavenKey LLC platform</h2>
-        <p class="lead">RavenKey LLC welcomes collaboration from tribal organizations, elders, families, funders, archivists, and public partners working to preserve village history over time.</p>
+        <h2>Help shape the RavenKey platform</h2>
+        <p class="lead">RavenKey welcomes collaboration from tribal organizations, elders, families, funders, archivists, and public partners working to preserve village history over time.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact RavenKey LLC</a>
+          <a class="btn btn-primary" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact RavenKey</a>
           <a class="btn btn-secondary" href="<?php echo esc_url(home_url('/villages/')); ?>">View Villages</a>
         </div>
       </div>

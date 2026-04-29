@@ -1,6 +1,6 @@
 <?php
 /**
- * RavenKey LLC account request workflow.
+ * RavenKey account request workflow.
  *
  * Public request form + staff review + approve provisioning into portal and Omeka systems.
  */
@@ -109,7 +109,7 @@ function ravenkey_notify_account_request_received(int $post_id): void {
     $login_methods = ravenkey_account_request_login_methods();
 
     $admin_to = (string) get_option('admin_email');
-    $subject = '[RavenKey LLC] New account request';
+    $subject = '[RavenKey] New account request';
     $body = implode("\n", [
         'A new account access request has been submitted.',
         '',
@@ -125,7 +125,7 @@ function ravenkey_notify_account_request_received(int $post_id): void {
     if (is_email($email)) {
         wp_mail(
             $email,
-            'RavenKey LLC access request received',
+            'RavenKey access request received',
             "Your account request has been received and is pending review.\n\nWe will contact you when your request is processed.",
             ['Content-Type: text/plain; charset=UTF-8']
         );
@@ -140,8 +140,8 @@ function ravenkey_notify_account_request_provisioned(int $post_id): void {
     }
     wp_mail(
         $email,
-        'RavenKey LLC access approved',
-        "Your access request has been approved.\n\nYour portal and archive accounts have been provisioned. Please use the RavenKey LLC portal login.",
+        'RavenKey access approved',
+        "Your access request has been approved.\n\nYour portal and archive accounts have been provisioned. Please use the RavenKey portal login.",
         ['Content-Type: text/plain; charset=UTF-8']
     );
 }

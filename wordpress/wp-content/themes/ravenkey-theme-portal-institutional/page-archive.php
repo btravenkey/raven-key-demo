@@ -8,7 +8,7 @@ $has_archive_sidebar = is_active_sidebar('archive-sidebar');
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive gateway</span>
       <h1><?php the_title(); ?></h1>
-      <p>This page connects the public RavenKey LLC portal to the archive, giving visitors a clear path from village context into searchable records and published collections.</p>
+      <p>This page connects the public RavenKey portal to the archive, giving visitors a clear path from village context into searchable records and published collections.</p>
       <?php ravenkey_seed_notice(); ?>
     </div>
   </section>
@@ -19,7 +19,7 @@ $has_archive_sidebar = is_active_sidebar('archive-sidebar');
         <h2>Search the Archive</h2>
         <p>Search across the public archive or move directly into recent community collections and published records.</p>
         <div class="archive-live-search" id="archive-live-search">
-          <?php echo do_shortcode('[ravenkey_omeka_search_form placeholder="Search the RavenKey LLC archive" button="Search Archive"]'); ?>
+          <?php echo do_shortcode('[ravenkey_omeka_search_form placeholder="Search the RavenKey archive" button="Search Archive"]'); ?>
           <div class="archive-live-search-results" id="archive-live-search-results" role="listbox" aria-label="Archive search results" hidden></div>
         </div>
         <div class="cta-row">
@@ -38,8 +38,8 @@ $has_archive_sidebar = is_active_sidebar('archive-sidebar');
     <div class="wrap archive-gateway-shell">
       <div class="<?php echo $has_archive_sidebar ? 'split-layout archive-gateway-layout' : 'archive-gateway-layout archive-gateway-layout-single'; ?>">
       <div class="card archive-gateway-story">
-        <h2>How the archive fits into RavenKey LLC</h2>
-        <p>RavenKey LLC provides public-facing context and navigation, while the archive provides the structured layer for records, collections, metadata, and search.</p>
+        <h2>How the archive fits into RavenKey</h2>
+        <p>RavenKey provides public-facing context and navigation, while the archive provides the structured layer for records, collections, metadata, and search.</p>
         <ul class="list">
           <li>Village pages can lead visitors into specific archive views.</li>
           <li>Published item sets can be surfaced as featured collections.</li>

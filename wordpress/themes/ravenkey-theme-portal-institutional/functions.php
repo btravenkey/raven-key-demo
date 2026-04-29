@@ -156,7 +156,7 @@ function ravenkey_print_og_tags() {
         $img        = has_post_thumbnail($post) ? esc_url(get_the_post_thumbnail_url($post, 'large')) : $default_img;
     } else {
         $title = esc_attr($site_name . ' — Village history, archival access, and community memory');
-        $desc  = esc_attr('RavenKey LLC connects village storytelling with searchable archival records, beginning with Nulato and expanding community by community.');
+        $desc  = esc_attr('RavenKey connects village storytelling with searchable archival records, beginning with Nulato and expanding community by community.');
         $url   = esc_url($site_url);
         $img   = $default_img;
     }
@@ -571,7 +571,7 @@ function ravenkey_missing_pages_admin_notice(): void {
         $pairs[] = sprintf('%s (<code>%s</code>)', esc_html($label), esc_html($slug));
     }
 
-    echo '<div class="notice notice-warning"><p><strong>RavenKey LLC page parity:</strong> Missing published pages required for full footer/navigation parity: ' . implode(', ', $pairs) . '.</p></div>';
+    echo '<div class="notice notice-warning"><p><strong>RavenKey page parity:</strong> Missing published pages required for full footer/navigation parity: ' . implode(', ', $pairs) . '.</p></div>';
 }
 add_action('admin_notices', 'ravenkey_missing_pages_admin_notice');
 

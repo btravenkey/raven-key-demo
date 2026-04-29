@@ -13,7 +13,7 @@ $bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-brid
     <div class="wrap">
       <span class="kicker">Staff Workflow</span>
       <h1>Portal administration</h1>
-      <p>Use one staff hub to launch portal and archive management tasks while staying inside the RavenKey LLC workflow.</p>
+      <p>Use one staff hub to launch portal and archive management tasks while staying inside the RavenKey workflow.</p>
     </div>
   </section>
   <section class="section page-content-section">

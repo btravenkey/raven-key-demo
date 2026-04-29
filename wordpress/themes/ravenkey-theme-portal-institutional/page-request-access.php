@@ -21,7 +21,7 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
     <div class="wrap">
       <span class="kicker">Access Request</span>
       <h1>Request account access</h1>
-      <p>Request a RavenKey LLC portal/archive account. Staff review each request before access is granted.</p>
+      <p>Request a RavenKey portal/archive account. Staff review each request before access is granted.</p>
     </div>
   </section>
 
@@ -97,7 +97,7 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
           <div class="card">
             <h3>Review workflow</h3>
             <ul class="list">
-              <li>Requests are reviewed by RavenKey LLC staff.</li>
+              <li>Requests are reviewed by RavenKey staff.</li>
               <li>Approved requests provision the portal account and archive access.</li>
               <li>You will receive an email when access is processed.</li>
             </ul>

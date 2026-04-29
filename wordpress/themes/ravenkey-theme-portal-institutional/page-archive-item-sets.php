@@ -7,7 +7,7 @@ get_header();
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive gateway</span>
       <h1><?php the_title(); ?></h1>
-      <p>Browse portal-rendered item sets and community collections sourced from the RavenKey LLC archive backend, while staying inside the RavenKey LLC institutional portal experience.</p>
+      <p>Browse portal-rendered item sets and community collections sourced from the RavenKey archive backend, while staying inside the RavenKey institutional portal experience.</p>
       <?php ravenkey_seed_notice(); ?>
     </div>
   </section>
@@ -18,7 +18,7 @@ get_header();
         <h2>Search or browse collections</h2>
         <p>Move into archive discovery through collection-level context, or jump directly to individual records.</p>
         <div class="archive-live-search">
-          <?php echo do_shortcode('[ravenkey_omeka_search_form placeholder="Search the RavenKey LLC archive" button="Search Archive"]'); ?>
+          <?php echo do_shortcode('[ravenkey_omeka_search_form placeholder="Search the RavenKey archive" button="Search Archive"]'); ?>
         </div>
         <div class="cta-row">
           <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Browse all archive records</a>

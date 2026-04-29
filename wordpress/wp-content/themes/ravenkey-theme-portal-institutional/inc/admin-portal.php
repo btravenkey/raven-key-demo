@@ -1,6 +1,6 @@
 <?php
 /**
- * Portal-integrated styling and navigation helpers for RavenKey LLC admin/login.
+ * Portal-integrated styling and navigation helpers for RavenKey admin/login.
  */
 
 if (!defined('ABSPATH')) {
@@ -239,7 +239,7 @@ function ravenkey_admin_portal_dashboard_widget(): void {
     }
     wp_add_dashboard_widget(
         'ravenkey_portal_ops_widget',
-        'RavenKey LLC Staff Operations',
+        'RavenKey Staff Operations',
         'ravenkey_admin_portal_dashboard_widget_render'
     );
 }
@@ -268,7 +268,7 @@ function ravenkey_admin_portal_footer_text(string $text): string {
     if (!is_admin()) {
         return $text;
     }
-    return 'RavenKey LLC Institutional Portal Admin';
+    return 'RavenKey Institutional Portal Admin';
 }
 add_filter('admin_footer_text', 'ravenkey_admin_portal_footer_text');
 

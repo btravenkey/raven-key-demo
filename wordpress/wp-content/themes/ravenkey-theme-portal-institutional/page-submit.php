@@ -1,7 +1,7 @@
 <?php
 /**
  * Template Name: Submit a Record
- * RavenKey LLC submission intake page.
+ * RavenKey submission intake page.
  */
 get_header();
 
@@ -10,7 +10,7 @@ $form_state = function_exists('ravenkey_get_submission_form_state')
     : [
         'submitted' => false,
         'success' => false,
-        'errors' => ['Submission workflow is not available right now. Please contact RavenKey LLC support.'],
+        'errors' => ['Submission workflow is not available right now. Please contact RavenKey support.'],
         'values' => [],
       ];
 $values = $form_state['values'] ?? [];
@@ -127,7 +127,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
               <div class="field field-full">
                 <label>
                   <input type="checkbox" name="consent_confirm" value="1" <?php checked(!empty($values['consent_confirm'])); ?>>
-                  I confirm that I want RavenKey LLC to review these materials for potential archival inclusion.
+                  I confirm that I want RavenKey to review these materials for potential archival inclusion.
                   <span aria-hidden="true">*</span>
                 </label>
               </div>
@@ -160,7 +160,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
           <div class="card rk-u-mt-18">
             <h3>Respectful handling</h3>
             <ul class="list">
-              <li>RavenKey LLC supports community-led archival stewardship.</li>
+              <li>RavenKey supports community-led archival stewardship.</li>
               <li>Use the sensitivity field to flag materials that need extra care.</li>
               <li>You may be contacted for additional context or clarification.</li>
             </ul>
@@ -177,7 +177,7 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
     <button class="rk-feedback-close" type="button" aria-label="Close message" data-feedback-modal-close>&times;</button>
     <h2 id="rk-feedback-title"><?php echo esc_html($feedback_modal_title); ?></h2>
     <?php if (!empty($form_state['success'])): ?>
-    <p>Thank you for helping preserve community memory. A RavenKey LLC reviewer will evaluate your submission and may follow up using your preferred contact method.</p>
+    <p>Thank you for helping preserve community memory. A RavenKey reviewer will evaluate your submission and may follow up using your preferred contact method.</p>
     <?php else: ?>
     <ul class="rk-feedback-list">
       <?php foreach ($form_state['errors'] as $err): ?>
