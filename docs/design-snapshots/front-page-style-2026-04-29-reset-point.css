@@ -1,0 +1,276 @@
+
+.rkx-site-main {
+  padding-bottom: 80px;
+}
+
+.rkx-public-main {
+  display: grid;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.rkx-portal-hero,
+.rkx-route-board,
+.rkx-showcase-stage,
+.rkx-dual-stage,
+.rkx-signal-stage,
+.rkx-village-runway,
+.rkx-footer-stage {
+  position: relative;
+}
+
+.rkx-portal-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 24px 20px;
+  border: 1px solid rgba(22, 44, 66, 0.12);
+  border-radius: 38px;
+  background:
+    radial-gradient(circle at top right, rgba(201, 169, 91, 0.16), transparent 28%),
+    linear-gradient(160deg, rgba(13, 24, 40, 0.98) 0%, rgba(19, 38, 60, 0.97) 50%, rgba(29, 69, 96, 0.96) 100%);
+  box-shadow: var(--rkx-shadow-lg);
+  overflow: hidden;
+}
+
+.rkx-portal-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -6% -34% auto;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--rkx-hero-glow) 0%, transparent 66%);
+  pointer-events: none;
+}
+
+.rkx-hero-column,
+.rkx-command-panel,
+.rkx-story-panel,
+.rkx-panel-card,
+.rkx-route-card,
+.rkx-village-runway-card,
+.rkx-footer-card,
+.rkx-footer-marquee,
+.archive-card,
+.village-card,
+.rab-card,
+.rkx-record-media-card,
+.rkx-record-meta-pill,
+.rkx-record-stage,
+.rkx-record-detail-shell {
+  border-radius: var(--rkx-radius-lg);
+}
+
+.rkx-hero-column-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.rkx-portal-hero-home .rkx-hero-column-copy {
+  align-content: center;
+  padding: 14px 12px 10px;
+  justify-items: center;
+  text-align: center;
+  min-height: 0;
+}
+
+.rkx-hero-column-copy h1,
+.rkx-hero-column-copy h2,
+.rkx-command-panel h2,
+.rkx-panel-card h2,
+.rkx-story-panel h2,
+.rkx-footer-marquee h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.rkx-hero-column-copy h1 {
+  margin: 0;
+  max-width: 10.5ch;
+  color: #fff7ef;
+  font-size: clamp(1.34rem, 2.15vw, 2rem);
+}
+
+.rkx-portal-hero-home .rkx-hero-column-copy h1 {
+  max-width: 13.5ch;
+}
+
+.rkx-portal-hero-home .rkx-hero-column-copy .rkx-page-copy {
+  max-width: 44ch;
+}
+
+.rkx-portal-hero-home .rkx-hero-column-copy .rkx-kicker {
+  align-self: center;
+}
+
+.rkx-portal-hero-home .rkx-home-actions {
+  justify-content: center;
+}
+
+.rkx-hero-column-copy .rkx-page-copy,
+.rkx-command-panel .rkx-page-copy,
+.rkx-story-panel p,
+.rkx-panel-card p,
+.rkx-portal-hero .rkx-link-column a,
+.rkx-portal-hero .rkx-record-meta-pill strong,
+.rkx-portal-hero .rkx-record-meta-pill span {
+  color: rgba(255, 241, 229, 0.82);
+}
+
+.rkx-portal-hero .rkx-kicker,
+.rkx-command-panel .rkx-kicker {
+  color: rgba(255, 212, 170, 0.82);
+}
+
+.rkx-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rkx-portal-positioning {
+  display: grid;
+  gap: 3px;
+  padding: 0 6px 2px;
+}
+
+.rkx-portal-positioning .rkx-branding-kicker {
+  margin: 0;
+}
+
+.rkx-portal-positioning .rkx-page-copy {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.rkx-hero-column-stack,
+.rkx-panel-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.rkx-story-panel,
+.rkx-command-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(219, 232, 242, 0.14);
+  background: linear-gradient(180deg, rgba(248, 252, 255, 0.08), rgba(248, 252, 255, 0.04));
+}
+
+.rkx-story-panel h2,
+.rkx-command-panel h2 {
+  margin: 0;
+  color: #fff4ea;
+  font-size: clamp(0.94rem, 1.2vw, 1.08rem);
+}
+
+.rkx-story-panel p,
+.rkx-hero-column-copy .rkx-page-copy {
+  font-size: 0.8rem;
+}
+
+.rkx-route-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rkx-route-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 116px;
+  padding: 12px;
+  border: 1px solid rgba(22, 44, 66, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 247, 251, 0.98));
+  box-shadow: var(--rkx-shadow-md);
+}
+
+.rkx-route-card-feature {
+  background:
+    radial-gradient(circle at top right, rgba(201, 169, 91, 0.16), transparent 38%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(236, 243, 248, 0.99));
+}
+
+.rkx-route-card h2,
+.rkx-village-runway-card h2 {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+  line-height: 1;
+}
+
+.rkx-route-card p,
+.rkx-village-runway-card p {
+  margin: 0;
+  color: var(--rkx-ink-soft);
+  font-size: 0.82rem;
+}
+
+.rkx-route-card:hover,
+.rkx-village-runway-card:hover,
+.rab-card:hover,
+.archive-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 52px rgba(17, 10, 8, 0.14);
+}
+
+.rkx-showcase-stage,
+.rkx-signal-stage,
+.rkx-dual-stage,
+.rkx-village-runway {
+  display: grid;
+  gap: 10px;
+}
+
+.rkx-dual-stage {
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+  align-items: start;
+}
+
+.rkx-panel-card {
+  padding: 12px;
+  border: 1px solid rgba(22, 44, 66, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 247, 250, 0.98));
+  box-shadow: var(--rkx-shadow-md);
+}
+
+.rkx-panel-card h2 {
+  margin: 0 0 10px;
+  color: var(--rkx-ink);
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+}
+
+.rkx-panel-card .rkx-kicker,
+.rkx-panel-card .rkx-page-copy,
+.rkx-panel-card p,
+.rkx-panel-card li,
+.rkx-link-column a,
+.rkx-record-description,
+.rk-search-item-excerpt,
+.rab-card-summary {
+  color: var(--rkx-ink-soft);
+}
+
+.rkx-panel-card .rkx-kicker,
+.rkx-section-heading .rkx-kicker,
+.rkx-kicker,
+.rab-section-title,
+.rkx-chip,
+.rkx-meta-line {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.rkx-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;

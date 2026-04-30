@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Wing and key logo with sharp angular tech cuts.</desc>
+  <defs>
+    <linearGradient id="v14g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#123d67"/>
+      <stop offset="100%" stop-color="#0ea1ba"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(18 18)">
+    <path d="M12 122l31-60 42-24 50-7 35 8-40 18 26 6-34 17 20 6-30 20 16 4-28 23-15 21-23-19-20-3z" fill="url(#v14g)"/>
+    <path d="M36 121l18-23 24-12 20-4-12 14 24-4-29 22-27 20z" fill="#d8f0fb"/>
+    <g transform="translate(108 86)">
+      <circle cx="0" cy="0" r="11" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <rect x="11" y="-2.6" width="48" height="5.2" rx="2.6" fill="#ffffff"/>
+      <rect x="40" y="-2.6" width="4.4" height="10" fill="#ffffff"/>
+      <rect x="48" y="-2.6" width="4.4" height="14" fill="#ffffff"/>
+    </g>
+  </g>
+  <g transform="translate(188 40)">
+    <text x="0" y="58" font-family="Sora, Montserrat, Segoe UI, sans-serif" font-size="68" font-weight="760" letter-spacing="-1.3" fill="#0E2E4B">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="800" letter-spacing="4.1" fill="#1A6D9B">CULTURAL ARCHIVE</text>
+  </g>
+</svg>

@@ -20,7 +20,7 @@ RUN curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-
 WORKDIR /var/www/html
 
 COPY wordpress/plugins/ravenkey-archive-bridge /usr/src/wordpress/wp-content/plugins/ravenkey-archive-bridge
-COPY wordpress/wp-content/themes/ravenkey-theme-portal-institutional /usr/src/wordpress/wp-content/themes/ravenkey-theme-portal-institutional
+COPY wordpress/themes /usr/src/wordpress/wp-content/themes
 COPY docker/wordpress/ravenkey-start.sh /usr/local/bin/ravenkey-start.sh
 
 RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
@@ -30,6 +30,7 @@ RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
     && find /usr/src/wordpress/wp-content/themes -mindepth 1 -maxdepth 1 \
       ! -name index.php \
       ! -name ravenkey-theme-portal-institutional \
+      ! -name ravenkey-theme-portal-next \
       -exec rm -rf {} + \
     && chmod +x /usr/local/bin/ravenkey-start.sh
 

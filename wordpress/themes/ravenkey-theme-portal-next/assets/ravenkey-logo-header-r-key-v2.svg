@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Custom uppercase-scale r with top U-arch and blended hanging key.</desc>
+  <defs>
+    <linearGradient id="rbody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#123E68"/>
+      <stop offset="100%" stop-color="#0F87A6"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(24 16)">
+    <!-- Vertical stem (shortened slightly) -->
+    <rect x="28" y="28" width="30" height="114" rx="8" fill="url(#rbody)"/>
+
+    <!-- U-shaped arch moved up and left to align with stem -->
+    <path d="M20 42c0-16 22-28 58-28 36 0 58 12 58 28v14h-22V44c0-7-10-12-24-12s-24 5-24 12v18h-6c-9 0-18-4-18-10V42z"
+          fill="url(#rbody)"/>
+
+    <!-- Thin blended hanger from arch endpoint -->
+    <path d="M124 54c8 3 14 8 17 14" fill="none" stroke="#0E385A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M141 68v16" fill="none" stroke="#0E385A" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Hanging key, tip down -->
+    <g transform="translate(141 90)">
+      <circle cx="0" cy="0" r="8.8" fill="none" stroke="#D9872F" stroke-width="3.2"/>
+      <rect x="-2.1" y="8.5" width="4.2" height="31" rx="2.1" fill="#D9872F"/>
+      <rect x="-2.1" y="25" width="8.2" height="3.6" fill="#D9872F"/>
+      <rect x="-2.1" y="31.5" width="11.4" height="3.6" fill="#D9872F"/>
+    </g>
+  </g>
+
+  <g transform="translate(188 40)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="760" letter-spacing="-1.2" fill="#0F2D48">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="800" letter-spacing="4.1" fill="#1D6D9B">CULTURAL ARCHIVE</text>
+  </g>
+</svg>

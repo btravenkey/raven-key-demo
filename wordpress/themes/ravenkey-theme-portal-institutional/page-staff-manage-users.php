@@ -30,14 +30,7 @@ if ($can_access && function_exists('ravenkey_account_request_cpt') && function_e
 }
 ?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">Staff Workflow</span>
-      <h1>Manage users</h1>
-      <p>Portal-native user role management for staff accounts.</p>
-    </div>
-  </section>
-  <section class="section page-content-section">
+  <section class="section page-content-section rk-ops-workspace">
     <div class="wrap">
       <?php if (!$can_access): ?>
       <div class="card"><p>User management permission required.</p></div>

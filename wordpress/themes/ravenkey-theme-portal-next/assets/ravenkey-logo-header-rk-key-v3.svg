@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">RavenKey logo, RK and key, minimal linework v3.</desc>
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#123D66"/>
+      <stop offset="100%" stop-color="#0F7EA3"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <rect x="16" y="24" width="144" height="132" rx="24" fill="#F3FAFF" stroke="#1A6AA4" stroke-width="3"/>
+    <path d="M46 52h27c16 0 26 9 26 22 0 8-5 14-13 18l14 28H82L70 97h-7v23H46V52zm24 33c8 0 12-4 12-10 0-7-4-10-12-10h-7v20h7z" fill="url(#g2)"/>
+    <path d="M105 52h12v27l20-27h17l-22 29 24 39h-16l-18-29-5 6v23h-12V52z" fill="#2D6F9D"/>
+    <g transform="translate(98 101)">
+      <circle cx="0" cy="0" r="7" fill="none" stroke="#1A6AA4" stroke-width="3"/>
+      <rect x="8" y="-1.8" width="36" height="3.6" rx="1.8" fill="#1A6AA4"/>
+      <rect x="30" y="-1.8" width="3.6" height="7" fill="#1A6AA4"/>
+      <rect x="37" y="-1.8" width="3.6" height="10" fill="#1A6AA4"/>
+    </g>
+  </g>
+  <g transform="translate(188 38)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.2" fill="#112B47">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="20" font-weight="600" letter-spacing="4.6" fill="#1B6DA8" opacity="0.92">LIVING ARCHIVE PORTAL</text>
+  </g>
+</svg>

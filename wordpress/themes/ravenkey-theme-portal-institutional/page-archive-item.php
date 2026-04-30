@@ -4,7 +4,7 @@ get_header();
 $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
 ?>
 <main>
-  <section class="page-hero archive-gateway-hero">
+  <section class="page-hero archive-gateway-hero archive-detail-hero">
     <div class="wrap archive-gateway-hero-inner">
       <span class="kicker">Archive</span>
       <h1>Archive item</h1>
@@ -13,7 +13,7 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
   </section>
   <section class="section archive-gateway-main">
     <div class="wrap archive-gateway-shell">
-      <div class="card rk-archive-item-card" id="rk-archive-item-detail" data-item-id="<?php echo esc_attr((string) $item_id); ?>">
+      <div class="card archive-search-card rk-archive-item-card" id="rk-archive-item-detail" data-item-id="<?php echo esc_attr((string) $item_id); ?>">
         <p>Loading archive item details...</p>
       </div>
     </div>
@@ -25,7 +25,7 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
   if (!root) return;
   var itemId = parseInt(root.getAttribute('data-item-id') || '0', 10);
   if (!itemId) {
-    root.innerHTML = '<p>Archive item id is required.</p>';
+    root.innerHTML = renderEmptyState('Archive item id is required.');
     return;
   }
   var endpoint = <?php echo json_encode(rest_url('ravenkey/v1/archive-item/')); ?> + itemId;
@@ -50,7 +50,7 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
       html += '</div>';
       html += '</div>';
       if (Array.isArray(data.media) && data.media.length) {
-        html += '<section class="rk-media-block">';
+        html += '<section class="rk-media-block rk-u-mt-18">';
         html += '<h3 class="rk-media-heading">Media</h3>';
         data.media.forEach(function(m){
           html += '<div class="rk-media-inline">';
@@ -74,12 +74,26 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
       }
       html += '<div class="cta-row rk-item-actions">';
       html += '<a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Back to Archive Items</a>';
+      html += '<a class="btn btn-secondary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>';
       html += '</div>';
       root.innerHTML = html;
     })
     .catch(function(){
-      root.innerHTML = '<p>Archive item not found.</p>';
+      root.innerHTML = renderEmptyState('Archive item not found.');
     });
+
+  function renderEmptyState(message){
+    var html = '';
+    html += '<div class="rk-empty-state">';
+    html += '<h2>We could not load this archive item</h2>';
+    html += '<p>' + esc(message) + ' Try browsing archive records or collections from the gateway.</p>';
+    html += '<div class="cta-row rk-item-actions">';
+    html += '<a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Browse Archive Items</a>';
+    html += '<a class="btn btn-secondary" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse Collections</a>';
+    html += '</div>';
+    html += '</div>';
+    return html;
+  }
 
   function esc(s){
     var d = document.createElement('div');

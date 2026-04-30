@@ -36,14 +36,7 @@ if ($archive_admin_base !== '') {
 }
 ?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">Staff Workflow</span>
-      <h1>Settings</h1>
-      <p>Unified settings control plane for RavenKey portal and archive administration.</p>
-    </div>
-  </section>
-  <section class="section page-content-section">
+  <section class="section page-content-section rk-ops-workspace">
     <div class="wrap">
       <?php if (!$can_access_staff): ?>
       <div class="card my-submissions-card">
@@ -61,34 +54,42 @@ if ($archive_admin_base !== '') {
       <?php ravenkey_render_staff_console_toolbar('staff-settings'); ?>
       <?php endif; ?>
 
-      <div class="grid-2">
-        <div class="card rk-staff-shell">
+      <div class="rk-ops-home-grid rk-ops-home-grid-equal">
+        <article class="card rk-ops-panel rk-ops-panel-feature">
           <div class="rk-staff-shell-head">
-            <h3>Portal admin settings</h3>
-            <p>Core system settings and management links for the RavenKey portal.</p>
+            <div>
+              <p class="rk-ops-panel-kicker">Portal Configuration</p>
+              <h2>WordPress-side controls</h2>
+            </div>
+            <span class="rk-ops-chip">Portal</span>
           </div>
-          <div class="rk-admin-link-list">
+          <p class="rk-ops-panel-copy">These controls shape the public RavenKey portal experience, access behavior, themes, navigation, plugins, and the bridge that connects portal workflows to the archive.</p>
+          <div class="rk-ops-link-row rk-admin-link-list">
             <?php foreach ($portal_settings_links as $link): ?>
             <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
             <?php endforeach; ?>
           </div>
-        </div>
+        </article>
 
-        <div class="card rk-staff-shell">
+        <article class="card rk-ops-panel rk-ops-panel-queue">
           <div class="rk-staff-shell-head">
-            <h3>Archive admin settings</h3>
-            <p>True archive admin links for Omeka system and site management.</p>
+            <div>
+              <p class="rk-ops-panel-kicker">Archive Configuration</p>
+              <h2>Omeka-side controls</h2>
+            </div>
+            <span class="rk-ops-chip">Archive</span>
           </div>
+          <p class="rk-ops-panel-copy">Archive administration remains where it belongs, but the key entry points are surfaced here so staff can move between systems without friction.</p>
           <?php if (!empty($archive_links)): ?>
-          <div class="rk-admin-link-list">
+          <div class="rk-ops-link-row rk-admin-link-list">
             <?php foreach ($archive_links as $link): ?>
             <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
             <?php endforeach; ?>
           </div>
           <?php else: ?>
-          <p>Archive admin URL is not configured yet.</p>
+          <p class="rk-ops-panel-copy">Archive admin URL is not configured yet.</p>
           <?php endif; ?>
-        </div>
+        </article>
       </div>
       <?php endif; ?>
     </div>

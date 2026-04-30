@@ -34,246 +34,183 @@ function ravenkey_render_staff_console_toolbar(string $active_slug): void {
             'access_pending' => 0,
             'access_followup' => 0,
         ];
-    $menu_items = [
+    $workspace_items = [
         [
             'slug' => 'staff-console',
             'label' => 'Staff Console',
-            'desc' => 'Return to the command center',
+            'eyebrow' => 'Operations',
+            'title' => 'Staff Console',
+            'summary' => 'Run RavenKey staff workflows from one operational surface built for review, intake, and administration.',
+            'desc' => 'Overview, queues, and launch points',
             'url' => home_url('/staff-console/'),
-            'icon' => '🛰',
+            'mark' => 'CN',
         ],
         [
             'slug' => 'staff-admin',
             'label' => 'Admin Hub',
+            'eyebrow' => 'Administration',
+            'title' => 'Admin Hub',
+            'summary' => 'Move between portal governance, access controls, and archive-connected administration without leaving the staff workspace.',
             'desc' => 'Portal-wide administration',
             'url' => home_url('/staff-admin/'),
             'requires_admin' => true,
-            'icon' => '⚙️',
+            'mark' => 'AD',
         ],
         [
             'slug' => 'staff-settings',
             'label' => 'Settings',
+            'eyebrow' => 'Configuration',
+            'title' => 'Settings',
+            'summary' => 'Reach the portal and archive control layers quickly, with staff-safe launch points for deeper configuration.',
             'desc' => 'Core portal configuration',
             'url' => home_url('/staff-settings/'),
-            'icon' => '🧩',
+            'mark' => 'ST',
         ],
         [
             'slug' => 'staff-create-item-set',
             'label' => 'Create Collection',
-            'desc' => 'New archive item set',
+            'eyebrow' => 'Intake',
+            'title' => 'Create Collection',
+            'summary' => 'Create a new archive collection in the portal before handing it off downstream into the archive service.',
+            'desc' => 'New archive collection',
             'url' => home_url('/staff-create-item-set/'),
-            'requires_admin' => false,
-            'icon' => '🗂️',
+            'mark' => 'CL',
         ],
         [
             'slug' => 'staff-create-item',
             'label' => 'Create Item',
+            'eyebrow' => 'Intake',
+            'title' => 'Create Item',
+            'summary' => 'Build a new archive record with the portal-native item workflow designed for staff use.',
             'desc' => 'New archive item',
             'url' => home_url('/staff-create-item/'),
-            'requires_admin' => false,
-            'icon' => '📝',
+            'mark' => 'IT',
         ],
         [
             'slug' => 'staff-archive-review',
             'label' => 'Archive Review',
+            'eyebrow' => 'Archive Review',
+            'title' => 'Archive Review',
+            'summary' => 'Review unpublished archive items and move approved records toward the live archive experience.',
             'desc' => 'Unpublished archive items',
             'url' => home_url('/staff-archive-review/'),
-            'icon' => '📦',
+            'mark' => 'AR',
         ],
         [
             'slug' => 'staff-review-submissions',
             'label' => 'Review Submissions',
+            'eyebrow' => 'Community Intake',
+            'title' => 'Review Submissions',
+            'summary' => 'Triage incoming community submissions, clear pending review, and manage follow-up without switching contexts.',
             'desc' => 'Pending and follow-up queue',
             'url' => home_url('/staff-review-submissions/'),
-            'icon' => '📬',
+            'mark' => 'SB',
         ],
         [
             'slug' => 'staff-review-access-requests',
             'label' => 'Access Requests',
+            'eyebrow' => 'Membership',
+            'title' => 'Access Requests',
+            'summary' => 'Approve, reject, and follow up on member access requests from a dedicated review lane.',
             'desc' => 'Member approvals',
             'url' => home_url('/staff-review-access-requests/'),
-            'icon' => '🛂',
+            'mark' => 'AC',
         ],
         [
             'slug' => 'staff-manage-users',
             'label' => 'Manage Users',
+            'eyebrow' => 'User Management',
+            'title' => 'Manage Users',
+            'summary' => 'Provision users, assign roles, and keep account access aligned with RavenKey staff responsibilities.',
             'desc' => 'Role and access management',
             'url' => home_url('/staff-manage-users/'),
             'requires_admin' => true,
-            'icon' => '👤',
+            'mark' => 'US',
         ],
     ];
+    $menu_items = [];
+    foreach ($workspace_items as $item) {
+        if (($item['requires_admin'] ?? false) && !$can_open_admin_hub) {
+            continue;
+        }
+        $menu_items[] = $item;
+    }
+    $current = $menu_items[0] ?? [
+        'eyebrow' => 'Staff Operations',
+        'title' => 'Staff Workspace',
+        'summary' => 'Run staff workflows from a unified RavenKey workspace.',
+    ];
+    foreach ($menu_items as $item) {
+        if ($active === $item['slug']) {
+            $current = $item;
+            break;
+        }
+    }
+    $queue_total = (int) $staff_counts['submission_pending'] + (int) $staff_counts['submission_followup'] + (int) $staff_counts['access_pending'] + (int) $staff_counts['access_followup'];
+    $featured_actions = [
+        ['label' => 'Review Submissions', 'url' => home_url('/staff-review-submissions/'), 'style' => 'primary'],
+        ['label' => 'Create Item', 'url' => home_url('/staff-create-item/'), 'style' => 'ghost'],
+        ['label' => 'Access Queue', 'url' => home_url('/staff-review-access-requests/'), 'style' => 'ghost'],
+    ];
+    if ($can_open_admin_hub) {
+        $featured_actions[] = ['label' => 'Admin Hub', 'url' => home_url('/staff-admin/'), 'style' => 'ghost'];
+    }
 ?>
-  <div class="rk-staff-toolbar card" id="rk-staff-command-rail" aria-label="Staff command center">
-    <div class="rk-staff-command-head">
-      <div class="rk-staff-command-copy">
-        <p class="rk-staff-command-kicker">Staff Operations</p>
-        <h2 class="rk-staff-command-title">Portal Command Center</h2>
-        <p class="rk-staff-subtitle">Command, review, and run staff workflows from one lane.</p>
+  <section class="rk-ops-chrome" aria-label="Staff workspace">
+    <div class="rk-ops-hero">
+      <div class="rk-ops-hero-copy">
+        <p class="rk-ops-kicker"><?php echo esc_html((string) $current['eyebrow']); ?></p>
+        <h1 class="rk-ops-title"><?php echo esc_html((string) $current['title']); ?></h1>
+        <p class="rk-ops-summary"><?php echo esc_html((string) $current['summary']); ?></p>
       </div>
-      <button type="button" class="rk-staff-nav-toggle" data-staff-rail-toggle aria-expanded="true" aria-controls="rk-staff-nav-grid">
-        <span class="rk-staff-toggle-label">Collapse</span>
-        <span class="rk-staff-toggle-icon" aria-hidden="true">⟨</span>
-      </button>
+      <div class="rk-ops-hero-aside">
+        <div class="rk-ops-stat-cluster">
+          <div class="rk-ops-stat-card">
+            <span>Submission Queue</span>
+            <strong><?php echo esc_html((string) ((int) $staff_counts['submission_pending'] + (int) $staff_counts['submission_followup'])); ?></strong>
+          </div>
+          <div class="rk-ops-stat-card">
+            <span>Access Queue</span>
+            <strong><?php echo esc_html((string) ((int) $staff_counts['access_pending'] + (int) $staff_counts['access_followup'])); ?></strong>
+          </div>
+          <div class="rk-ops-stat-card rk-ops-stat-card-wide">
+            <span>Live Staff Workload</span>
+            <strong><?php echo esc_html((string) $queue_total); ?></strong>
+          </div>
+        </div>
+        <div class="rk-ops-action-row">
+          <?php foreach ($featured_actions as $action): ?>
+          <a class="rk-ops-action rk-ops-action-<?php echo esc_attr((string) $action['style']); ?>" href="<?php echo esc_url((string) $action['url']); ?>"><?php echo esc_html((string) $action['label']); ?></a>
+          <?php endforeach; ?>
+        </div>
+      </div>
     </div>
-    <div class="rk-staff-nav-search-wrap">
-      <label class="sr-only" for="rk-staff-nav-search">Filter staff commands</label>
-      <input class="rk-staff-nav-search" id="rk-staff-nav-search" data-staff-rail-search type="search" placeholder="Filter staff commands..." autocomplete="off">
-    </div>
-    <nav class="rk-staff-nav-grid" id="rk-staff-nav-grid" aria-label="Staff sections">
+
+    <div class="rk-ops-nav-wrap">
+      <div class="rk-ops-nav-head">
+        <div>
+          <p class="rk-ops-nav-label">Staff Workflow Map</p>
+          <p class="rk-ops-nav-note">Move across intake, review, administration, and configuration without leaving this workspace.</p>
+        </div>
+      </div>
+      <nav class="rk-ops-nav" aria-label="Staff sections">
       <?php foreach ($menu_items as $item): ?>
-      <?php if (($item['requires_admin'] ?? false) && !$can_open_admin_hub): ?>
-      <?php continue; ?>
-      <?php endif; ?>
-      <?php
-      $search_index = strtolower((string) ($item['label'] . ' ' . $item['desc'] . ' ' . $item['slug']));
-      ?>
-      <a class="rk-staff-nav-item <?php echo $active === $item['slug'] ? 'is-active' : ''; ?>" data-command="<?php echo esc_attr((string) $item['label']); ?>" data-search="<?php echo esc_attr((string) $search_index); ?>" href="<?php echo esc_url((string) $item['url']); ?>" <?php echo $active === $item['slug'] ? 'aria-current="page"' : ''; ?>>
-        <span class="rk-staff-nav-icon" aria-hidden="true"><?php echo esc_html((string) $item['icon']); ?></span>
-        <span class="rk-staff-nav-text">
-          <span class="rk-staff-nav-main"><?php echo esc_html((string) $item['label']); ?></span>
-          <span class="rk-staff-nav-sub"><?php echo esc_html((string) $item['desc']); ?></span>
+      <a class="rk-ops-nav-card <?php echo $active === $item['slug'] ? 'is-active' : ''; ?>" href="<?php echo esc_url((string) $item['url']); ?>" <?php echo $active === $item['slug'] ? 'aria-current="page"' : ''; ?>>
+        <span class="rk-ops-nav-mark" aria-hidden="true"><?php echo esc_html((string) $item['mark']); ?></span>
+        <span class="rk-ops-nav-copy">
+          <span class="rk-ops-nav-title"><?php echo esc_html((string) $item['label']); ?></span>
+          <span class="rk-ops-nav-desc"><?php echo esc_html((string) $item['desc']); ?></span>
         </span>
         <?php if ($item['slug'] === 'staff-review-submissions'): ?>
-        <span class="rk-staff-nav-count" aria-label="Pending submission count"><?php echo esc_html((string) $staff_counts['submission_pending']); ?></span>
+        <span class="rk-ops-nav-count" aria-label="Pending submission count"><?php echo esc_html((string) $staff_counts['submission_pending']); ?></span>
         <?php elseif ($item['slug'] === 'staff-review-access-requests'): ?>
-        <span class="rk-staff-nav-count" aria-label="Pending access requests count"><?php echo esc_html((string) $staff_counts['access_pending']); ?></span>
+        <span class="rk-ops-nav-count" aria-label="Pending access requests count"><?php echo esc_html((string) $staff_counts['access_pending']); ?></span>
         <?php endif; ?>
       </a>
       <?php endforeach; ?>
-      <p class="rk-staff-nav-empty" data-staff-nav-empty hidden>No commands match your filter.</p>
-    </nav>
-    <div class="rk-staff-quick-stats">
-      <div class="rk-staff-stat">
-        <span>Submissions Pending</span>
-        <strong><?php echo esc_html((string) $staff_counts['submission_pending']); ?></strong>
-      </div>
-      <div class="rk-staff-stat">
-        <span>Submissions Follow-up</span>
-        <strong><?php echo esc_html((string) $staff_counts['submission_followup']); ?></strong>
-      </div>
-      <div class="rk-staff-stat">
-        <span>Access Pending</span>
-        <strong><?php echo esc_html((string) $staff_counts['access_pending']); ?></strong>
-      </div>
-      <div class="rk-staff-stat">
-        <span>Access Follow-up</span>
-        <strong><?php echo esc_html((string) $staff_counts['access_followup']); ?></strong>
-      </div>
+      </nav>
     </div>
-  </div>
-  <script>
-(function () {
-  var toolbar = document.getElementById('rk-staff-command-rail');
-  if (!toolbar) return;
-
-  var wrap = toolbar.closest('.page-content-section .wrap');
-  if (wrap) {
-    wrap.classList.add('rk-staff-has-command-rail', 'rk-staff-command-layout', 'rk-staff-command-shell');
-  }
-
-  var toggle = toolbar.querySelector('[data-staff-rail-toggle]');
-  var search = toolbar.querySelector('[data-staff-rail-search]');
-  var nav = toolbar.querySelector('.rk-staff-nav-grid');
-  var navEmpty = toolbar.querySelector('[data-staff-nav-empty]');
-  var navItems = Array.prototype.slice.call(toolbar.querySelectorAll('.rk-staff-nav-item'));
-  var labelNode = toolbar.querySelector('.rk-staff-toggle-label');
-  var iconNode = toolbar.querySelector('.rk-staff-toggle-icon');
-  var viewport = window.matchMedia('(min-width: 1180px)');
-  var storageKey = 'rk-staff-rail-collapsed-v2';
-
-  function canPersist() {
-    try {
-      var testKey = '__rk_stored';
-      window.localStorage.setItem(testKey, '1');
-      window.localStorage.removeItem(testKey);
-      return true;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function setCollapsed(next) {
-    if (!viewport.matches) return;
-
-    toolbar.classList.toggle('is-collapsed', !!next);
-    if (wrap) {
-      wrap.classList.toggle('rk-staff-rail-collapsed', !!next);
-    }
-    if (toggle) {
-      toggle.setAttribute('aria-expanded', next ? 'false' : 'true');
-      if (labelNode) {
-        labelNode.textContent = next ? 'Expand' : 'Collapse';
-      }
-      if (iconNode) {
-        iconNode.textContent = next ? '⟩' : '⟨';
-      }
-    }
-    if (canPersist()) {
-      if (next) {
-        window.localStorage.setItem(storageKey, '1');
-      } else {
-        window.localStorage.removeItem(storageKey);
-      }
-    }
-  }
-
-  function syncFromStorage() {
-    if (!viewport.matches) {
-      setCollapsed(false);
-      return;
-    }
-    var persisted = canPersist() ? window.localStorage.getItem(storageKey) : null;
-    setCollapsed(persisted === '1');
-  }
-
-  function applyFilter() {
-    var query = (search && search.value ? search.value.toLowerCase() : '');
-    var visible = 0;
-    navItems.forEach(function (item) {
-      var visibleNow = item.getAttribute('data-search').indexOf(query) !== -1;
-      item.hidden = !visibleNow;
-      if (visibleNow) {
-        visible++;
-      }
-    });
-    if (navEmpty) {
-      navEmpty.hidden = visible > 0 || query.length === 0;
-      if (visible === 0 && query.length > 0) {
-        navEmpty.textContent = 'No commands match "' + query + '".';
-      }
-    }
-  }
-
-  if (toggle) {
-    toggle.addEventListener('click', function () {
-      if (!viewport.matches) return;
-      setCollapsed(!toolbar.classList.contains('is-collapsed'));
-    });
-  }
-
-  if (search) {
-    search.addEventListener('input', function () {
-      if (!search.value && navEmpty) {
-        navEmpty.textContent = 'No commands match your filter.';
-      }
-      applyFilter();
-      if (search.value && toolbar.classList.contains('is-collapsed')) {
-        setCollapsed(false);
-      }
-    });
-  }
-
-  if (viewport.addEventListener) {
-    viewport.addEventListener('change', syncFromStorage);
-  } else if (viewport.addListener) {
-    viewport.addListener(syncFromStorage);
-  }
-
-  syncFromStorage();
-  applyFilter();
-}());
-</script>
+  </section>
 <?php
 }
 

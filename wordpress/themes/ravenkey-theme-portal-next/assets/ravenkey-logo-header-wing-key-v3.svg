@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">RavenKey logo, raven wing and key, minimal v3.</desc>
+  <g>
+    <rect x="16" y="24" width="144" height="132" rx="24" fill="#F5FBFF" stroke="#1A6AA4" stroke-width="3"/>
+    <path d="M36 99c16-27 41-44 68-47 11-2 23-1 35 3-12 3-22 8-31 15 7 0 13 1 19 3-12 4-21 10-29 18 6 0 11 1 16 3-20 6-34 16-48 34-9-9-18-18-30-29z" fill="#102C45" fill-opacity="0.3"/>
+    <g transform="translate(86 88)">
+      <circle cx="0" cy="0" r="8" fill="none" stroke="#1A6AA4" stroke-width="3"/>
+      <rect x="8" y="-2" width="40" height="4" rx="2" fill="#1A6AA4"/>
+      <rect x="32" y="-2" width="3.6" height="8" fill="#1A6AA4"/>
+      <rect x="39" y="-2" width="3.6" height="11" fill="#1A6AA4"/>
+    </g>
+  </g>
+  <g transform="translate(188 38)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.2" fill="#112B47">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="20" font-weight="600" letter-spacing="4.6" fill="#1B6DA8" opacity="0.92">LIVING ARCHIVE PORTAL</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Stone keystone seal with wing and key for RavenKey.</desc>
+  <defs>
+    <linearGradient id="v12g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4A77"/>
+      <stop offset="100%" stop-color="#1D7D9D"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(20 18)">
+    <path d="M84 18l54 30v56c0 30-21 52-54 68-33-16-54-38-54-68V48z" fill="url(#v12g)"/>
+    <path d="M84 36l39 22v41c0 20-13 36-39 50-26-14-39-30-39-50V58z" fill="#0F2F4D" opacity="0.35"/>
+    <path d="M53 95c10-17 24-27 41-29 9-1 18 1 26 4-9 2-17 6-24 12 5 1 10 2 14 4-8 2-14 6-20 12 5 1 8 2 12 4-13 3-23 11-31 23-6-7-11-14-18-20z" fill="#E2F2FF"/>
+    <g transform="translate(86 106)">
+      <circle cx="0" cy="0" r="8.8" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+      <rect x="8.5" y="-2" width="34" height="4" rx="2" fill="#FFFFFF"/>
+      <rect x="28" y="-2" width="3.7" height="8" fill="#FFFFFF"/>
+      <rect x="34.8" y="-2" width="3.7" height="11" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <g transform="translate(188 40)">
+    <text x="0" y="58" font-family="Fraunces, Georgia, serif" font-size="70" font-weight="620" letter-spacing="-1" fill="#102842">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="4.1" fill="#245E87">ARCHIVAL MEMORY PORTAL</text>
+  </g>
+</svg>

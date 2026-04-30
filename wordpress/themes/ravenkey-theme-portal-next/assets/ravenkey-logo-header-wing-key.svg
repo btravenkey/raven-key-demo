@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">RavenKey logo with raven wing silhouette and key motif.</desc>
+  <defs>
+    <linearGradient id="rkGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B6FAF"/>
+      <stop offset="50%" stop-color="#0EA5B8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="rkEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8DE9F7" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#A5C7FF" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <rect x="10" y="18" width="156" height="144" rx="34" fill="url(#rkGlow)"/>
+    <rect x="13" y="21" width="150" height="138" rx="31" fill="none" stroke="url(#rkEdge)" stroke-width="2.4"/>
+
+    <path d="M32 96c16-33 43-53 74-58 13-2 27-1 41 4-14 3-26 10-37 19 8 0 16 2 23 4-14 4-26 11-35 20 7 0 13 1 19 4-23 6-40 19-56 39-10-10-19-20-29-32z"
+          fill="#021322" fill-opacity="0.38"/>
+
+    <path d="M49 116c14-17 28-27 46-31 0 0-11 10-16 19 8-3 17-4 25-3-14 5-24 11-35 23z" fill="#E7F8FF" fill-opacity="0.88"/>
+
+    <g transform="translate(90 86)">
+      <circle cx="0" cy="0" r="10" fill="none" stroke="#F1FBFF" stroke-width="3"/>
+      <rect x="9" y="-2.5" width="45" height="5" rx="2.5" fill="#F1FBFF"/>
+      <rect x="35" y="-2.5" width="4" height="9" fill="#F1FBFF"/>
+      <rect x="43" y="-2.5" width="4" height="13" fill="#F1FBFF"/>
+    </g>
+  </g>
+
+  <g transform="translate(188 38)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.2" fill="#112B47">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="20" font-weight="600" letter-spacing="4.6" fill="#1B6DA8" opacity="0.92">LIVING ARCHIVE PORTAL</text>
+  </g>
+</svg>

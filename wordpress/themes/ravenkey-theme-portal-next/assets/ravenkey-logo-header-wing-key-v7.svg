@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Institutional crest style wing and key logo for RavenKey.</desc>
+  <defs>
+    <linearGradient id="v7g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#163E67"/>
+      <stop offset="100%" stop-color="#1C7AA3"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(20 18)">
+    <path d="M74 8l44 22v44c0 34-18 58-44 76-26-18-44-42-44-76V30z" fill="url(#v7g)"/>
+    <path d="M50 69c10-19 25-30 44-33 9-1 18 0 27 4-8 2-16 6-23 11 5 1 10 2 14 4-8 2-15 6-21 12 5 1 9 2 13 4-14 3-24 11-33 23-8-8-14-16-21-25z" fill="#DCEFFC"/>
+    <g transform="translate(74 73)">
+      <circle cx="0" cy="0" r="8.5" fill="none" stroke="#F6FBFF" stroke-width="3"/>
+      <rect x="8" y="-2" width="34" height="4" rx="2" fill="#F6FBFF"/>
+      <rect x="28" y="-2" width="3.5" height="8" fill="#F6FBFF"/>
+      <rect x="34" y="-2" width="3.5" height="11" fill="#F6FBFF"/>
+    </g>
+  </g>
+
+  <g transform="translate(168 40)">
+    <text x="0" y="58" font-family="Fraunces, Georgia, serif" font-size="70" font-weight="600" letter-spacing="-1" fill="#102842">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="4.2" fill="#245E87">ARCHIVE PORTAL</text>
+  </g>
+</svg>

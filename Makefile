@@ -1,6 +1,8 @@
 SHELL := /bin/bash
 
 DEV_ENV_FILE ?= .env.dev
+DEV_COMPOSE_FILE := $(CURDIR)/docker/docker-compose.dev.yml
+DEV_COMPOSE_CMD = docker compose --env-file $(abspath $(DEV_ENV_FILE)) -f $(DEV_COMPOSE_FILE) --project-directory $(CURDIR)
 
 .PHONY: local-init dev-up dev-down dev-logs dev-ps dev-reset dev-rebuild dev-verify dev-verify-links dev-verify-profile dev-verify-full demo-bootstrap demo-verify verify-public-boundaries verify-quality test-compose
 
@@ -9,22 +11,22 @@ local-init:
 
 dev-up:
 	mkdir -p wordpress/plugins wordpress/themes wordpress/uploads omeka/modules omeka/themes omeka/files omeka/config
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml up -d
+	$(DEV_COMPOSE_CMD) up -d
 
 dev-down:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml down
+	$(DEV_COMPOSE_CMD) down
 
 dev-logs:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml logs -f --tail=200
+	$(DEV_COMPOSE_CMD) logs -f --tail=200
 
 dev-ps:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml ps
+	$(DEV_COMPOSE_CMD) ps
 
 dev-reset:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml down -v --remove-orphans
+	$(DEV_COMPOSE_CMD) down -v --remove-orphans
 
 dev-rebuild:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml build --no-cache wordpress omeka
+	$(DEV_COMPOSE_CMD) build --no-cache wordpress omeka
 
 dev-verify:
 	./scripts/verify-dev-refresh.sh --env-file $(DEV_ENV_FILE)
@@ -51,4 +53,4 @@ verify-quality:
 	./scripts/verify-quality-pipeline.sh
 
 test-compose:
-	docker compose --env-file $(DEV_ENV_FILE) -f docker/docker-compose.dev.yml config >/dev/null
+	$(DEV_COMPOSE_CMD) config >/dev/null

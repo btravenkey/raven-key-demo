@@ -6,7 +6,22 @@
   "scripts": {
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:debug": "playwright test --debug"
+    "test:e2e:debug": "playwright test --debug",
+    "start:ravenkey-app": "node ravenkey-app/server.js",
+    "check:ravenkey-app": "node ravenkey-app/check.js",
+    "check:ravenkey-app:static": "node ravenkey-app/check-ravenkey-app-static.js",
+    "import:dry-run": "node ravenkey-app/import-dry-run.js",
+    "check:import-dry-run": "node ravenkey-app/check-import-dry-run.js",
+    "sync:handshake-sim": "node ravenkey-app/sync-handshake-sim.js",
+    "check:sync-handshake": "node ravenkey-app/check-sync-handshake.js",
+    "check:hosted-control-plane-doc": "node ravenkey-app/check-hosted-control-plane-doc.js",
+    "demo:flow": "node ravenkey-app/run-demo-flow.js",
+    "check:demo-flow": "node ravenkey-app/check-demo-flow.js",
+    "build:sprint2-readiness": "node ravenkey-app/build-sprint2-readiness.js",
+    "check:sprint2-readiness": "node ravenkey-app/check-sprint2-readiness.js",
+    "build:sprint2-evidence-bundle": "node ravenkey-app/build-sprint2-evidence-bundle.js",
+    "check:summary-consistency": "ravenkey-autonomous/06-build/scripts/check_summary_consistency.sh",
+    "check:sprint2-evidence-bundle": "node ravenkey-app/check-sprint2-evidence-bundle.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.2",

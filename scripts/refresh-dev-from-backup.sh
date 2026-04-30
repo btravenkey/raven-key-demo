@@ -124,6 +124,7 @@ if [[ "$REWRITE_ONLY" != "true" ]]; then
 fi
 
 [[ -f "$ENV_FILE" ]] || { echo "Missing env file: $ENV_FILE" >&2; exit 1; }
+ENV_FILE="$(cd "$(dirname "$ENV_FILE")" && pwd)/$(basename "$ENV_FILE")"
 
 set -a
 source "$ENV_FILE"
@@ -150,7 +151,8 @@ require_var OMEKA_SITE_SLUG
 mkdir -p wordpress/uploads omeka/files omeka/config
 
 # Ensure dev stack is up.
-docker compose --env-file "$ENV_FILE" -f docker/docker-compose.dev.yml up -d >/dev/null
+COMPOSE_FILE="${ROOT_DIR}/docker/docker-compose.dev.yml"
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d >/dev/null
 
 WP_DB_CONTAINER="ravenkey-wp-db-dev"
 OMEKA_DB_CONTAINER="ravenkey-omeka-db-dev"
@@ -381,7 +383,7 @@ echo "Enforcing Omeka site slug for DEV ..."
 docker exec "$OMEKA_DB_CONTAINER" sh -lc "mysql -uroot -p'${OMEKA_DB_ROOT_PASSWORD}' '${OMEKA_DB_NAME}' -e \"UPDATE site SET slug='${OMEKA_SITE_SLUG}' WHERE id=(SELECT id FROM (SELECT id FROM site ORDER BY id ASC LIMIT 1) AS s);\"" 2>/dev/null
 
 echo "Restarting app containers ..."
-docker compose --env-file "$ENV_FILE" -f docker/docker-compose.dev.yml restart wordpress omeka >/dev/null
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" restart wordpress omeka >/dev/null
 
 wait_for_http_ready() {
   local label="$1"

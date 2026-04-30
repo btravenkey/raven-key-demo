@@ -22,14 +22,7 @@ if ($can_access) {
 }
 ?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">Staff Workflow</span>
-      <h1>Review submissions</h1>
-      <p>Portal-native review queue for community submissions.</p>
-    </div>
-  </section>
-  <section class="section page-content-section">
+  <section class="section page-content-section rk-ops-workspace">
     <div class="wrap">
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>

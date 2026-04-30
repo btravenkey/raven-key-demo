@@ -5,14 +5,7 @@ $can_access = function_exists('ravenkey_current_user_can_staff_console') && rave
 $rest_nonce = wp_create_nonce('wp_rest');
 ?>
 <main>
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="kicker">Staff Workflow</span>
-      <h1>Create archive item</h1>
-      <p>Create archive items from the portal.</p>
-    </div>
-  </section>
-  <section class="section page-content-section">
+  <section class="section page-content-section rk-ops-workspace">
     <div class="wrap">
       <?php if (!$can_access): ?>
       <div class="card"><p>Staff access required.</p></div>

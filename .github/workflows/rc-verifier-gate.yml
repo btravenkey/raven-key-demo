@@ -1,0 +1,312 @@
+name: RC Verifier Gate
+
+on:
+  pull_request:
+    branches: [ main, 'release/**' ]
+  push:
+    branches: [ main, 'release/**' ]
+  workflow_dispatch:
+
+jobs:
+  rc-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure scripts are executable
+        run: |
+          chmod +x ravenkey-autonomous/06-build/scripts/*.sh
+          chmod +x scripts/*.sh || true
+
+      - name: Run RC verifier cycle
+        id: rc_cycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(MILESTONE_LEVEL=rc ./ravenkey-autonomous/06-build/scripts/run_verifier_cycle.sh || true)"
+          echo "$output"
+
+          pack="$(echo "$output" | tail -n 1 | awk '{print $1}')"
+          rc="$(echo "$output" | tail -n 1 | awk '{print $2}')"
+          milestone="$(echo "$output" | tail -n 1 | awk '{print $3}')"
+
+          if [[ -z "$pack" || -z "$rc" ]]; then
+            echo "Unable to parse verifier output" >&2
+            exit 2
+          fi
+
+          echo "pack=$pack" >> "$GITHUB_OUTPUT"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "milestone=${milestone:-rc}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload verifier evidence pack
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc-verifier-evidence-${{ steps.rc_cycle.outputs.pack }}
+          path: |
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/drill-quality-summary.json
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/rc-failure-summary.json
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/rc-failure-summary.md
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/sync-recovery.json
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/security-summary.json
+            ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/rollback-proof.json
+            ravenkey-autonomous/05-status/release-readiness-summary.md
+            ravenkey-autonomous/05-status/program-completion-status.md
+            ravenkey-autonomous/05-status/stalled-progress-status.md
+            ravenkey-autonomous/05-status/migration-assertion-trend.json
+            ravenkey-autonomous/05-status/migration-assertion-trend.md
+            ravenkey-autonomous/05-status/severity-trend.json
+            ravenkey-autonomous/05-status/severity-trend.md
+            ravenkey-autonomous/05-status/dashboard-status.md
+            ravenkey-autonomous/05-status/dashboard-status.json
+            ravenkey-autonomous/05-status/local-warning-summary.md
+            ravenkey-autonomous/05-status/local-warning-summary.json
+            ravenkey-autonomous/05-status/top-blocker-trend.md
+            ravenkey-autonomous/05-status/top-blocker-trend.json
+          if-no-files-found: warn
+
+      - name: Report drill quality summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          pack='${{ steps.rc_cycle.outputs.pack }}'
+          summary="ravenkey-autonomous/05-status/evidence-packs/${pack}/drill-quality-summary.json"
+          if [[ ! -f "$summary" ]]; then
+            echo "drill-quality-summary.json missing for pack ${pack}" >&2
+            exit 1
+          fi
+          overall="$(sed -nE 's/^[[:space:]]*\"overall\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$summary" | head -n 1)"
+          score="$(sed -nE 's/^[[:space:]]*\"score\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$summary" | head -n 1)"
+          echo "Drill quality overall=${overall:-unknown} score=${score:-unknown}"
+          if [[ "${overall:-}" != "pass" ]]; then
+            echo "Drill quality threshold not met: overall must be pass." >&2
+          fi
+          if [[ -n "${score:-}" ]] && (( score < 90 )); then
+            echo "Drill quality threshold not met: score must be >= 90." >&2
+          fi
+
+      - name: Report migration assertion trend
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          trend="ravenkey-autonomous/05-status/migration-assertion-trend.json"
+          if [[ ! -f "$trend" ]]; then
+            echo "migration-assertion-trend.json missing" >&2
+            exit 1
+          fi
+          latest_score="$(sed -nE 's/^[[:space:]]*\"parity_score\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          prev_score="$(sed -nE 's/^[[:space:]]*\"previous_parity_score\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          regression="$(sed -nE 's/^[[:space:]]*\"regression_alert\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$trend" | head -n 1)"
+          echo "Migration trend latest_score=${latest_score:-unknown} previous_score=${prev_score:-unknown} regression_alert=${regression:-unknown}"
+          if [[ "${regression:-}" == "yes" ]]; then
+            echo "Migration parity regression detected." >&2
+          fi
+
+      - name: Report severity trend
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          trend="ravenkey-autonomous/05-status/severity-trend.json"
+          if [[ ! -f "$trend" ]]; then
+            echo "severity-trend.json missing" >&2
+            exit 1
+          fi
+          latest="$(sed -nE 's/^[[:space:]]*\"latest_severity\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$trend" | head -n 1)"
+          high="$(sed -nE 's/^[[:space:]]*\"high\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          medium="$(sed -nE 's/^[[:space:]]*\"medium\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          low="$(sed -nE 's/^[[:space:]]*\"low\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          info="$(sed -nE 's/^[[:space:]]*\"info\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          total="$(sed -nE 's/^[[:space:]]*\"total_runs\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1)"
+          echo "Severity trend latest=${latest:-unknown} high=${high:-0} medium=${medium:-0} low=${low:-0} info=${info:-0} total_runs=${total:-0}"
+
+      - name: Report dashboard status
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          dash="ravenkey-autonomous/05-status/dashboard-status.json"
+          lws="ravenkey-autonomous/05-status/local-warning-summary.json"
+          if [[ ! -f "$dash" ]]; then
+            echo "dashboard-status.json missing" >&2
+            exit 1
+          fi
+          overall="$(sed -nE 's/^[[:space:]]*\"overall\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$dash" | head -n 1)"
+          completion="$(sed -nE 's/^[[:space:]]*\"completion\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$dash" | head -n 1)"
+          migration_status="$(sed -nE 's/^[[:space:]]*\"migration_status\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$dash" | head -n 1)"
+          migration_score="$(sed -nE 's/^[[:space:]]*\"migration_score\"[[:space:]]*:[[:space:]]*\"([0-9]+)\".*/\1/p' "$dash" | head -n 1)"
+          blocked="$(sed -nE 's/^[[:space:]]*\"blocked_checks\"[[:space:]]*:[[:space:]]*\"?([0-9]+)\"?.*/\1/p' "$dash" | head -n 1)"
+          failed="$(sed -nE 's/^[[:space:]]*\"failed_checks\"[[:space:]]*:[[:space:]]*\"?([0-9]+)\"?.*/\1/p' "$dash" | head -n 1)"
+          top_blocker="$(sed -nE 's/^[[:space:]]*\"top_blocker\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$dash" | head -n 1)"
+          top_blocker_stable_runs="$(sed -nE 's/^[[:space:]]*\"top_blocker_stable_runs\"[[:space:]]*:[[:space:]]*\"?([0-9]+)\"?.*/\1/p' "$dash" | head -n 1)"
+          top_blocker_stability_warning="$(sed -nE 's/^[[:space:]]*\"top_blocker_stability_warning\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$dash" | head -n 1)"
+          lws_warning="unknown"
+          lws_stable_runs="0"
+          if [[ -f "$lws" ]]; then
+            lws_warning="$(sed -nE 's/^[[:space:]]*\"top_blocker_stability_warning\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$lws" | head -n 1 || echo unknown)"
+            lws_stable_runs="$(sed -nE 's/^[[:space:]]*\"top_blocker_stable_runs\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$lws" | head -n 1 || echo 0)"
+          fi
+          echo "Dashboard overall=${overall:-unknown} completion=${completion:-unknown} migration=${migration_status:-unknown}/${migration_score:-unknown} blocked=${blocked:-unknown} failed=${failed:-unknown} top_blocker=${top_blocker:-unknown} top_blocker_stable_runs=${top_blocker_stable_runs:-0} top_blocker_stability_warning=${top_blocker_stability_warning:-unknown} lws_top_blocker_stable_runs=${lws_stable_runs:-0} lws_top_blocker_stability_warning=${lws_warning:-unknown}"
+          if [[ "${top_blocker_stability_warning:-unknown}" != "${lws_warning:-unknown}" ]]; then
+            echo "Dashboard/local-warning mismatch: top_blocker_stability_warning differs (${top_blocker_stability_warning:-unknown} vs ${lws_warning:-unknown})." >&2
+          fi
+          if [[ "${top_blocker_stable_runs:-0}" != "${lws_stable_runs:-0}" ]]; then
+            echo "Dashboard/local-warning mismatch: top_blocker_stable_runs differs (${top_blocker_stable_runs:-0} vs ${lws_stable_runs:-0})." >&2
+          fi
+          if [[ "${top_blocker_stability_warning:-}" == "yes" ]]; then
+            echo "Dashboard warning: top blocker has remained stable for threshold duration." >&2
+          fi
+          if [[ -n "${blocked:-}" ]] && (( blocked > 0 )); then
+            echo "Dashboard warning: blocked_checks=${blocked}" >&2
+          fi
+          if [[ -n "${failed:-}" ]] && (( failed > 0 )); then
+            echo "Dashboard warning: failed_checks=${failed}" >&2
+          fi
+
+      - name: Publish warning summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          dash="ravenkey-autonomous/05-status/dashboard-status.json"
+          failure="ravenkey-autonomous/05-status/evidence-packs/${{ steps.rc_cycle.outputs.pack }}/rc-failure-summary.json"
+          trend="ravenkey-autonomous/05-status/migration-assertion-trend.json"
+          blocker_trend="ravenkey-autonomous/05-status/top-blocker-trend.json"
+          blocked="0"
+          failed="0"
+          top_blocker="unknown"
+          reason="unknown"
+          severity="unknown"
+          mode="unknown"
+          remediation="n/a"
+          sev_high="0"
+          sev_medium="0"
+          sev_low="0"
+          sev_info="0"
+          trend_latest="unknown"
+          trend_high="0"
+          trend_medium="0"
+          trend_low="0"
+          trend_info="0"
+          trend_total="0"
+          blocker_current="unknown"
+          blocker_previous="unknown"
+          blocker_changed="unknown"
+          blocker_stable_runs="0"
+          blocker_stability_warning="unknown"
+          migration_score="0"
+          previous_score="0"
+          score_delta="0"
+          if [[ -f "$dash" ]]; then
+            blocked="$(sed -nE 's/^[[:space:]]*\"blocked_checks\"[[:space:]]*:[[:space:]]*\"?([0-9]+)\"?.*/\1/p' "$dash" | head -n 1 || echo 0)"
+            failed="$(sed -nE 's/^[[:space:]]*\"failed_checks\"[[:space:]]*:[[:space:]]*\"?([0-9]+)\"?.*/\1/p' "$dash" | head -n 1 || echo 0)"
+            top_blocker="$(sed -nE 's/^[[:space:]]*\"top_blocker\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$dash" | head -n 1 || echo unknown)"
+          fi
+          if [[ -f "$failure" ]]; then
+            reason="$(sed -nE 's/^[[:space:]]*\"primary_reason\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$failure" | head -n 1 || echo unknown)"
+            severity="$(sed -nE 's/^[[:space:]]*\"severity\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$failure" | head -n 1 || echo unknown)"
+            mode="$(sed -nE 's/^[[:space:]]*\"mode\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$failure" | head -n 1 || echo unknown)"
+            remediation="$(sed -nE 's/^[[:space:]]*\"remediation_hint\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$failure" | head -n 1 || echo n/a)"
+          fi
+          case "$severity" in
+            high) sev_high="1" ;;
+            medium) sev_medium="1" ;;
+            low) sev_low="1" ;;
+            info) sev_info="1" ;;
+          esac
+          if [[ -f "$trend" ]]; then
+            migration_score="$(sed -nE 's/^[[:space:]]*\"parity_score\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1 || echo 0)"
+            previous_score="$(sed -nE 's/^[[:space:]]*\"previous_parity_score\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$trend" | head -n 1 || echo 0)"
+            score_delta=$((migration_score - previous_score))
+          fi
+          sev_trend="ravenkey-autonomous/05-status/severity-trend.json"
+          if [[ -f "$sev_trend" ]]; then
+            trend_latest="$(sed -nE 's/^[[:space:]]*\"latest_severity\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$sev_trend" | head -n 1 || echo unknown)"
+            trend_high="$(sed -nE 's/^[[:space:]]*\"high\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$sev_trend" | head -n 1 || echo 0)"
+            trend_medium="$(sed -nE 's/^[[:space:]]*\"medium\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$sev_trend" | head -n 1 || echo 0)"
+            trend_low="$(sed -nE 's/^[[:space:]]*\"low\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$sev_trend" | head -n 1 || echo 0)"
+            trend_info="$(sed -nE 's/^[[:space:]]*\"info\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$sev_trend" | head -n 1 || echo 0)"
+            trend_total="$(sed -nE 's/^[[:space:]]*\"total_runs\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$sev_trend" | head -n 1 || echo 0)"
+          fi
+          if [[ -f "$blocker_trend" ]]; then
+            blocker_current="$(sed -nE 's/^[[:space:]]*\"current\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$blocker_trend" | head -n 1 || echo unknown)"
+            blocker_previous="$(sed -nE 's/^[[:space:]]*\"previous\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$blocker_trend" | head -n 1 || echo unknown)"
+            blocker_changed="$(sed -nE 's/^[[:space:]]*\"changed\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$blocker_trend" | head -n 1 || echo unknown)"
+            blocker_stable_runs="$(sed -nE 's/^[[:space:]]*\"stable_runs\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$blocker_trend" | head -n 1 || echo 0)"
+            blocker_stability_warning="$(sed -nE 's/^[[:space:]]*\"stability_warning\"[[:space:]]*:[[:space:]]*\"([a-z]+)\".*/\1/p' "$blocker_trend" | head -n 1 || echo unknown)"
+          fi
+          if [[ "${blocker_stability_warning}" == "yes" ]]; then
+            echo "Top blocker stability warning: blocker has persisted across >=5 runs." >&2
+          fi
+          echo "Top blocker trend current=${blocker_current} previous=${blocker_previous} changed=${blocker_changed} stable_runs=${blocker_stable_runs}"
+          delta_note="stable_or_improved"
+          if (( score_delta < 0 )); then
+            delta_note="regression"
+            echo "Migration score regression detected: delta=${score_delta}" >&2
+          fi
+          {
+            echo "## RC Warning Summary"
+            echo "- blocked_checks: ${blocked}"
+            echo "- failed_checks: ${failed}"
+            echo "- top_blocker: ${top_blocker}"
+            echo "- primary_reason: ${reason}"
+            echo "- severity: ${severity}"
+            echo "- mode: ${mode}"
+            echo "- remediation_hint: ${remediation}"
+            echo "- migration_score: ${migration_score}"
+            echo "- previous_migration_score: ${previous_score}"
+            echo "- migration_score_delta: ${score_delta}"
+            echo "- migration_score_delta_note: ${delta_note}"
+            echo "- severity_count_high: ${sev_high}"
+            echo "- severity_count_medium: ${sev_medium}"
+            echo "- severity_count_low: ${sev_low}"
+            echo "- severity_count_info: ${sev_info}"
+            echo "- severity_trend_latest: ${trend_latest}"
+            echo "- severity_trend_counts_high_medium_low_info: ${trend_high}/${trend_medium}/${trend_low}/${trend_info}"
+            echo "- severity_trend_total_runs: ${trend_total}"
+            echo "- top_blocker_trend_current: ${blocker_current}"
+            echo "- top_blocker_trend_previous: ${blocker_previous}"
+            echo "- top_blocker_trend_changed: ${blocker_changed}"
+            echo "- top_blocker_trend_stable_runs: ${blocker_stable_runs}"
+            echo "- top_blocker_trend_stability_warning: ${blocker_stability_warning}"
+            if [[ "${mode}" == "baseline" ]]; then
+              echo "- severity_note: baseline mode may downgrade runtime-only blockers"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report RC failure summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          pack='${{ steps.rc_cycle.outputs.pack }}'
+          summary="ravenkey-autonomous/05-status/evidence-packs/${pack}/rc-failure-summary.json"
+          if [[ ! -f "$summary" ]]; then
+            echo "rc-failure-summary.json missing for pack ${pack}" >&2
+            exit 1
+          fi
+          reason="$(sed -nE 's/^[[:space:]]*\"primary_reason\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$summary" | head -n 1)"
+          category="$(sed -nE 's/^[[:space:]]*\"category\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$summary" | head -n 1)"
+          severity="$(sed -nE 's/^[[:space:]]*\"severity\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$summary" | head -n 1)"
+          mode="$(sed -nE 's/^[[:space:]]*\"mode\"[[:space:]]*:[[:space:]]*\"([a-z_]+)\".*/\1/p' "$summary" | head -n 1)"
+          remediation="$(sed -nE 's/^[[:space:]]*\"remediation_hint\"[[:space:]]*:[[:space:]]*\"(.*)\".*/\1/p' "$summary" | head -n 1)"
+          echo "RC failure summary reason=${reason:-unknown} category=${category:-unknown} severity=${severity} mode=${mode:-unknown}"
+          echo "RC remediation_hint=${remediation:-Investigate verifier evidence pack for root cause.}"
+
+      - name: Enforce RC gate policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          rc='${{ steps.rc_cycle.outputs.rc }}'
+          if [[ "$rc" != "0" ]]; then
+            echo "RC verifier gate failed (rc=$rc)." >&2
+            exit "$rc"
+          fi
+          echo "RC verifier gate passed."
