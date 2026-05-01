@@ -213,22 +213,6 @@
     }
   }
 
-  var accentCandidates = Array.prototype.slice.call(document.querySelectorAll(
-    '.rkx-v3-hero-copy, .rkx-v3-hero-panel, .rkx-v3-card, .rkx-page-stack-card, .rkx-about-flow-card, .rkx-staff-panel, .rkx-staff-summary-card'
-  ));
-  if (accentCandidates.length) {
-    var variants = ['rkx-accent-motif-a', 'rkx-accent-motif-b', 'rkx-accent-motif-c', 'rkx-accent-motif-d'];
-    accentCandidates.sort(function () { return Math.random() - 0.5; });
-    accentCandidates.slice(0, Math.min(8, accentCandidates.length)).forEach(function (card, index) {
-      if (!(card instanceof HTMLElement)) return;
-      card.classList.add('rkx-accent-host');
-      var motif = document.createElement('span');
-      motif.className = 'rkx-accent-motif ' + variants[index % variants.length];
-      motif.setAttribute('aria-hidden', 'true');
-      card.appendChild(motif);
-    });
-  }
-
   document.addEventListener('error', function (event) {
     var target = event.target;
     if (!(target instanceof HTMLImageElement)) {

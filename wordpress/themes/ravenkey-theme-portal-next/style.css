@@ -1088,60 +1088,6 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   animation: rkxToastOut 220ms ease-in forwards;
 }
 
-.rkx-accent-host {
-  position: relative;
-  overflow: hidden;
-}
-
-.rkx-accent-motif {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  border: 1px solid rgba(17, 82, 110, 0.22);
-  box-shadow: 0 6px 12px rgba(16, 58, 82, 0.12);
-  pointer-events: none;
-  opacity: 0.88;
-}
-
-.rkx-accent-motif::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-}
-
-.rkx-accent-motif-a {
-  background:
-    linear-gradient(45deg, rgba(18, 114, 137, 0.22) 25%, transparent 25%, transparent 50%, rgba(18, 114, 137, 0.22) 50%, rgba(18, 114, 137, 0.22) 75%, transparent 75%),
-    linear-gradient(135deg, rgba(193, 129, 69, 0.2), rgba(17, 92, 124, 0.24));
-  background-size: 10px 10px, cover;
-}
-
-.rkx-accent-motif-b {
-  background:
-    repeating-linear-gradient(90deg, rgba(21, 92, 130, 0.2), rgba(21, 92, 130, 0.2) 3px, transparent 3px, transparent 8px),
-    linear-gradient(135deg, rgba(210, 148, 88, 0.2), rgba(19, 78, 112, 0.18));
-  transform: rotate(-6deg);
-}
-
-.rkx-accent-motif-c {
-  background:
-    linear-gradient(0deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05)),
-    repeating-linear-gradient(45deg, rgba(16, 97, 124, 0.2), rgba(16, 97, 124, 0.2) 5px, transparent 5px, transparent 11px);
-  border-radius: 14px 10px 14px 10px;
-}
-
-.rkx-accent-motif-d {
-  background:
-    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.44), transparent 42%),
-    linear-gradient(160deg, rgba(186, 126, 74, 0.22), rgba(22, 96, 134, 0.22));
-  clip-path: polygon(0 0, 100% 10%, 92% 100%, 8% 90%);
-}
-
 @keyframes rkxToastIn {
   from { transform: translateY(16px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
