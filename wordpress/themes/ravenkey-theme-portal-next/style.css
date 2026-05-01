@@ -7139,10 +7139,10 @@ body.rk-cookie-modal-open{
 .btn-primary, button.btn-primary, a.btn-primary,
 .btn.btn-primary, button.btn.btn-primary, a.btn.btn-primary,
 .rkx-v3-btn-primary, .rk-login-form .btn.btn-primary, .rkx-home-hero-primary{
-  color:#fff7f0 !important;
-  border:1px solid rgba(219, 232, 242, 0.24) !important;
-  background:linear-gradient(135deg, var(--rkx-accent) 0%, var(--rkx-accent-strong) 100%) !important;
-  box-shadow:0 14px 26px rgba(127, 69, 35, 0.22) !important;
+  color:#133551 !important;
+  border:1px solid rgba(16,92,154,.16) !important;
+  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+  box-shadow:none !important;
 }
 
 .btn-primary:hover, button.btn-primary:hover, a.btn-primary:hover,
@@ -7152,23 +7152,19 @@ body.rk-cookie-modal-open{
 .rkx-v3-btn-primary:hover, .rkx-v3-btn-primary:focus-visible,
 .rk-login-form .btn.btn-primary:hover, .rk-login-form .btn.btn-primary:focus-visible,
 .rkx-home-hero-primary:hover, .rkx-home-hero-primary:focus-visible{
-  color:#fffaf4 !important;
-  border-color:rgba(219, 232, 242, 0.34) !important;
-  background:linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--rkx-accent) 86%, #fff 14%),
-    color-mix(in srgb, var(--rkx-accent-strong) 88%, #fff 12%)
-  ) !important;
-  box-shadow:0 18px 30px rgba(127, 69, 35, 0.24) !important;
+  color:#133551 !important;
+  border-color:rgba(16,92,154,.34) !important;
+  background:linear-gradient(180deg, #f8fcff, #e2f0ff) !important;
+  box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
 }
 
 .btn-ghost, button.btn-ghost, a.btn-ghost,
 .btn.btn-ghost, button.btn.btn-ghost, a.btn.btn-ghost,
 .rkx-v3-btn-ghost, .rkx-home-hero-ghost{
-  color:var(--rkx-ink-soft) !important;
-  border:1px solid rgba(22, 44, 66, 0.12) !important;
-  background:rgba(255, 252, 246, 0.72) !important;
-  box-shadow:0 10px 22px rgba(30, 67, 104, 0.08) !important;
+  color:#133551 !important;
+  border:1px solid rgba(16,92,154,.16) !important;
+  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+  box-shadow:none !important;
 }
 
 .btn-ghost:hover, button.btn-ghost:hover, a.btn-ghost:hover,
@@ -7177,8 +7173,8 @@ body.rk-cookie-modal-open{
 .btn.btn-ghost:focus-visible, button.btn.btn-ghost:focus-visible, a.btn.btn-ghost:focus-visible,
 .rkx-v3-btn-ghost:hover, .rkx-v3-btn-ghost:focus-visible,
 .rkx-home-hero-ghost:hover, .rkx-home-hero-ghost:focus-visible{
-  color:var(--rkx-ink) !important;
-  border-color:rgba(22, 44, 66, 0.2) !important;
-  background:rgba(255, 255, 255, 0.96) !important;
-  box-shadow:0 14px 26px rgba(30, 67, 104, 0.12) !important;
+  color:#133551 !important;
+  border-color:rgba(16,92,154,.34) !important;
+  background:linear-gradient(180deg, #f8fcff, #e2f0ff) !important;
+  box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
 }
