@@ -135,13 +135,13 @@ function ravenkey_favicon_url() {
 
 function ravenkey_print_favicon_tags() {
     if (function_exists('has_site_icon') && has_site_icon()) {
-        echo '<meta name="theme-color" content="#005F73">' . "\n";
+        echo '<meta name="theme-color" content="#2a6ea9">' . "\n";
         return;
     }
     $favicon = esc_url(ravenkey_favicon_url());
     echo '<link rel="icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
     echo '<link rel="shortcut icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
-    echo '<meta name="theme-color" content="#005F73">' . "\n";
+    echo '<meta name="theme-color" content="#2a6ea9">' . "\n";
 }
 add_action('wp_head', 'ravenkey_print_favicon_tags', 1);
 

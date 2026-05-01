@@ -8,6 +8,16 @@ Text Domain: ravenkey
 */
 
 :root {
+  --rkx-theme-bg-a: var(--rkx-theme-bg-a);
+  --rkx-theme-bg-b: var(--rkx-theme-bg-b);
+  --rkx-theme-bg-c: var(--rkx-theme-bg-c);
+  --rkx-theme-surface: rgba(255, 255, 255, 0.95);
+  --rkx-theme-surface-soft: rgba(246, 251, 255, 0.9);
+  --rkx-theme-line: rgba(34, 85, 138, 0.16);
+  --rkx-theme-ink: var(--rkx-theme-ink);
+  --rkx-theme-muted: var(--rkx-theme-muted);
+  --rkx-theme-accent: var(--rkx-theme-accent);
+  --rkx-theme-accent-strong: var(--rkx-theme-accent-strong);
   --rkx-bg: #ecf4ff;
   --rkx-bg-strong: #dfeefe;
   --rkx-surface: rgba(255, 255, 255, 0.86);
@@ -18,7 +28,7 @@ Text Domain: ravenkey
   --rkx-ink: #172b43;
   --rkx-ink-soft: #415a78;
   --rkx-ink-muted: #5d7390;
-  --rkx-accent: #2a6ea9;
+  --rkx-accent: var(--rkx-theme-accent);
   --rkx-accent-strong: #1f5d8f;
   --rkx-accent-soft: #d9ecfb;
   --rkx-highlight: #ca8d4b;
@@ -57,7 +67,7 @@ body {
     radial-gradient(circle at 10% 0%, var(--rkx-mesh-a), transparent 34%),
     radial-gradient(circle at 90% 8%, var(--rkx-mesh-c), transparent 30%),
     radial-gradient(circle at 48% 100%, var(--rkx-mesh-b), transparent 40%),
-    linear-gradient(180deg, #f7fbff 0%, #edf4fc 56%, #e7f1fc 100%);
+    linear-gradient(180deg, var(--rkx-theme-bg-a) 0%, var(--rkx-theme-bg-b) 56%, var(--rkx-theme-bg-c) 100%);
   color: var(--rkx-ink);
   font-family: var(--rkx-font-body);
   line-height: 1.6;
@@ -842,7 +852,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   border: 1px solid rgba(34, 85, 138, 0.2);
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.94));
-  color: var(--rkx-theme-ink, #1b2e46);
+  color: var(--rkx-theme-ink, var(--rkx-theme-ink));
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1;
@@ -2336,7 +2346,7 @@ body:not(.wp-admin) {
 button.btn.btn-primary,
 .rab-search-form button {
   background: linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93 100%);
-  color: #f7fbff;
+  color: var(--rkx-theme-bg-a);
   border: 1px solid rgba(219, 232, 242, 0.24);
   box-shadow: 0 16px 34px rgba(16, 33, 54, 0.18);
 }
@@ -3168,7 +3178,7 @@ button.btn.btn-ghost:hover {
 .rab-card-date {
   border: 1px solid rgba(34, 85, 138, 0.2);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.94));
-  color: var(--rkx-theme-ink, #1b2e46);
+  color: var(--rkx-theme-ink, var(--rkx-theme-ink));
 }
 
 .rkx-meta-line {
@@ -3338,7 +3348,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.22);
   border-radius: 12px;
   background: #f8fcff;
-  color: #1b2e46;
+  color: var(--rkx-theme-ink);
 }
 
 .rk-login-form input:not([type="checkbox"])::placeholder {
@@ -3361,7 +3371,7 @@ button.btn.btn-ghost:hover {
   height: 16px;
   min-height: 16px;
   margin: 0;
-  accent-color: #2a6ea9;
+  accent-color: var(--rkx-theme-accent);
 }
 
 .rk-login-form .btn.btn-primary {
@@ -3839,16 +3849,16 @@ button.btn.btn-ghost:hover {
 .rkx-site-main,
 .rkx-public-main,
 .rkx-public-main-home {
-  --rkx-theme-bg-a: #f7fbff;
-  --rkx-theme-bg-b: #edf4fc;
-  --rkx-theme-bg-c: #e7f1fc;
+  --rkx-theme-bg-a: var(--rkx-theme-bg-a);
+  --rkx-theme-bg-b: var(--rkx-theme-bg-b);
+  --rkx-theme-bg-c: var(--rkx-theme-bg-c);
   --rkx-theme-surface: rgba(255, 255, 255, 0.95);
   --rkx-theme-surface-soft: rgba(246, 251, 255, 0.9);
   --rkx-theme-line: rgba(34, 85, 138, 0.16);
-  --rkx-theme-ink: #1b2e46;
-  --rkx-theme-muted: #4e6380;
-  --rkx-theme-accent: #2a6ea9;
-  --rkx-theme-accent-strong: #1f5f97;
+  --rkx-theme-ink: var(--rkx-theme-ink);
+  --rkx-theme-muted: var(--rkx-theme-muted);
+  --rkx-theme-accent: var(--rkx-theme-accent);
+  --rkx-theme-accent-strong: var(--rkx-theme-accent-strong);
 }
 
 .rkx-public-main .rkx-portal-hero,
@@ -4076,13 +4086,13 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.15);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.92);
-  color: #1b2e46;
+  color: var(--rkx-theme-ink);
   display: grid;
   gap: 4px;
 }
 
 .rkx-marquee-card span {
-  color: #2a6ea9;
+  color: var(--rkx-theme-accent);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -4097,7 +4107,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-marquee-card p {
   margin: 0;
-  color: #4e6380;
+  color: var(--rkx-theme-muted);
   font-size: 0.76rem;
   line-height: 1.45;
 }
@@ -4292,7 +4302,7 @@ button.btn.btn-ghost:hover {
 }
 
 .rkx-page-stack-stat span {
-  color: #2a6ea9;
+  color: var(--rkx-theme-accent);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -4301,7 +4311,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-page-stack-stat strong,
 .rkx-page-stack-stat strong a {
-  color: #1b2e46;
+  color: var(--rkx-theme-ink);
   font-size: 0.92rem;
   line-height: 1.35;
 }
@@ -4425,7 +4435,7 @@ button.btn.btn-ghost:hover {
 }
 
 .rkx-about-metric span {
-  color: #2a6ea9;
+  color: var(--rkx-theme-accent);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -4433,7 +4443,7 @@ button.btn.btn-ghost:hover {
 }
 
 .rkx-about-metric strong {
-  color: #1b2e46;
+  color: var(--rkx-theme-ink);
   font-size: 0.92rem;
   line-height: 1.35;
 }
@@ -4527,7 +4537,7 @@ button.btn.btn-ghost:hover {
 .rkx-archive-utility-intro .rkx-kicker,
 .rkx-archive-utility-search .rkx-kicker {
   margin: 0;
-  color: #2a6ea9;
+  color: var(--rkx-theme-accent);
 }
 
 .rkx-archive-utility-intro h1 {
@@ -4606,7 +4616,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-portal-hero-record-detail .rkx-kicker,
 .rkx-portal-hero-record-list .rkx-kicker {
-  color: #2a6ea9;
+  color: var(--rkx-theme-accent);
 }
 
 .rkx-portal-hero-record-detail .rkx-command-panel,
@@ -4628,7 +4638,7 @@ button.btn.btn-ghost:hover {
 .rkx-portal-hero-record-list .rkx-command-panel .rab-search-form input {
   border: 1px solid rgba(34, 85, 138, 0.2);
   background: #f8fcff;
-  color: #1b2e46;
+  color: var(--rkx-theme-ink);
 }
 
 .rkx-portal-hero-record-detail .rkx-command-panel .rab-search-form input::placeholder,
@@ -4760,7 +4770,7 @@ button.btn.btn-ghost:hover {
 
 /* Visual pass: brighter gradient system + compact modern surfaces */
 :root{
-  --rkx-bg:#f7fbff;
+  --rkx-bg:var(--rkx-theme-bg-a);
   --rkx-bg-strong:#edf4ff;
   --rkx-surface:rgba(255,255,255,.9);
   --rkx-surface-strong:rgba(255,255,255,.97);
@@ -5520,7 +5530,7 @@ body{
 .rkx-users-grid-table thead th{
   position:sticky;
   top:0;
-  background:linear-gradient(180deg, #f7fbff, #edf6ff);
+  background:linear-gradient(180deg, var(--rkx-theme-bg-a), #edf6ff);
   color:#15395a;
   font-weight:700;
   z-index:1;
@@ -6070,36 +6080,36 @@ body{
 .site-footer,
 .site-footer .rkx-footer-stage,
 .site-footer .rkx-footer-meta{
-  color:#173a59 !important;
+  color:var(--rkx-theme-ink) !important;
 }
 
 .site-footer .rkx-footer-marquee,
 .site-footer .rkx-footer-card{
-  border:1px solid rgba(13,86,145,.14) !important;
+  border:1px solid var(--rkx-theme-line) !important;
   border-radius:14px !important;
-  background:rgba(255,255,255,.88) !important;
+  background:var(--rkx-theme-surface-soft) !important;
   box-shadow:0 8px 18px rgba(20,68,112,.08) !important;
 }
 
 .site-footer .rkx-footer-marquee h2,
 .site-footer .rkx-footer-card h3{
-  color:#143353 !important;
+  color:var(--rkx-theme-ink) !important;
 }
 
 .site-footer .rkx-kicker{
-  color:#1b6ba3 !important;
+  color:var(--rkx-theme-accent) !important;
 }
 
 .site-footer .rkx-footer-marquee .rkx-page-copy,
 .site-footer .rkx-footer-links a,
 .site-footer .rkx-footer-meta p{
-  color:#385876 !important;
+  color:var(--rkx-theme-muted) !important;
 }
 
 .site-footer .rkx-footer-links a:hover,
 .site-footer .rkx-footer-links a:focus-visible{
-  color:#0f5b91 !important;
-  background:#e7f3ff !important;
+  color:var(--rkx-theme-accent-strong) !important;
+  background:var(--rkx-theme-bg-c) !important;
 }
 
 .rkx-v3-gallery-marquee{
@@ -6254,7 +6264,7 @@ body{
 .rkx-archive-route .rkx-record-media-card > a[href]:hover,
 .rkx-archive-route .rkx-record-media-card > a[href]:focus-visible{
   border-color:rgba(15, 96, 148, .38) !important;
-  background:linear-gradient(180deg, #f7fbff, #dfefff) !important;
+  background:linear-gradient(180deg, var(--rkx-theme-bg-a), #dfefff) !important;
   color:#0f3f68 !important;
 }
 
@@ -6926,8 +6936,8 @@ body{
 .site-footer{
   background:linear-gradient(
     180deg,
-    var(--rkx-theme-bg-a, #f7fbff),
-    var(--rkx-theme-bg-b, #edf4fc)
+    var(--rkx-theme-bg-a, var(--rkx-theme-bg-a)),
+    var(--rkx-theme-bg-b, var(--rkx-theme-bg-b))
   ) !important;
 }
 
