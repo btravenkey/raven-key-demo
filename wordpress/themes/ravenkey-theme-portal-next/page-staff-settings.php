@@ -57,24 +57,39 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     ['label' => 'Console', 'url' => home_url('/staff-console/')],
 ]);
 ?>
-<div class="rkx-settings-dashboard">
-  <article class="rkx-staff-panel rkx-settings-panel rkx-settings-panel-hero">
-    <p class="rkx-kicker">Quick Actions</p>
-    <h2>Open the main work areas</h2>
-    <p class="rkx-page-copy">These are the primary places staff use most often. Everything below is slower-moving configuration.</p>
-    <div class="rkx-settings-quick-actions">
-      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access Requests</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
-    </div>
-  </article>
-
-  <div class="rkx-settings-grid">
+<div class="rkx-settings-shell">
+  <aside class="rkx-settings-rail">
     <article class="rkx-staff-panel rkx-settings-panel">
+      <p class="rkx-kicker">Sections</p>
+      <h3>Jump to a setting group</h3>
+      <div class="rkx-settings-nav">
+        <a href="#rk-settings-portal">Portal links</a>
+        <a href="#rk-settings-archive">Archive links</a>
+        <a href="#rk-settings-templates">Template catalog</a>
+        <a href="#rk-settings-managed">Managed routes</a>
+        <a href="#rk-settings-public">Public checks</a>
+        <?php if ($is_advanced_admin): ?>
+        <a href="#rk-settings-advanced">Advanced admin</a>
+        <?php endif; ?>
+      </div>
+    </article>
+    <article class="rkx-staff-panel rkx-settings-panel">
+      <p class="rkx-kicker">Primary</p>
+      <h3>Main work areas</h3>
+      <div class="rkx-settings-nav rkx-settings-nav-compact">
+        <a href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Access requests</a>
+        <a href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage users</a>
+        <a href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive review</a>
+        <a href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin hub</a>
+      </div>
+    </article>
+  </aside>
+
+  <div class="rkx-settings-main">
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-portal">
       <p class="rkx-kicker">Portal</p>
-      <h3>Site controls</h3>
-      <p class="rkx-page-copy">Open the portal surfaces that staff edit or monitor.</p>
+      <h2>Portal links</h2>
+      <p class="rkx-page-copy">These pages are what staff use every day.</p>
       <div class="rkx-settings-list">
         <?php foreach ($portal_links as $link): ?>
         <a class="rkx-settings-link" href="<?php echo esc_url((string) $link['url']); ?>">
@@ -92,10 +107,10 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       </div>
     </article>
 
-    <article class="rkx-staff-panel rkx-settings-panel">
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-archive">
       <p class="rkx-kicker">Archive</p>
-      <h3>Archive controls</h3>
-      <p class="rkx-page-copy">Open the archive surfaces and review tools from one place.</p>
+      <h2>Archive links</h2>
+      <p class="rkx-page-copy">Use these to verify archive-facing surfaces and review tools.</p>
       <div class="rkx-settings-list">
         <?php foreach ($archive_links as $link): ?>
         <a class="rkx-settings-link" href="<?php echo esc_url((string) $link['url']); ?>">
@@ -113,26 +128,53 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       </div>
     </article>
 
-    <article class="rkx-staff-panel rkx-settings-panel rkx-staff-panel-wide">
-    <p class="rkx-kicker">Template Catalog</p>
-    <h3>Village-pulled resource templates</h3>
-    <p class="rkx-page-copy">Choose which archive templates appear in village item and collection intake. Staff can rename a label here without changing the source template in Omeka.</p>
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form" id="rk-template-catalog-form">
-      <input type="hidden" name="action" value="rk_staff_template_catalog_save">
-      <?php wp_nonce_field('rk_staff_template_catalog_save', 'rk_staff_template_catalog_nonce'); ?>
-      <div class="rk-template-catalog-toolbar" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;">
-        <div class="small" id="rk-template-catalog-status">Loading archive templates…</div>
-        <button type="button" class="btn btn-ghost" id="rk-template-catalog-reload">Reload archive templates</button>
-      </div>
-      <div id="rk-template-catalog-root" data-endpoint="<?php echo esc_attr(rest_url('ravenkey/v1/staff/archive-resource-templates?context=management')); ?>" data-nonce="<?php echo esc_attr($rest_nonce); ?>"></div>
-      <div class="cta-row" style="margin-top:12px;">
-        <button type="submit" class="btn btn-primary">Save Template Catalog</button>
-      </div>
-    </form>
-  </article>
-    <article class="rkx-staff-panel rkx-settings-panel">
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-templates">
+      <p class="rkx-kicker">Template Catalog</p>
+      <h2>Village-pulled resource templates</h2>
+      <p class="rkx-page-copy">Choose which archive templates appear in village item and collection intake. Staff can rename a label here without changing the source template in Omeka.</p>
+      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form" id="rk-template-catalog-form">
+        <input type="hidden" name="action" value="rk_staff_template_catalog_save">
+        <?php wp_nonce_field('rk_staff_template_catalog_save', 'rk_staff_template_catalog_nonce'); ?>
+        <div class="rk-template-catalog-toolbar">
+          <div class="small" id="rk-template-catalog-status">Loading archive templates…</div>
+          <button type="button" class="btn btn-ghost" id="rk-template-catalog-reload">Reload archive templates</button>
+        </div>
+        <div id="rk-template-catalog-root" data-endpoint="<?php echo esc_attr(rest_url('ravenkey/v1/staff/archive-resource-templates?context=management')); ?>" data-nonce="<?php echo esc_attr($rest_nonce); ?>"></div>
+        <div class="cta-row">
+          <button type="submit" class="btn btn-primary">Save Template Catalog</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-managed">
+      <p class="rkx-kicker">Managed Links</p>
+      <h2>Public route destinations</h2>
+      <p class="rkx-page-copy">Use internal paths only. Direct links to WordPress admin and external Omeka hosts are blocked for standard staff workflows.</p>
+      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form">
+        <input type="hidden" name="action" value="rk_staff_managed_links_save">
+        <?php wp_nonce_field('rk_staff_managed_links_save', 'rk_staff_managed_links_nonce'); ?>
+        <datalist id="rk-managed-link-suggestions">
+          <?php foreach ($managed_suggestions as $suggestion): ?>
+          <option value="<?php echo esc_attr($suggestion); ?>"></option>
+          <?php endforeach; ?>
+        </datalist>
+        <div class="form-grid">
+          <?php foreach ($managed_catalog as $managed_key => $managed_config): ?>
+          <div class="field">
+            <label for="rk-managed-link-<?php echo esc_attr($managed_key); ?>"><?php echo esc_html((string) ($managed_config['label'] ?? $managed_key)); ?></label>
+            <input id="rk-managed-link-<?php echo esc_attr($managed_key); ?>" name="managed_links[<?php echo esc_attr($managed_key); ?>]" type="text" list="rk-managed-link-suggestions" value="<?php echo esc_attr((string) ($managed_links[$managed_key] ?? $managed_config['path'] ?? '/')); ?>" pattern="^\/.*" required>
+          </div>
+          <?php endforeach; ?>
+        </div>
+        <div class="cta-row">
+          <button type="submit" class="btn btn-primary">Save Managed Links</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-public">
       <p class="rkx-kicker">Public Surface</p>
-      <h3>External experience checks</h3>
+      <h2>External experience checks</h2>
       <p class="rkx-page-copy">These are the live pages staff should use to verify the public experience.</p>
       <div class="rkx-settings-list">
         <a class="rkx-settings-link" href="<?php echo esc_url(home_url('/')); ?>">
@@ -154,44 +196,20 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       </div>
     </article>
 
-    <article class="rkx-staff-panel rkx-settings-panel">
-    <p class="rkx-kicker">Managed Links</p>
-    <h3>Public route destinations</h3>
-    <p class="rkx-page-copy">Use internal paths only. Direct links to WordPress admin and external Omeka hosts are blocked for standard staff workflows.</p>
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form">
-      <input type="hidden" name="action" value="rk_staff_managed_links_save">
-      <?php wp_nonce_field('rk_staff_managed_links_save', 'rk_staff_managed_links_nonce'); ?>
-      <datalist id="rk-managed-link-suggestions">
-        <?php foreach ($managed_suggestions as $suggestion): ?>
-        <option value="<?php echo esc_attr($suggestion); ?>"></option>
-        <?php endforeach; ?>
-      </datalist>
-      <div class="form-grid">
-        <?php foreach ($managed_catalog as $managed_key => $managed_config): ?>
-        <div class="field">
-          <label for="rk-managed-link-<?php echo esc_attr($managed_key); ?>"><?php echo esc_html((string) ($managed_config['label'] ?? $managed_key)); ?></label>
-          <input id="rk-managed-link-<?php echo esc_attr($managed_key); ?>" name="managed_links[<?php echo esc_attr($managed_key); ?>]" type="text" list="rk-managed-link-suggestions" value="<?php echo esc_attr((string) ($managed_links[$managed_key] ?? $managed_config['path'] ?? '/')); ?>" pattern="^\/.*" required>
-        </div>
-        <?php endforeach; ?>
+    <?php if ($is_advanced_admin): ?>
+    <article class="rkx-staff-panel rkx-settings-panel" id="rk-settings-advanced">
+      <p class="rkx-kicker">Advanced Admin</p>
+      <h2>Restricted destinations</h2>
+      <p class="rkx-page-copy">These routes are hidden from standard staff and should only be used for platform maintenance.</p>
+      <div class="rkx-settings-inline-links">
+        <a href="<?php echo esc_url(admin_url()); ?>" target="_blank" rel="noopener noreferrer">WordPress Admin</a>
+        <?php if ($omeka_base !== ''): ?>
+        <a href="<?php echo esc_url($omeka_base); ?>" target="_blank" rel="noopener noreferrer">Omeka Admin/Base</a>
+        <?php endif; ?>
       </div>
-      <div class="cta-row">
-        <button type="submit" class="btn btn-primary">Save Managed Links</button>
-      </div>
-    </form>
-  </article>
-  <?php if ($is_advanced_admin): ?>
-  <article class="rkx-staff-panel rkx-settings-panel">
-    <p class="rkx-kicker">Advanced Admin</p>
-    <h3>Restricted destinations</h3>
-    <p class="rkx-page-copy">These routes are hidden from standard staff and should only be used for platform maintenance.</p>
-    <div class="rkx-settings-inline-links">
-      <a href="<?php echo esc_url(admin_url()); ?>" target="_blank" rel="noopener noreferrer">WordPress Admin</a>
-      <?php if ($omeka_base !== ''): ?>
-      <a href="<?php echo esc_url($omeka_base); ?>" target="_blank" rel="noopener noreferrer">Omeka Admin/Base</a>
-      <?php endif; ?>
-    </div>
-  </article>
-  <?php endif; ?>
+    </article>
+    <?php endif; ?>
+  </div>
 </div>
 <script>
 (function(){

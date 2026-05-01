@@ -5558,26 +5558,56 @@ body{
   gap:12px;
 }
 
-.rkx-settings-dashboard{
+.rkx-settings-shell{
+  display:grid;
+  grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  gap:12px;
+  align-items:start;
+}
+
+.rkx-settings-rail{
+  display:grid;
+  gap:12px;
+  position:sticky;
+  top:96px;
+}
+
+.rkx-settings-main{
   display:grid;
   gap:12px;
 }
 
-.rkx-settings-grid{
+.rkx-settings-panel{
+  padding:16px;
+}
+
+.rkx-settings-nav{
   display:grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap:12px;
+  gap:8px;
+  margin-top:12px;
 }
 
-.rkx-settings-panel-hero{
-  padding:16px 18px;
-}
-
-.rkx-settings-quick-actions{
+.rkx-settings-nav a{
   display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin-top:14px;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 12px;
+  border:1px solid rgba(34,85,138,.14);
+  border-radius:12px;
+  background:rgba(255,255,255,.92);
+  color:var(--rkx-ink);
+  font-weight:600;
+}
+
+.rkx-settings-nav a:hover{
+  border-color:rgba(31,93,143,.24);
+  box-shadow:0 8px 16px rgba(20,68,112,.08);
+  background:rgba(250,253,255,.98);
+}
+
+.rkx-settings-nav-compact a{
+  font-size:.92rem;
 }
 
 .rkx-settings-list{
@@ -5685,9 +5715,25 @@ body{
   white-space: nowrap;
 }
 
+.rk-template-catalog-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+.rk-template-catalog-toolbar .small{
+  color:var(--rkx-ink-soft);
+}
+
 @media (max-width: 900px) {
-  .rkx-settings-grid{
+  .rkx-settings-shell{
     grid-template-columns: 1fr;
+  }
+  .rkx-settings-rail{
+    position:static;
   }
   .rkx-settings-link{
     align-items:flex-start;
