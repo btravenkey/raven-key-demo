@@ -5094,6 +5094,9 @@ body{
 }
 
 .rkx-home-hero-primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   color:#fff !important;
   border:1px solid rgba(20, 78, 118, 0.34) !important;
   background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
@@ -5114,8 +5117,19 @@ body{
   background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
 }
 
+.rkx-home-hero-ghost{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#143250 !important;
+  border:1px solid rgba(20, 78, 118, 0.2) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
+}
+
 .rkx-v3-actions-panel .btn.btn-ghost:hover,
-.rkx-v3-actions-panel .btn.btn-ghost:focus-visible{
+.rkx-v3-actions-panel .btn.btn-ghost:focus-visible,
+.rkx-home-hero-ghost:hover,
+.rkx-home-hero-ghost:focus-visible{
   color:#12304c !important;
   border-color:rgba(20, 78, 118, 0.28) !important;
   background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94)) !important;
