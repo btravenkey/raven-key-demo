@@ -5086,121 +5086,6 @@ body{
   width:100%;
 }
 
-/* Homepage hero CTA lock: match master dark button style, avoid legacy bright blue variants. */
-.rkx-v3-actions-panel .btn.btn-primary{
-  color:#fff !important;
-  border:1px solid rgba(20, 78, 118, 0.34) !important;
-  background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
-}
-
-.rkx-home-hero-primary{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  color:#fff !important;
-  border:1px solid rgba(20, 78, 118, 0.34) !important;
-  background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
-}
-
-.rkx-v3-actions-panel .btn.btn-primary:hover,
-.rkx-v3-actions-panel .btn.btn-primary:focus-visible,
-.rkx-home-hero-primary:hover,
-.rkx-home-hero-primary:focus-visible{
-  color:#fff !important;
-  border-color:rgba(20, 78, 118, 0.42) !important;
-  background:linear-gradient(135deg, #0f3049, #164662 55%, #255f87) !important;
-}
-
-.rkx-v3-actions-panel .btn.btn-ghost{
-  color:#143250 !important;
-  border:1px solid rgba(20, 78, 118, 0.2) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
-}
-
-.rkx-home-hero-ghost{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  color:#143250 !important;
-  border:1px solid rgba(20, 78, 118, 0.2) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
-}
-
-.rkx-v3-actions-panel .btn.btn-ghost:hover,
-.rkx-v3-actions-panel .btn.btn-ghost:focus-visible,
-.rkx-home-hero-ghost:hover,
-.rkx-home-hero-ghost:focus-visible{
-  color:#12304c !important;
-  border-color:rgba(20, 78, 118, 0.28) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94)) !important;
-}
-
-/* Permanent sitewide button lock: canonical RavenKey button theme across all pages/surfaces. */
-.btn-primary,
-button.btn-primary,
-a.btn-primary,
-.btn.btn-primary,
-button.btn.btn-primary,
-a.btn.btn-primary,
-.rkx-v3-btn-primary,
-.rk-login-form .btn.btn-primary{
-  color:#fff !important;
-  border:1px solid rgba(20, 78, 118, 0.34) !important;
-  background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
-}
-
-.btn-primary:hover,
-button.btn-primary:hover,
-a.btn-primary:hover,
-.btn-primary:focus-visible,
-button.btn-primary:focus-visible,
-a.btn-primary:focus-visible,
-.btn.btn-primary:hover,
-button.btn.btn-primary:hover,
-a.btn.btn-primary:hover,
-.btn.btn-primary:focus-visible,
-button.btn.btn-primary:focus-visible,
-a.btn.btn-primary:focus-visible,
-.rkx-v3-btn-primary:hover,
-.rkx-v3-btn-primary:focus-visible,
-.rk-login-form .btn.btn-primary:hover,
-.rk-login-form .btn.btn-primary:focus-visible{
-  color:#fff !important;
-  border-color:rgba(20, 78, 118, 0.42) !important;
-  background:linear-gradient(135deg, #0f3049, #164662 55%, #255f87) !important;
-}
-
-.btn-ghost,
-button.btn-ghost,
-a.btn-ghost,
-.btn.btn-ghost,
-button.btn.btn-ghost,
-a.btn.btn-ghost,
-.rkx-v3-btn-ghost{
-  color:#143250 !important;
-  border:1px solid rgba(20, 78, 118, 0.2) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
-}
-
-.btn-ghost:hover,
-button.btn-ghost:hover,
-a.btn-ghost:hover,
-.btn-ghost:focus-visible,
-button.btn-ghost:focus-visible,
-a.btn-ghost:focus-visible,
-.btn.btn-ghost:hover,
-button.btn.btn-ghost:hover,
-a.btn.btn-ghost:hover,
-.btn.btn-ghost:focus-visible,
-button.btn.btn-ghost:focus-visible,
-a.btn.btn-ghost:focus-visible,
-.rkx-v3-btn-ghost:hover,
-.rkx-v3-btn-ghost:focus-visible{
-  color:#12304c !important;
-  border-color:rgba(20, 78, 118, 0.28) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94)) !important;
-}
-
 .rkx-v3-gallery{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -7222,4 +7107,46 @@ body.rk-cookie-modal-open{
   .rkx-cookie-actions{
     width:100%;
   }
+}
+
+/* Sitewide canonical button style (single source of truth). */
+.btn-primary, button.btn-primary, a.btn-primary,
+.btn.btn-primary, button.btn.btn-primary, a.btn.btn-primary,
+.rkx-v3-btn-primary, .rkx-cookie-btn-primary, .rk-login-form .btn.btn-primary, .rkx-home-hero-primary{
+  color:#fff !important;
+  border:1px solid rgba(20, 78, 118, 0.34) !important;
+  background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
+}
+
+.btn-primary:hover, button.btn-primary:hover, a.btn-primary:hover,
+.btn-primary:focus-visible, button.btn-primary:focus-visible, a.btn-primary:focus-visible,
+.btn.btn-primary:hover, button.btn.btn-primary:hover, a.btn.btn-primary:hover,
+.btn.btn-primary:focus-visible, button.btn.btn-primary:focus-visible, a.btn.btn-primary:focus-visible,
+.rkx-v3-btn-primary:hover, .rkx-v3-btn-primary:focus-visible,
+.rkx-cookie-btn-primary:hover, .rkx-cookie-btn-primary:focus-visible,
+.rk-login-form .btn.btn-primary:hover, .rk-login-form .btn.btn-primary:focus-visible,
+.rkx-home-hero-primary:hover, .rkx-home-hero-primary:focus-visible{
+  color:#fff !important;
+  border-color:rgba(20, 78, 118, 0.42) !important;
+  background:linear-gradient(135deg, #0f3049, #164662 55%, #255f87) !important;
+}
+
+.btn-ghost, button.btn-ghost, a.btn-ghost,
+.btn.btn-ghost, button.btn.btn-ghost, a.btn.btn-ghost,
+.rkx-v3-btn-ghost, .rkx-cookie-btn-ghost, .rkx-home-hero-ghost{
+  color:#143250 !important;
+  border:1px solid rgba(20, 78, 118, 0.2) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
+}
+
+.btn-ghost:hover, button.btn-ghost:hover, a.btn-ghost:hover,
+.btn-ghost:focus-visible, button.btn-ghost:focus-visible, a.btn-ghost:focus-visible,
+.btn.btn-ghost:hover, button.btn.btn-ghost:hover, a.btn.btn-ghost:hover,
+.btn.btn-ghost:focus-visible, button.btn.btn-ghost:focus-visible, a.btn.btn-ghost:focus-visible,
+.rkx-v3-btn-ghost:hover, .rkx-v3-btn-ghost:focus-visible,
+.rkx-cookie-btn-ghost:hover, .rkx-cookie-btn-ghost:focus-visible,
+.rkx-home-hero-ghost:hover, .rkx-home-hero-ghost:focus-visible{
+  color:#12304c !important;
+  border-color:rgba(20, 78, 118, 0.28) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94)) !important;
 }
