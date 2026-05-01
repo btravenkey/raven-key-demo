@@ -116,6 +116,8 @@ function ravenkey_find_village_by_name(string $name): int {
 function ravenkey_village_workspace_page_map(): array {
     return [
         'village-workspace' => ['title' => 'Village Workspace', 'template' => 'page-village-workspace.php'],
+        'village-create-item' => ['title' => 'Village Create Item', 'template' => 'page-village-create-item.php'],
+        'village-create-item-set' => ['title' => 'Village Create Collection', 'template' => 'page-village-create-item-set.php'],
     ];
 }
 
@@ -131,6 +133,7 @@ function ravenkey_ensure_village_workspace_page(): void {
     }
 }
 add_action('after_switch_theme', 'ravenkey_ensure_village_workspace_page');
+add_action('init', 'ravenkey_ensure_village_workspace_page', 15);
 add_action('admin_init', 'ravenkey_ensure_village_workspace_page');
 
 function ravenkey_village_workspace_notice(): array {
@@ -219,6 +222,8 @@ function ravenkey_handle_village_workspace_save(): void {
     }
 
     $title = sanitize_text_field((string) ($_POST['village_title'] ?? ''));
+    $current_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_village_key($village_id) : sanitize_title((string) $post->post_name);
+    $village_key = sanitize_title((string) ($_POST['village_key'] ?? ''));
     $excerpt = sanitize_textarea_field((string) ($_POST['village_excerpt'] ?? ''));
     $content = wp_kses_post((string) ($_POST['village_overview'] ?? ''));
     $region = sanitize_text_field((string) ($_POST['village_region'] ?? ''));
@@ -226,6 +231,9 @@ function ravenkey_handle_village_workspace_save(): void {
 
     if ($title === '' || $excerpt === '' || trim(wp_strip_all_tags($content)) === '') {
         ravenkey_village_workspace_save_redirect('invalid');
+    }
+    if ($village_key === '') {
+        $village_key = $current_key !== '' ? $current_key : sanitize_title((string) $post->post_name);
     }
 
     wp_update_post([
@@ -235,6 +243,7 @@ function ravenkey_handle_village_workspace_save(): void {
         'post_content' => $content,
     ]);
 
+    update_post_meta($village_id, 'ravenkey_village_key', $village_key);
     update_post_meta($village_id, 'ravenkey_region', $region !== '' ? $region : 'Alaska');
     update_post_meta($village_id, 'ravenkey_status', $status !== '' ? $status : 'Village');
 

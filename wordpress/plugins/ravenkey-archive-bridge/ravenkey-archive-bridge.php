@@ -436,6 +436,18 @@ final class Ravenkey_Archive_Bridge {
             'permission_callback' => [$this, 'verify_staff_archive_permission'],
         ]);
 
+        register_rest_route('ravenkey/v1', '/staff/archive-review-item-sets', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_staff_archive_review_item_sets'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/staff/archive-review-item-sets/(?P<id>\d+)/approve', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_staff_archive_review_item_set_approve'],
+            'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
         register_rest_route('ravenkey/v1', '/staff/archive-item-sets', [
             'methods' => 'GET',
             'callback' => [$this, 'handle_staff_archive_item_sets_list'],
@@ -470,6 +482,42 @@ final class Ravenkey_Archive_Bridge {
             'methods' => 'GET',
             'callback' => [$this, 'handle_staff_archive_resource_classes'],
             'permission_callback' => [$this, 'verify_staff_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-item-sets', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_village_archive_item_sets_list'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-item-sets', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_village_archive_item_sets_create'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-items', [
+            'methods' => 'POST',
+            'callback' => [$this, 'handle_village_archive_items_create'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-item-identifier-preview', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_village_archive_item_identifier_preview'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-resource-templates', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_village_archive_resource_templates'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-resource-classes', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_village_archive_resource_classes'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
         ]);
 
         // #4 Cache Invalidation: Archive webhook or admin can call this to purge transient cache
@@ -626,6 +674,22 @@ final class Ravenkey_Archive_Bridge {
         return current_user_can('manage_options') || current_user_can('edit_others_posts') || current_user_can('edit_pages');
     }
 
+    public function verify_village_archive_permission(WP_REST_Request $request): bool {
+        if (!is_user_logged_in()) {
+            return false;
+        }
+        if (current_user_can('manage_options') || current_user_can('edit_others_posts') || current_user_can('edit_pages')) {
+            return true;
+        }
+        if (function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console()) {
+            return true;
+        }
+        if (function_exists('ravenkey_current_user_can_village_workspace') && ravenkey_current_user_can_village_workspace()) {
+            return true;
+        }
+        return false;
+    }
+
     public function handle_staff_archive_review_items(WP_REST_Request $request) {
         $options = $this->get_options();
         $lookupCredentials = $this->require_staff_lookup_credentials($options);
@@ -650,6 +714,25 @@ final class Ravenkey_Archive_Bridge {
         $pending = array_values(array_filter($items, static function ($item): bool {
             return is_array($item) && array_key_exists('o:is_public', $item) && empty($item['o:is_public']);
         }));
+        $communityFilter = trim((string) $request->get_param('community'));
+        $villageKeyFilter = trim((string) $request->get_param('village_key'));
+        if ($communityFilter !== '' || $villageKeyFilter !== '') {
+            $pending = array_values(array_filter($pending, function (array $item) use ($communityFilter, $villageKeyFilter): bool {
+                if ($communityFilter !== '') {
+                    $itemCommunity = $this->extract_value($item, $this->get_options()['community_property_term']);
+                    if ($itemCommunity !== $communityFilter) {
+                        return false;
+                    }
+                }
+                if ($villageKeyFilter !== '') {
+                    $itemVillageKey = $this->extract_value($item, $this->get_options()['village_key_property_term']);
+                    if ($itemVillageKey !== $villageKeyFilter) {
+                        return false;
+                    }
+                }
+                return true;
+            }));
+        }
 
         $normalized = array_map(function (array $item): array {
             return [
@@ -663,6 +746,223 @@ final class Ravenkey_Archive_Bridge {
         }, $pending);
 
         return rest_ensure_response(['items' => $normalized]);
+    }
+
+    public function handle_village_archive_item_sets_list(WP_REST_Request $request) {
+        $context = $this->get_village_workspace_context();
+        if ($context === []) {
+            return new WP_Error('rab_village_workspace_unassigned', 'No village is assigned to this account.', ['status' => 403]);
+        }
+
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+
+        $itemSets = $this->request_with_credentials(
+            'item_sets',
+            [
+                'per_page' => 200,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            false
+        );
+        if (is_wp_error($itemSets)) {
+            return $itemSets;
+        }
+
+        $communityTerm = (string) $options['community_property_term'];
+        $normalizedCommunity = (string) ($context['community'] ?? '');
+        $filtered = array_values(array_filter($itemSets, function (array $itemSet) use ($communityTerm, $normalizedCommunity): bool {
+            if ($normalizedCommunity === '') {
+                return true;
+            }
+            $itemSetCommunity = $this->extract_value($itemSet, $communityTerm);
+            return $itemSetCommunity === $normalizedCommunity;
+        }));
+
+        $normalized = array_map(function (array $itemSet): array {
+            return [
+                'id' => (int) ($itemSet['o:id'] ?? 0),
+                'title' => (string) ($itemSet['o:title'] ?? 'Untitled Collection'),
+                'community' => $this->extract_value($itemSet, $this->get_options()['community_property_term']),
+                'portal_url' => $this->get_resource_url($itemSet),
+            ];
+        }, $filtered);
+
+        return rest_ensure_response(['item_sets' => $normalized]);
+    }
+
+    public function handle_village_archive_item_sets_create(WP_REST_Request $request) {
+        $context = $this->get_village_workspace_context();
+        if ($context === []) {
+            return new WP_Error('rab_village_workspace_unassigned', 'No village is assigned to this account.', ['status' => 403]);
+        }
+
+        $title = trim((string) $request->get_param('title'));
+        if ($title === '') {
+            return new WP_Error('rab_staff_item_set_title_required', 'Title is required.', ['status' => 400]);
+        }
+
+        $description = trim((string) $request->get_param('description'));
+        $resourceTemplateId = (int) $request->get_param('resource_template_id');
+        $propertyIds = $this->get_archive_property_ids();
+        if (is_wp_error($propertyIds)) {
+            return $propertyIds;
+        }
+
+        $community = (string) ($context['community'] ?? '');
+        $payload = [
+            'o:title' => $title,
+            'o:is_public' => false,
+        ];
+        if ($resourceTemplateId > 0) {
+            $payload['o:resource_template'] = ['o:id' => $resourceTemplateId];
+        }
+        if ($description !== '') {
+            $payload['dcterms:description'] = [$this->literal_value($propertyIds['description'], $description)];
+        }
+        if ($community !== '') {
+            $payload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
+        }
+        $this->apply_template_values_to_payload($request, $payload);
+
+        $created = $this->archive_json_request('item_sets', 'POST', $payload);
+        if (is_wp_error($created)) {
+            return $created;
+        }
+        $this->clear_archive_cache();
+
+        return rest_ensure_response([
+            'ok' => true,
+            'item_set' => $this->normalize_archive_resource_detail($created, 'item_set'),
+        ]);
+    }
+
+    public function handle_village_archive_items_create(WP_REST_Request $request) {
+        $context = $this->get_village_workspace_context();
+        if ($context === []) {
+            return new WP_Error('rab_village_workspace_unassigned', 'No village is assigned to this account.', ['status' => 403]);
+        }
+
+        $title = trim((string) $request->get_param('title'));
+        if ($title === '') {
+            return new WP_Error('rab_staff_item_title_required', 'Title is required.', ['status' => 400]);
+        }
+
+        $identifier = trim((string) $request->get_param('identifier'));
+        $description = trim((string) $request->get_param('description'));
+        $type = trim((string) $request->get_param('type'));
+        $date = trim((string) $request->get_param('date'));
+        $creator = trim((string) $request->get_param('creator'));
+        $contributor = trim((string) $request->get_param('contributor'));
+        $rights = trim((string) $request->get_param('rights'));
+        $source = trim((string) $request->get_param('source'));
+        $itemSetId = (int) $request->get_param('item_set_id');
+        $resourceTemplateId = (int) $request->get_param('resource_template_id');
+        $resourceClassId = (int) $request->get_param('resource_class_id');
+
+        $community = (string) ($context['community'] ?? '');
+        $villageKey = (string) ($context['village_key'] ?? '');
+        if ($itemSetId > 0) {
+            $existingItemSet = $this->request('item_sets/' . $itemSetId, []);
+            if (is_wp_error($existingItemSet) || !is_array($existingItemSet)) {
+                return new WP_Error('rab_village_item_set_not_found', 'The selected collection was not found.', ['status' => 404]);
+            }
+            $existingCommunity = $this->extract_value($existingItemSet, (string) $this->get_options()['community_property_term']);
+            if ($community !== '' && $existingCommunity !== '' && $existingCommunity !== $community) {
+                return new WP_Error('rab_village_item_set_forbidden', 'That collection is not assigned to your village.', ['status' => 403]);
+            }
+        }
+        $payload = [
+            'o:title' => $title,
+            'o:is_public' => false,
+        ];
+        if ($resourceTemplateId > 0) {
+            $payload['o:resource_template'] = ['o:id' => $resourceTemplateId];
+        }
+        if ($resourceClassId > 0) {
+            $payload['o:resource_class'] = ['o:id' => $resourceClassId];
+        }
+        if ($itemSetId > 0) {
+            $payload['o:item_set'] = [['o:id' => $itemSetId]];
+        }
+
+        $propertyIds = $this->get_archive_property_ids();
+        if (is_wp_error($propertyIds)) {
+            return $propertyIds;
+        }
+        if ($identifier === '') {
+            $identifier = $this->generate_village_submission_identifier($villageKey, $title, $date);
+        }
+        if ($identifier !== '') {
+            $payload['dcterms:identifier'] = [$this->literal_value($propertyIds['identifier'], $identifier)];
+        }
+        if ($description !== '') {
+            $payload['dcterms:description'] = [$this->literal_value($propertyIds['description'], $description)];
+        }
+        if ($community !== '') {
+            $payload['dcterms:spatial'] = [$this->literal_value($propertyIds['spatial'], $community)];
+        }
+        if ($type !== '') {
+            $payload['dcterms:type'] = [$this->literal_value($propertyIds['type'], $type)];
+        }
+        if ($date !== '') {
+            $payload['dcterms:date'] = [$this->literal_value($propertyIds['date'], $date)];
+        }
+        if ($creator !== '') {
+            $payload['dcterms:creator'] = [$this->literal_value($propertyIds['creator'], $creator)];
+        }
+        if ($contributor !== '') {
+            $payload['dcterms:contributor'] = [$this->literal_value($propertyIds['contributor'], $contributor)];
+        }
+        if ($rights !== '') {
+            $rightsPropertyId = $this->get_optional_archive_property_id('dcterms:rights');
+            if ($rightsPropertyId > 0) {
+                $payload['dcterms:rights'] = [$this->literal_value($rightsPropertyId, $rights)];
+            }
+        }
+        $this->apply_template_values_to_payload($request, $payload);
+
+        $created = $this->archive_json_request('items', 'POST', $payload);
+        if (is_wp_error($created)) {
+            return $created;
+        }
+        $this->clear_archive_cache();
+
+        return rest_ensure_response([
+            'ok' => true,
+            'item' => $this->normalize_archive_resource_detail($created, 'item'),
+        ]);
+    }
+
+    public function handle_village_archive_item_identifier_preview(WP_REST_Request $request) {
+        $context = $this->get_village_workspace_context();
+        if ($context === []) {
+            return new WP_Error('rab_village_workspace_unassigned', 'No village is assigned to this account.', ['status' => 403]);
+        }
+
+        $type = trim((string) $request->get_param('type'));
+        $date = trim((string) $request->get_param('date'));
+        $villageKey = (string) ($context['village_key'] ?? '');
+
+        return rest_ensure_response([
+            'ok' => true,
+            'prefix' => 'VLG',
+            'identifier' => $this->generate_village_submission_identifier($villageKey, $type ?: 'Item', $date),
+        ]);
+    }
+
+    public function handle_village_archive_resource_templates(WP_REST_Request $request) {
+        return $this->handle_staff_archive_resource_templates($request);
+    }
+
+    public function handle_village_archive_resource_classes(WP_REST_Request $request) {
+        return $this->handle_staff_archive_resource_classes($request);
     }
 
     public function handle_staff_archive_review_approve(WP_REST_Request $request) {
@@ -687,6 +987,81 @@ final class Ravenkey_Archive_Bridge {
         }
         $this->clear_archive_cache();
         return rest_ensure_response(['ok' => true, 'item' => $updated]);
+    }
+
+    public function handle_staff_archive_review_item_sets(WP_REST_Request $request) {
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+        $itemSets = $this->request_with_credentials(
+            'item_sets',
+            [
+                'limit' => 25,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            false
+        );
+        if (is_wp_error($itemSets)) {
+            return $itemSets;
+        }
+
+        $pending = array_values(array_filter($itemSets, static function ($itemSet): bool {
+            return is_array($itemSet) && array_key_exists('o:is_public', $itemSet) && empty($itemSet['o:is_public']);
+        }));
+        $communityFilter = trim((string) $request->get_param('community'));
+        $villageKeyFilter = trim((string) $request->get_param('village_key'));
+        if ($communityFilter !== '' || $villageKeyFilter !== '') {
+            $pending = array_values(array_filter($pending, function (array $itemSet) use ($communityFilter, $villageKeyFilter): bool {
+                if ($communityFilter !== '') {
+                    $itemSetCommunity = $this->extract_value($itemSet, $this->get_options()['community_property_term']);
+                    if ($itemSetCommunity !== $communityFilter) {
+                        return false;
+                    }
+                }
+                if ($villageKeyFilter !== '') {
+                    $itemSetVillageKey = $this->extract_value($itemSet, $this->get_options()['village_key_property_term']);
+                    if ($itemSetVillageKey !== $villageKeyFilter) {
+                        return false;
+                    }
+                }
+                return true;
+            }));
+        }
+
+        $normalized = array_map(function (array $itemSet): array {
+            return [
+                'id' => (int) ($itemSet['o:id'] ?? 0),
+                'title' => (string) ($itemSet['o:title'] ?? 'Untitled Collection'),
+                'community' => $this->extract_value($itemSet, $this->get_options()['community_property_term']),
+                'portal_url' => $this->get_resource_url($itemSet),
+            ];
+        }, $pending);
+
+        return rest_ensure_response(['item_sets' => $normalized]);
+    }
+
+    public function handle_staff_archive_review_item_set_approve(WP_REST_Request $request) {
+        $itemSetId = (int) $request->get_param('id');
+        if ($itemSetId < 1) {
+            return new WP_Error('rab_staff_review_invalid_item_set', 'A valid collection id is required.', ['status' => 400]);
+        }
+
+        $existing = $this->request('item_sets/' . $itemSetId, []);
+        if (is_wp_error($existing) || !is_array($existing)) {
+            return new WP_Error('rab_staff_review_item_set_not_found', 'Archive collection not found.', ['status' => 404]);
+        }
+
+        $updated = $this->archive_json_request('item_sets/' . $itemSetId, 'PATCH', ['o:is_public' => true]);
+        if (is_wp_error($updated)) {
+            return $updated;
+        }
+        $this->clear_archive_cache();
+        return rest_ensure_response(['ok' => true, 'item_set' => $updated]);
     }
 
     public function handle_staff_archive_item_sets_list(WP_REST_Request $request) {
@@ -2400,6 +2775,53 @@ final class Ravenkey_Archive_Bridge {
 
     private function user_can_review_archive(WP_User $user): bool {
         return user_can($user, 'manage_options') || user_can($user, 'edit_others_posts') || user_can($user, 'edit_pages');
+    }
+
+    private function get_village_workspace_context(): array {
+        if (!function_exists('ravenkey_get_village_editor_assigned_post_id')) {
+            return [];
+        }
+        if (!function_exists('ravenkey_is_village_editor_user') || !ravenkey_is_village_editor_user()) {
+            return [];
+        }
+
+        $villageId = (int) ravenkey_get_village_editor_assigned_post_id((int) get_current_user_id());
+        if ($villageId < 1) {
+            return [];
+        }
+
+        $village = get_post($villageId);
+        if (!$village instanceof WP_Post || $village->post_type !== 'village') {
+            return [];
+        }
+
+        $villageKey = function_exists('ravenkey_get_village_key')
+            ? ravenkey_get_village_key($villageId)
+            : sanitize_title((string) $village->post_name);
+        if ($villageKey === '') {
+            $villageKey = sanitize_title((string) $village->post_name);
+        }
+
+        return [
+            'id' => $villageId,
+            'title' => (string) $village->post_title,
+            'key' => $villageKey,
+            'community' => (string) $village->post_title,
+        ];
+    }
+
+    private function generate_village_submission_identifier(string $villageKey, string $title, string $date = ''): string {
+        $prefix = $villageKey !== '' ? strtoupper(preg_replace('/[^A-Z0-9]+/', '-', strtoupper($villageKey))) : 'VLG';
+        $prefix = trim(preg_replace('/-+/', '-', $prefix), '-');
+        if ($prefix === '') {
+            $prefix = 'VLG';
+        }
+        $seed = trim($title . ' ' . $date);
+        $slug = strtoupper(substr(preg_replace('/[^A-Z0-9]+/', '', sanitize_title($seed)), 0, 8));
+        if ($slug === '') {
+            $slug = strtoupper(substr(wp_hash($seed), 0, 8));
+        }
+        return sprintf('VLG-%s-%s-%s', $prefix, $slug, gmdate('YmdHis'));
     }
 
     private function render_cards(array $resources, array $args): string {

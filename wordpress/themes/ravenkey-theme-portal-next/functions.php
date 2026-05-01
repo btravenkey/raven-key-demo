@@ -480,6 +480,26 @@ function ravenkey_get_village_key($post_id = 0) {
     return sanitize_title($post->post_name);
 }
 
+function ravenkey_get_village_display_name($post_id = 0): string {
+    $post_id = $post_id ? (int) $post_id : get_the_ID();
+    if ($post_id < 1) {
+        return '';
+    }
+
+    $post = get_post($post_id);
+    if (!$post instanceof WP_Post) {
+        return '';
+    }
+
+    $title = trim((string) $post->post_title);
+    if ($title !== '') {
+        return $title;
+    }
+
+    $name = trim((string) $post->post_name);
+    return $name !== '' ? ucwords(str_replace(array('-', '_'), ' ', $name)) : '';
+}
+
 function ravenkey_get_bridge_options() {
     $options = get_option('ravenkey_archive_bridge_options', array());
     $defaults = array(

@@ -39,6 +39,7 @@ $archive_collections_url = function_exists('ravenkey_normalize_archive_url')
     : '';
 $region = function_exists('ravenkey_get_meta') ? ravenkey_get_meta($assigned_village_id, 'ravenkey_region', 'Alaska') : 'Alaska';
 $status = function_exists('ravenkey_get_meta') ? ravenkey_get_meta($assigned_village_id, 'ravenkey_status', 'Village') : 'Village';
+$village_name = function_exists('ravenkey_get_village_display_name') ? ravenkey_get_village_display_name($assigned_village_id) : (string) $village->post_title;
 $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_village_key($assigned_village_id) : sanitize_title((string) $village->post_name);
 ?>
 <main class="site-shell page-shell rkx-v3-shell rkx-staff-shell-v3">
@@ -62,6 +63,14 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
               <span class="rkx-staff-nav-glyph" aria-hidden="true">VG</span>
               <span class="rkx-staff-nav-copy"><strong>Workspace</strong></span>
             </a>
+            <a class="rkx-staff-nav-item" href="<?php echo esc_url(home_url('/village-create-item-set/')); ?>">
+              <span class="rkx-staff-nav-glyph" aria-hidden="true">CL</span>
+              <span class="rkx-staff-nav-copy"><strong>Create Collection</strong></span>
+            </a>
+            <a class="rkx-staff-nav-item" href="<?php echo esc_url(home_url('/village-create-item/')); ?>">
+              <span class="rkx-staff-nav-glyph" aria-hidden="true">IT</span>
+              <span class="rkx-staff-nav-copy"><strong>Create Item</strong></span>
+            </a>
             <a class="rkx-staff-nav-item" href="<?php echo esc_url($public_url); ?>">
               <span class="rkx-staff-nav-glyph" aria-hidden="true">PV</span>
               <span class="rkx-staff-nav-copy"><strong>Public Page</strong></span>
@@ -78,11 +87,14 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
       <header class="rkx-staff-shell-top">
         <div>
           <p class="rkx-staff-overline">Village Portal</p>
-          <h1 class="rkx-staff-title"><?php echo esc_html(get_the_title($assigned_village_id)); ?></h1>
+          <h1 class="rkx-staff-title"><?php echo esc_html($village_name); ?></h1>
           <small>Manage only your village’s public RavenKey page and overview content from this isolated workspace.</small>
         </div>
         <div class="rkx-staff-shell-actions">
+          <span class="rkx-chip">Village name: <?php echo esc_html($village_name); ?></span>
           <span class="rkx-chip">Village key: <?php echo esc_html($village_key); ?></span>
+          <a class="btn btn-primary" href="<?php echo esc_url(home_url('/village-create-item-set/')); ?>">Create Collection</a>
+          <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/village-create-item/')); ?>">Create Item</a>
           <a class="btn btn-primary" href="<?php echo esc_url($public_url); ?>">Open Public Page</a>
           <?php if ($archive_collections_url !== ''): ?>
           <a class="btn btn-ghost" href="<?php echo esc_url($archive_collections_url); ?>">Archive Collections</a>
@@ -105,7 +117,12 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
             <div class="form-grid">
               <div class="field">
                 <label class="rk-staff-label" for="rk-village-title">Village title</label>
-                <input id="rk-village-title" type="text" name="village_title" required value="<?php echo esc_attr(get_the_title($assigned_village_id)); ?>">
+                <input id="rk-village-title" type="text" name="village_title" required value="<?php echo esc_attr($village_name); ?>">
+              </div>
+              <div class="field">
+                <label class="rk-staff-label" for="rk-village-key">Village key</label>
+                <input id="rk-village-key" type="text" name="village_key" value="<?php echo esc_attr($village_key); ?>">
+                <p class="small">Used for archive filtering and integrations. Leave as-is unless you mean to change the key.</p>
               </div>
               <div class="field">
                 <label class="rk-staff-label" for="rk-village-region">Region</label>
@@ -139,7 +156,8 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
             </div>
           </div>
           <div class="rkx-record-meta-grid">
-            <div class="rkx-record-meta-pill"><span>Assigned village</span><strong><?php echo esc_html(get_the_title($assigned_village_id)); ?></strong></div>
+            <div class="rkx-record-meta-pill"><span>Assigned village</span><strong><?php echo esc_html($village_name); ?></strong></div>
+            <div class="rkx-record-meta-pill"><span>Village key</span><strong><?php echo esc_html($village_key); ?></strong></div>
             <div class="rkx-record-meta-pill"><span>Region</span><strong><?php echo esc_html((string) $region); ?></strong></div>
             <div class="rkx-record-meta-pill"><span>Public page</span><strong>Editable here</strong></div>
             <div class="rkx-record-meta-pill"><span>Main site admin</span><strong>Blocked</strong></div>
