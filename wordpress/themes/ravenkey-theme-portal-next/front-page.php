@@ -35,8 +35,8 @@ $rkx_gallery = [
       <a href="<?php echo esc_url($rkx_link_submit); ?>"><strong>Submit Idea</strong><span>Contribute stories and material for review.</span></a>
       <a href="<?php echo esc_url($rkx_link_request_access); ?>"><strong>Request Access</strong><span>Apply for contributor and staff workflows.</span></a>
       <div class="rkx-v3-actions rkx-v3-actions-panel">
-        <a class="btn rkx-v3-btn rkx-home-hero-primary" href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Open Archive Gateway</a>
-        <a class="btn rkx-v3-btn rkx-home-hero-ghost" href="<?php echo esc_url($rkx_link_villages); ?>">Explore Villages</a>
+        <a class="btn rkx-v3-btn rkx-home-hero-primary" style="color:#fff;border:1px solid rgba(20,78,118,.34);background:linear-gradient(135deg,#123b58,#1a4f71 55%,#2b6f93);" href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Open Archive Gateway</a>
+        <a class="btn rkx-v3-btn rkx-home-hero-ghost" style="color:#143250;border:1px solid rgba(20,78,118,.2);background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,248,255,.93));" href="<?php echo esc_url($rkx_link_villages); ?>">Explore Villages</a>
       </div>
     </div>
   </section>
