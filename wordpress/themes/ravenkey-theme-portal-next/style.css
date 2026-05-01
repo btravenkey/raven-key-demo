@@ -6921,3 +6921,13 @@ body{
 .page-template-page-archive-items .rkx-record-items-band .rab-card-link{
   font-size:.8rem !important;
 }
+
+/* Footer color lock: keep one stable footer background across all routes. */
+.site-footer{
+  background:#f1f7fe !important;
+}
+
+.site-footer .rkx-footer-stage,
+.site-footer .rkx-footer-meta{
+  background:transparent !important;
+}
