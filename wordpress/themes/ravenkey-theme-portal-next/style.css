@@ -6942,6 +6942,67 @@ body{
   font-size:.8rem !important;
 }
 
+/* Canonical button lock (public + staff): prevents legacy gradients/colors from overriding theme. */
+.btn.btn-primary,
+button.btn.btn-primary,
+a.btn.btn-primary,
+.rkx-v3-btn-primary{
+  color:#fff !important;
+  border:1px solid var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) !important;
+  background:linear-gradient(
+    135deg,
+    var(--rkx-theme-accent, var(--rkx-accent)),
+    var(--rkx-theme-accent-strong, var(--rkx-accent-strong))
+  ) !important;
+}
+
+.btn.btn-primary:hover,
+button.btn.btn-primary:hover,
+a.btn.btn-primary:hover,
+.btn.btn-primary:focus-visible,
+button.btn.btn-primary:focus-visible,
+a.btn.btn-primary:focus-visible,
+.rkx-v3-btn-primary:hover,
+.rkx-v3-btn-primary:focus-visible{
+  color:#fff !important;
+  border-color:var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) !important;
+  background:linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--rkx-theme-accent, var(--rkx-accent)) 88%, #000 12%),
+    color-mix(in srgb, var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) 88%, #000 12%)
+  ) !important;
+}
+
+.btn.btn-ghost,
+button.btn.btn-ghost,
+a.btn.btn-ghost,
+.rkx-v3-btn-ghost{
+  color:var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) !important;
+  border:1px solid var(--rkx-theme-line, var(--rkx-line)) !important;
+  background:linear-gradient(
+    180deg,
+    var(--rkx-theme-surface, var(--rkx-surface-strong)),
+    var(--rkx-theme-surface-soft, var(--rkx-surface-quiet))
+  ) !important;
+}
+
+.btn.btn-ghost:hover,
+button.btn.btn-ghost:hover,
+a.btn.btn-ghost:hover,
+.btn.btn-ghost:focus-visible,
+button.btn.btn-ghost:focus-visible,
+a.btn.btn-ghost:focus-visible,
+.rkx-v3-btn-ghost:hover,
+.rkx-v3-btn-ghost:focus-visible{
+  color:var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) !important;
+  border-color:var(--rkx-theme-line, var(--rkx-line-strong)) !important;
+  background:linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rkx-theme-surface, var(--rkx-surface-strong)) 90%, #fff 10%),
+    color-mix(in srgb, var(--rkx-theme-surface-soft, var(--rkx-surface-quiet)) 92%, #fff 8%)
+  ) !important;
+}
+
 /* Footer color lock: keep one stable footer background across all routes. */
 .site-footer{
   background:linear-gradient(
