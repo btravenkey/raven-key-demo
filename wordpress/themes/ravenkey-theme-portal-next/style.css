@@ -6924,7 +6924,11 @@ body{
 
 /* Footer color lock: keep one stable footer background across all routes. */
 .site-footer{
-  background:#f1f7fe !important;
+  background:linear-gradient(
+    180deg,
+    var(--rkx-theme-bg-a, #f7fbff),
+    var(--rkx-theme-bg-b, #edf4fc)
+  ) !important;
 }
 
 .site-footer .rkx-footer-stage,
