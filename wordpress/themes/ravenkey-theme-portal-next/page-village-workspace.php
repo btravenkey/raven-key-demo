@@ -92,7 +92,7 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
         </div>
         <div class="rkx-staff-shell-actions">
           <span class="rkx-chip">Village name: <?php echo esc_html($village_name); ?></span>
-          <span class="rkx-chip">Village key: <?php echo esc_html($village_key); ?></span>
+          <span class="rkx-chip">Archive identifier: <?php echo esc_html($village_key); ?></span>
           <a class="btn btn-primary" href="<?php echo esc_url(home_url('/village-create-item-set/')); ?>">Create Collection</a>
           <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/village-create-item/')); ?>">Create Item</a>
           <a class="btn btn-primary" href="<?php echo esc_url($public_url); ?>">Open Public Page</a>
@@ -120,9 +120,9 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
                 <input id="rk-village-title" type="text" name="village_title" required value="<?php echo esc_attr($village_name); ?>">
               </div>
               <div class="field">
-                <label class="rk-staff-label" for="rk-village-key">Village key</label>
+                <label class="rk-staff-label" for="rk-village-key">Archive identifier</label>
                 <input id="rk-village-key" type="text" name="village_key" value="<?php echo esc_attr($village_key); ?>">
-                <p class="small">Used for archive filtering and integrations. Leave as-is unless you mean to change the key.</p>
+                <p class="small">Used for archive filtering and integrations. Leave as-is unless you mean to change the identifier.</p>
               </div>
               <div class="field">
                 <label class="rk-staff-label" for="rk-village-region">Region</label>
@@ -157,7 +157,7 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
           </div>
           <div class="rkx-record-meta-grid">
             <div class="rkx-record-meta-pill"><span>Assigned village</span><strong><?php echo esc_html($village_name); ?></strong></div>
-            <div class="rkx-record-meta-pill"><span>Village key</span><strong><?php echo esc_html($village_key); ?></strong></div>
+            <div class="rkx-record-meta-pill"><span>Archive identifier</span><strong><?php echo esc_html($village_key); ?></strong></div>
             <div class="rkx-record-meta-pill"><span>Region</span><strong><?php echo esc_html((string) $region); ?></strong></div>
             <div class="rkx-record-meta-pill"><span>Public page</span><strong>Editable here</strong></div>
             <div class="rkx-record-meta-pill"><span>Main site admin</span><strong>Blocked</strong></div>

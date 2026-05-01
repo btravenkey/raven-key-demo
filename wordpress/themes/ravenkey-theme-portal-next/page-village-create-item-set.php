@@ -83,7 +83,7 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
         </div>
         <div class="rkx-staff-shell-actions">
           <span class="rkx-chip">Village name: <?php echo esc_html($village_title); ?></span>
-          <span class="rkx-chip">Village key: <?php echo esc_html($village_key); ?></span>
+          <span class="rkx-chip">Archive identifier: <?php echo esc_html($village_key); ?></span>
           <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/village-create-item/')); ?>">Create Item</a>
         </div>
       </header>
