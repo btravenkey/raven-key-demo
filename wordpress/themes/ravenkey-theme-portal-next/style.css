@@ -5581,6 +5581,82 @@ body{
   padding:16px;
 }
 
+.rkx-settings-disclosure{
+  padding:0;
+  overflow:hidden;
+}
+
+.rkx-settings-disclosure-summary{
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:16px;
+  cursor:pointer;
+  user-select:none;
+}
+
+.rkx-settings-disclosure-summary::-webkit-details-marker{
+  display:none;
+}
+
+.rkx-settings-disclosure-summary::marker{
+  content:"";
+}
+
+.rkx-settings-disclosure-copy{
+  display:grid;
+  gap:4px;
+}
+
+.rkx-settings-disclosure-title{
+  font-size:1.18rem;
+  font-weight:700;
+  color:var(--rkx-ink);
+  line-height:1.2;
+}
+
+.rkx-settings-disclosure-arrow{
+  width:32px;
+  height:32px;
+  border-radius:999px;
+  border:1px solid rgba(34,85,138,.18);
+  background:rgba(255,255,255,.9);
+  position:relative;
+  flex:0 0 auto;
+  box-shadow:0 4px 10px rgba(20,68,112,.06);
+}
+
+.rkx-settings-disclosure-arrow::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  margin:auto;
+  width:10px;
+  height:10px;
+  border-right:3px solid var(--rkx-accent-strong);
+  border-bottom:3px solid var(--rkx-accent-strong);
+  transform:translateY(-2px) rotate(45deg);
+  transition:transform 180ms ease;
+}
+
+.rkx-settings-disclosure[open] .rkx-settings-disclosure-arrow::before{
+  transform:translateY(1px) rotate(225deg);
+}
+
+.rkx-settings-disclosure-body{
+  display:grid;
+  gap:12px;
+  padding:0 16px 16px;
+}
+
+.rkx-settings-disclosure[open] .rkx-settings-disclosure-summary{
+  border-bottom:1px solid rgba(34,85,138,.1);
+  margin-bottom:14px;
+  padding-bottom:14px;
+}
+
 .rkx-settings-nav{
   display:grid;
   gap:8px;
