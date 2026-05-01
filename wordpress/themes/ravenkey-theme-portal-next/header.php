@@ -130,16 +130,13 @@ $rkx_explore_links = [
   </header>
   <div class="rkx-site-main">
 <?php if (!is_user_logged_in()): ?>
-<div class="rk-login-modal<?php echo $rk_show_login_modal ? ' is-open' : ''; ?>" id="rk-login-modal" data-login-modal<?php echo $rk_show_login_modal ? '' : ' hidden'; ?>>
+<div class="rk-login-modal<?php echo $rk_show_login_modal ? ' is-open' : ''; ?>" id="rk-login-modal" data-login-modal<?php echo $rk_show_login_modal ? '' : ' hidden'; ?><?php echo $rk_login_error !== '' ? ' data-rk-login-error="' . esc_attr($rk_login_error) . '"' : ''; ?>>
   <div class="rk-login-backdrop" data-login-modal-close></div>
   <div class="rk-login-dialog" role="dialog" aria-modal="true" aria-labelledby="rk-login-title">
     <button class="rk-login-close" type="button" aria-label="Close login" data-login-modal-close>&times;</button>
     <p class="rkx-kicker">Welcome Back</p>
     <h2 id="rk-login-title">Portal Login</h2>
     <p class="rkx-page-copy">Sign in to manage submissions and open the RavenKey portal workspace.</p>
-    <?php if ($rk_login_error !== ''): ?>
-    <p class="rk-staff-flash rk-staff-flash-error"><?php echo esc_html($rk_login_error); ?></p>
-    <?php endif; ?>
     <form method="post" class="rk-login-form" action="<?php echo esc_url($rk_current_url); ?>">
       <input type="hidden" name="ravenkey_portal_login_action" value="1">
       <?php wp_nonce_field('ravenkey_portal_login', 'ravenkey_portal_login_nonce'); ?>

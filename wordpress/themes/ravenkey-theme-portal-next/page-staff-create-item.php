@@ -33,11 +33,6 @@ ravenkey_render_staff_workspace_start('staff-create-item', 'Create Item', 'Direc
     </div>
     <span class="rkx-chip">Portal -> Archive Service</span>
   </div>
-  <?php if (!empty($research_prefill)): ?>
-  <div class="rk-staff-flash rk-staff-flash-success rkx-prose">
-    <p><strong>Research packet loaded:</strong> Draft item metadata from packet <?php echo esc_html((string) $research_packet_id); ?> is prefilled below.</p>
-  </div>
-  <?php endif; ?>
   <form id="rk-create-item-form" class="contact-form">
     <div class="form-grid">
       <div class="field field-full">
@@ -193,6 +188,7 @@ ravenkey_render_staff_workspace_end();
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
   var researchPrefill = <?php echo wp_json_encode($research_prefill); ?> || {};
+  var researchPacketId = <?php echo (int) $research_packet_id; ?>;
   var templateMap = {};
   var identifierRequestSerial = 0;
   var identifierDebounce = 0;
@@ -339,6 +335,9 @@ ravenkey_render_staff_workspace_end();
     });
   });
   loadTemplates(); loadClasses(); loadItemSets(); syncCreatorInputState(); applyResearchPrefill(); refreshIdentifier(true); closeModal();
+  if (researchPrefill && researchPrefill.packet_id && typeof window.rkStaffNotify === 'function') {
+    window.rkStaffNotify('success', 'Research packet ' + String(researchPacketId) + ' loaded. Draft metadata was prefilled.');
+  }
 })();
 </script>
 <?php get_footer(); ?>
