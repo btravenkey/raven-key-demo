@@ -52,12 +52,6 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
     ['label' => 'Console', 'url' => home_url('/staff-console/')],
 ]);
 ?>
-<?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
-<div class="rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?> rkx-prose">
-  <p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p>
-</div>
-<?php endif; ?>
-
 <div class="rkx-staff-summary-grid">
   <article class="rkx-staff-summary-card">
     <p class="rkx-kicker">Packets</p>

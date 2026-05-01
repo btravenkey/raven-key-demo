@@ -252,8 +252,25 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
     $workspace_title = $title ?: (string) $current['title'];
     $workspace_summary = $summary ?: (string) $current['summary'];
     $queue_total = (int) $staff_counts['submission_pending'] + (int) $staff_counts['submission_followup'] + (int) $staff_counts['access_pending'] + (int) $staff_counts['access_followup'];
+    $toast_kind = 'submissions';
+    if (sanitize_key($active_slug) === 'staff-manage-users') {
+        $toast_kind = 'users';
+    } elseif (str_contains(sanitize_key($active_slug), 'access')) {
+        $toast_kind = 'access';
+    } elseif (str_contains(sanitize_key($active_slug), 'tools')) {
+        $toast_kind = 'tools';
+    }
+    $toast = ravenkey_staff_workflow_status_summary($toast_kind);
     ?>
     <main class="site-shell page-shell rkx-v3-shell rkx-staff-shell-v3">
+      <?php if ($toast['status'] !== '' && $toast['message'] !== ''): ?>
+      <div class="rkx-staff-toast-wrap" data-rk-staff-toast-wrap>
+        <div class="rkx-staff-toast rkx-staff-toast-<?php echo esc_attr($toast['status']); ?>" role="status" aria-live="polite">
+          <p><strong><?php echo esc_html(ucfirst($toast['status'])); ?>:</strong> <?php echo esc_html($toast['message']); ?></p>
+          <button type="button" class="rkx-staff-toast-close" data-rk-staff-toast-close aria-label="Dismiss status">&times;</button>
+        </div>
+      </div>
+      <?php endif; ?>
       <section class="rkx-staff-layout">
         <aside class="rkx-staff-sidebar" aria-label="Staff navigation">
           <div class="rkx-staff-sidebar-card">
@@ -295,6 +312,23 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
 }
 
 function ravenkey_render_staff_workspace_end(): void {
+    ?>
+    <script>
+    (function(){
+      var wrap = document.querySelector('[data-rk-staff-toast-wrap]');
+      if (!wrap) return;
+      var toast = wrap.querySelector('.rkx-staff-toast');
+      var close = wrap.querySelector('[data-rk-staff-toast-close]');
+      if (!toast || !close) return;
+      function dismiss(){
+        toast.classList.add('is-leaving');
+        window.setTimeout(function(){ if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
+      }
+      close.addEventListener('click', dismiss);
+      window.setTimeout(dismiss, 4800);
+    })();
+    </script>
+    <?php
     echo "\n        </div>\n      </section>\n    </main>\n";
 }
 
@@ -325,6 +359,17 @@ function ravenkey_staff_workflow_status_summary(string $kind): array {
     $status = sanitize_key((string) ($_GET['staff_status'] ?? ''));
     $message = sanitize_text_field((string) ($_GET['staff_message'] ?? ''));
     if ($status === '' || $message === '') {
+        $cookie_payload = isset($_COOKIE['rk_staff_toast']) ? wp_unslash((string) $_COOKIE['rk_staff_toast']) : '';
+        if ($cookie_payload !== '') {
+            $decoded = json_decode($cookie_payload, true);
+            if (is_array($decoded)) {
+                $status = sanitize_key((string) ($decoded['status'] ?? ''));
+                $message = sanitize_text_field((string) ($decoded['message'] ?? ''));
+            }
+            setcookie('rk_staff_toast', '', time() - 3600, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), true);
+        }
+    }
+    if ($status === '' || $message === '') {
         return ['status' => '', 'message' => ''];
     }
     if (!in_array($status, ['success', 'error'], true)) {
@@ -342,7 +387,20 @@ function ravenkey_staff_workflow_status_summary(string $kind): array {
     return ['status' => $status, 'message' => $message];
 }
 
+function ravenkey_staff_set_toast_cookie(string $status, string $message): void {
+    $payload = wp_json_encode([
+        'status' => sanitize_key($status),
+        'message' => sanitize_text_field($message),
+        'time' => gmdate('c'),
+    ]);
+    if (!is_string($payload) || $payload === '') {
+        return;
+    }
+    setcookie('rk_staff_toast', $payload, time() + 120, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), true);
+}
+
 function ravenkey_staff_redirect_with_message(string $basePath, string $status, string $message): void {
+    ravenkey_staff_set_toast_cookie($status, $message);
     wp_safe_redirect(add_query_arg([
         'staff_status' => $status,
         'staff_message' => $message,
@@ -351,6 +409,7 @@ function ravenkey_staff_redirect_with_message(string $basePath, string $status, 
 }
 
 function ravenkey_staff_submissions_redirect_with_message(string $status, string $message, bool $include_resolved = false): void {
+    ravenkey_staff_set_toast_cookie($status, $message);
     $args = [
         'staff_status' => $status,
         'staff_message' => $message,
