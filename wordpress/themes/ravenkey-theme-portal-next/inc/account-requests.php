@@ -27,6 +27,7 @@ function ravenkey_account_request_roles(): array {
         'submitter' => 'Submitter',
         'archivist' => 'Archivist',
         'editor' => 'Editor',
+        'village_editor' => 'Village Workspace Manager',
     ];
 }
 
@@ -49,6 +50,7 @@ function ravenkey_account_request_meta_map(): array {
         'password_encrypted' => '_rk_account_request_password_enc',
         'reason' => '_rk_account_request_reason',
         'organization' => '_rk_account_request_org',
+        'village_name' => function_exists('ravenkey_village_requested_name_meta_key') ? ravenkey_village_requested_name_meta_key() : '_rk_account_request_village_name',
         'review_notes' => '_rk_account_request_review_notes',
         'provision_status' => '_rk_account_request_provision_status',
         'provision_error' => '_rk_account_request_provision_error',
@@ -106,6 +108,7 @@ function ravenkey_notify_account_request_received(int $post_id): void {
     $email = (string) get_post_meta($post_id, $meta['email'], true);
     $role = (string) get_post_meta($post_id, $meta['requested_role'], true);
     $login_method = (string) get_post_meta($post_id, $meta['login_method'], true);
+    $village_name = (string) get_post_meta($post_id, $meta['village_name'], true);
     $login_methods = ravenkey_account_request_login_methods();
 
     $admin_to = (string) get_option('admin_email');
@@ -117,6 +120,7 @@ function ravenkey_notify_account_request_received(int $post_id): void {
         'Name: ' . $name,
         'Email: ' . $email,
         'Requested role: ' . $role,
+        'Village: ' . ($village_name !== '' ? $village_name : 'Not provided'),
         'Preferred login method: ' . ($login_methods[$login_method] ?? $login_method),
         'Review URL: ' . admin_url('post.php?post=' . $post_id . '&action=edit'),
     ]);
@@ -213,6 +217,7 @@ function ravenkey_get_account_request_form_state(): array {
             'requested_role' => 'submitter',
             'login_method' => 'portal',
             'organization' => '',
+            'village_name' => '',
             'reason' => '',
         ],
     ];
@@ -264,6 +269,7 @@ function ravenkey_get_account_request_form_state(): array {
         'requested_role' => sanitize_key((string) ($_POST['requested_role'] ?? 'submitter')),
         'login_method' => sanitize_key((string) ($_POST['login_method'] ?? 'portal')),
         'organization' => sanitize_text_field((string) ($_POST['organization'] ?? '')),
+        'village_name' => sanitize_text_field((string) ($_POST['village_name'] ?? '')),
         'reason' => sanitize_textarea_field((string) ($_POST['reason'] ?? '')),
     ];
     $password = (string) ($_POST['password'] ?? '');
@@ -278,6 +284,9 @@ function ravenkey_get_account_request_form_state(): array {
     }
     if (!array_key_exists($values['requested_role'], ravenkey_account_request_roles())) {
         $state['errors'][] = 'Please select a valid access role.';
+    }
+    if ($values['requested_role'] === 'village_editor' && $values['village_name'] === '') {
+        $state['errors'][] = 'Village / community is required for a village workspace request.';
     }
     if (!array_key_exists($values['login_method'], ravenkey_account_request_login_methods())) {
         $state['errors'][] = 'Please select a valid preferred login method.';
@@ -315,6 +324,7 @@ function ravenkey_get_account_request_form_state(): array {
     update_post_meta($post_id, $meta_map['login_method'], $values['login_method']);
     update_post_meta($post_id, $meta_map['password_encrypted'], ravenkey_encrypt_account_request_secret($password));
     update_post_meta($post_id, $meta_map['organization'], $values['organization']);
+    update_post_meta($post_id, $meta_map['village_name'], $values['village_name']);
     update_post_meta($post_id, $meta_map['reason'], $values['reason']);
     update_post_meta($post_id, $meta_map['provision_status'], 'pending_review');
     update_post_meta($post_id, $meta_map['provision_error'], '');
@@ -538,6 +548,9 @@ function ravenkey_requested_role_to_wp_role(string $requested_role): string {
     if ($requested_role === 'editor') {
         return 'editor';
     }
+    if ($requested_role === 'village_editor') {
+        return function_exists('ravenkey_village_editor_role') ? ravenkey_village_editor_role() : 'ravenkey_village_editor';
+    }
     return 'ravenkey_submitter';
 }
 
@@ -547,6 +560,9 @@ function ravenkey_requested_role_to_omeka_role(string $requested_role): string {
     }
     if ($requested_role === 'editor') {
         return 'editor';
+    }
+    if ($requested_role === 'village_editor') {
+        return 'author';
     }
     return 'author';
 }
@@ -638,6 +654,7 @@ function ravenkey_provision_account_request(int $post_id): void {
     $email = trim((string) get_post_meta($post_id, $meta['email'], true));
     $requested_role = trim((string) get_post_meta($post_id, $meta['requested_role'], true));
     $login_method = trim((string) get_post_meta($post_id, $meta['login_method'], true));
+    $village_name = trim((string) get_post_meta($post_id, $meta['village_name'], true));
 
     if ($name === '' || !is_email($email) || $requested_role === '') {
         update_post_meta($post_id, $meta['provision_status'], 'failed');
@@ -682,6 +699,9 @@ function ravenkey_provision_account_request(int $post_id): void {
         wp_new_user_notification($wp_user_id, null, 'user');
     }
     update_post_meta($post_id, $meta['wp_user_id'], $wp_user_id);
+    if ($requested_role === 'village_editor' && function_exists('ravenkey_find_village_by_name') && function_exists('ravenkey_set_village_editor_assigned_post_id')) {
+        ravenkey_set_village_editor_assigned_post_id($wp_user_id, ravenkey_find_village_by_name($village_name));
+    }
 
     $omeka_result = ravenkey_account_request_create_omeka_user($name, $email, $requested_role);
     if (is_wp_error($omeka_result)) {

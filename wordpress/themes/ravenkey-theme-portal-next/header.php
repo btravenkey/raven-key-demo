@@ -115,6 +115,9 @@ $rkx_explore_links = [
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
                 <?php endif; ?>
+                <?php if (function_exists('ravenkey_is_village_editor_user') && ravenkey_is_village_editor_user()): ?>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(function_exists('ravenkey_village_workspace_url') ? ravenkey_village_workspace_url() : home_url('/village-workspace/')); ?>">Village Workspace</a>
+                <?php endif; ?>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
                   <?php foreach ($rk_member_links as $rk_link): ?>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link['url']); ?>"<?php echo $rk_link['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($rk_link['title']); ?></a>

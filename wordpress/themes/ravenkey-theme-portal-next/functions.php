@@ -51,6 +51,10 @@ $ravenkey_archive_overlay_pages = get_template_directory() . '/inc/archive-overl
 if (file_exists($ravenkey_archive_overlay_pages)) {
     require_once $ravenkey_archive_overlay_pages;
 }
+$ravenkey_village_workspace = get_template_directory() . '/inc/village-workspace.php';
+if (file_exists($ravenkey_village_workspace)) {
+    require_once $ravenkey_village_workspace;
+}
 
 function ravenkey_handle_portal_login(): void {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {

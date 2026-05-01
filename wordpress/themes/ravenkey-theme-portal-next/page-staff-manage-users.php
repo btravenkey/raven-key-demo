@@ -14,6 +14,13 @@ $assignable_roles = function_exists('ravenkey_staff_assignable_roles') ? ravenke
     'ravenkey_archivist' => 'Archivist',
     'editor' => 'Editor',
 ];
+$villages = $can_access ? get_posts([
+    'post_type' => 'village',
+    'post_status' => ['publish', 'draft', 'pending', 'private'],
+    'posts_per_page' => 250,
+    'orderby' => 'title',
+    'order' => 'ASC',
+]) : [];
 $bulk_logs = function_exists('ravenkey_staff_get_bulk_user_action_log') ? ravenkey_staff_get_bulk_user_action_log() : [];
 $sync_candidates = 0;
 $new_request_count = 0;
@@ -142,14 +149,17 @@ ravenkey_render_staff_workspace_start('staff-manage-users', 'Manage Users', 'Cre
         <?php
           $user_role = (string) (((array) $user->roles)[0] ?? '');
           $user_created = (string) get_date_from_gmt((string) $user->user_registered, 'Y-m-d');
+          $assigned_village_id = function_exists('ravenkey_get_village_editor_assigned_post_id') ? ravenkey_get_village_editor_assigned_post_id((int) $user->ID) : 0;
+          $assigned_village_label = $assigned_village_id > 0 ? (string) get_the_title($assigned_village_id) : '';
           $search_index = strtolower(trim(implode(' ', [
               (string) $user->display_name,
               (string) $user->user_login,
               (string) $user->user_email,
               implode(' ', (array) $user->roles),
+              $assigned_village_label,
           ])));
         ?>
-        <tr class="rkx-user-row" data-user-id="<?php echo esc_attr((string) $user->ID); ?>" data-user-login="<?php echo esc_attr((string) $user->user_login); ?>" data-first-name="<?php echo esc_attr((string) $user->first_name); ?>" data-last-name="<?php echo esc_attr((string) $user->last_name); ?>" data-display-name="<?php echo esc_attr((string) $user->display_name); ?>" data-email="<?php echo esc_attr((string) $user->user_email); ?>" data-role="<?php echo esc_attr($user_role); ?>" data-created="<?php echo esc_attr($user_created); ?>" data-search="<?php echo esc_attr($search_index); ?>">
+        <tr class="rkx-user-row" data-user-id="<?php echo esc_attr((string) $user->ID); ?>" data-user-login="<?php echo esc_attr((string) $user->user_login); ?>" data-first-name="<?php echo esc_attr((string) $user->first_name); ?>" data-last-name="<?php echo esc_attr((string) $user->last_name); ?>" data-display-name="<?php echo esc_attr((string) $user->display_name); ?>" data-email="<?php echo esc_attr((string) $user->user_email); ?>" data-role="<?php echo esc_attr($user_role); ?>" data-created="<?php echo esc_attr($user_created); ?>" data-village-id="<?php echo esc_attr((string) $assigned_village_id); ?>" data-village-label="<?php echo esc_attr($assigned_village_label); ?>" data-search="<?php echo esc_attr($search_index); ?>">
           <td><input type="checkbox" class="rk-user-bulk-check" name="user_ids[]" value="<?php echo esc_attr((string) $user->ID); ?>" aria-label="Select <?php echo esc_attr((string) $user->display_name); ?>"></td>
           <td>
             <strong><?php echo esc_html((string) $user->display_name); ?></strong><br>
@@ -220,6 +230,15 @@ ravenkey_render_staff_workspace_start('staff-manage-users', 'Manage Users', 'Cre
         <?php foreach ($assignable_roles as $slug => $label): ?>
         <option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($label); ?></option>
         <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="field">
+        <label class="rk-staff-label">Assigned village</label>
+        <select class="rk-select" id="rk-edit-assigned-village" name="assigned_village_id">
+          <option value="">No village assignment</option>
+          <?php foreach ($villages as $village_option): ?>
+          <option value="<?php echo esc_attr((string) $village_option->ID); ?>"><?php echo esc_html((string) $village_option->post_title); ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
       <div class="field">
@@ -345,6 +364,15 @@ ravenkey_render_staff_workspace_start('staff-manage-users', 'Manage Users', 'Cre
           </select>
         </div>
         <div class="field">
+          <label for="rk-create-assigned-village">Assigned village</label>
+          <select id="rk-create-assigned-village" class="rk-select" name="assigned_village_id">
+            <option value="">No village assignment</option>
+            <?php foreach ($villages as $village_option): ?>
+            <option value="<?php echo esc_attr((string) $village_option->ID); ?>"><?php echo esc_html((string) $village_option->post_title); ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="field">
           <label for="rk-create-password">Password</label>
           <input id="rk-create-password" name="password" type="password" minlength="10" autocomplete="new-password">
         </div>
@@ -430,9 +458,10 @@ ravenkey_render_staff_workspace_end();
     lastName: document.getElementById('rk-edit-last-name'),
     displayName: document.getElementById('rk-edit-display-name'),
     email: document.getElementById('rk-edit-email'),
-    role: document.getElementById('rk-edit-role')
+    role: document.getElementById('rk-edit-role'),
+    village: document.getElementById('rk-edit-assigned-village')
   };
-  if (!fields.userId || !fields.firstName || !fields.lastName || !fields.displayName || !fields.email || !fields.role || !submit || !editor) return;
+  if (!fields.userId || !fields.firstName || !fields.lastName || !fields.displayName || !fields.email || !fields.role || !fields.village || !submit || !editor) return;
 
   function rowSortValue(row, key){
     if (key === 'email') return String(row.getAttribute('data-email') || '').toLowerCase();
@@ -549,6 +578,7 @@ ravenkey_render_staff_workspace_end();
     fields.displayName.value = '';
     fields.email.value = '';
     fields.role.value = '';
+    fields.village.value = '';
     submit.disabled = true;
     if (hint) hint.textContent = 'Select a user from the table above to edit.';
     editor.classList.add('is-collapsed');
@@ -564,6 +594,7 @@ ravenkey_render_staff_workspace_end();
     fields.displayName.value = row.getAttribute('data-display-name') || '';
     fields.email.value = row.getAttribute('data-email') || '';
     fields.role.value = row.getAttribute('data-role') || '';
+    fields.village.value = row.getAttribute('data-village-id') || '';
     submit.disabled = !fields.userId.value;
     editor.classList.remove('is-collapsed');
     editor.setAttribute('aria-expanded', 'true');

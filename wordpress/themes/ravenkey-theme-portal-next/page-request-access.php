@@ -63,6 +63,10 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
                 <label for="organization">Organization (optional)</label>
                 <input type="text" id="organization" name="organization" value="<?php echo esc_attr($values['organization'] ?? ''); ?>">
               </div>
+              <div class="field">
+                <label for="village_name">Village / community</label>
+                <input type="text" id="village_name" name="village_name" value="<?php echo esc_attr($values['village_name'] ?? ''); ?>" placeholder="Required for village workspace requests">
+              </div>
               <div class="field field-full">
                 <label for="requested_role">Requested access <span aria-hidden="true">*</span></label>
                 <select id="requested_role" name="requested_role" required>
@@ -104,6 +108,7 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
             <ul class="list">
               <li>Requests are reviewed by RavenKey staff.</li>
               <li>Approved requests provision the portal account and archive access.</li>
+              <li>Village workspace requests are scoped to one village only.</li>
               <li>You will receive an email when access is processed.</li>
             </ul>
           </div>

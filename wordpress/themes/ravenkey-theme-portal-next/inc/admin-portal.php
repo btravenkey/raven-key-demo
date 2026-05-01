@@ -12,6 +12,9 @@ function ravenkey_portal_dashboard_url(): string {
         if (function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console()) {
             return home_url('/staff-admin/');
         }
+        if (function_exists('ravenkey_is_village_editor_user') && ravenkey_is_village_editor_user()) {
+            return function_exists('ravenkey_village_workspace_url') ? ravenkey_village_workspace_url() : home_url('/village-workspace/');
+        }
         return home_url('/my-submissions/');
     }
     return home_url('/');
@@ -282,6 +285,10 @@ function ravenkey_admin_portal_login_redirect(string $redirect_to, string $reque
     $requested = trim($requested_redirect_to);
     if ($requested !== '' && !str_starts_with($requested, admin_url())) {
         return $redirect_to;
+    }
+
+    if (function_exists('ravenkey_is_village_editor_user') && ravenkey_is_village_editor_user($user)) {
+        return function_exists('ravenkey_village_workspace_url') ? ravenkey_village_workspace_url() : home_url('/village-workspace/');
     }
 
     return home_url('/my-submissions/');

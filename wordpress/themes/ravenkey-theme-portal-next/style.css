@@ -6970,6 +6970,20 @@ body{
   background:transparent !important;
 }
 
+.site-footer .rkx-footer-marquee h2{
+  font-family:var(--rkx-font-display) !important;
+  font-size:clamp(1.72rem, 2.45vw, 2.4rem) !important;
+  line-height:1.06 !important;
+  letter-spacing:0 !important;
+  font-weight:700 !important;
+  max-width:22ch !important;
+}
+
+.site-footer .rkx-footer-marquee .rkx-page-copy{
+  font-size:clamp(1rem, 1.08vw, 1.08rem) !important;
+  line-height:1.58 !important;
+}
+
 .rkx-footer-link-button{
   appearance:none;
   border:0;

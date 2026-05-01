@@ -708,6 +708,7 @@ function ravenkey_staff_assignable_roles(): array {
         'ravenkey_submitter' => 'Submitter',
         'ravenkey_archivist' => 'Archivist',
         'editor' => 'Editor',
+        function_exists('ravenkey_village_editor_role') ? ravenkey_village_editor_role() : 'ravenkey_village_editor' => 'Village Workspace Manager',
     ];
     if (current_user_can('manage_options')) {
         $roles['administrator'] = 'Administrator';
@@ -760,6 +761,7 @@ function ravenkey_staff_handle_user_create(): void {
     $password = (string) ($_POST['password'] ?? '');
     $password_confirm = (string) ($_POST['password_confirm'] ?? '');
     $send_reset = !empty($_POST['send_reset_email']);
+    $assigned_village_id = (int) ($_POST['assigned_village_id'] ?? 0);
 
     $allowed_roles = array_keys(ravenkey_staff_assignable_roles());
     if ($username === '' || $email === '') {
@@ -812,6 +814,9 @@ function ravenkey_staff_handle_user_create(): void {
         $update_args['display_name'] = trim($first_name . ' ' . $last_name);
     }
     wp_update_user($update_args);
+    if (function_exists('ravenkey_set_village_editor_assigned_post_id')) {
+        ravenkey_set_village_editor_assigned_post_id((int) $user_id, $role === (function_exists('ravenkey_village_editor_role') ? ravenkey_village_editor_role() : 'ravenkey_village_editor') ? $assigned_village_id : 0);
+    }
 
     if ($send_reset) {
         retrieve_password($username);
@@ -845,6 +850,7 @@ function ravenkey_staff_handle_user_details_update(): void {
     $password = (string) ($_POST['password'] ?? '');
     $password_confirm = (string) ($_POST['password_confirm'] ?? '');
     $send_reset = !empty($_POST['send_reset_email']);
+    $assigned_village_id = (int) ($_POST['assigned_village_id'] ?? 0);
 
     $allowed_roles = array_keys(ravenkey_staff_assignable_roles());
     if ($email === '' || !is_email($email)) {
@@ -883,6 +889,9 @@ function ravenkey_staff_handle_user_details_update(): void {
     $updated = wp_update_user($update_args);
     if (is_wp_error($updated)) {
         ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Could not update user: ' . $updated->get_error_message());
+    }
+    if (function_exists('ravenkey_set_village_editor_assigned_post_id')) {
+        ravenkey_set_village_editor_assigned_post_id($user_id, $role === (function_exists('ravenkey_village_editor_role') ? ravenkey_village_editor_role() : 'ravenkey_village_editor') ? $assigned_village_id : 0);
     }
 
     if ($send_reset) {

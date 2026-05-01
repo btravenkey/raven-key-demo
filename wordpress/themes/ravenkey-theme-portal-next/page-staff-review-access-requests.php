@@ -115,6 +115,7 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
             $email = (string) get_post_meta($request_id, $meta['email'] ?? '', true);
             $phone = (string) get_post_meta($request_id, $meta['phone'] ?? '', true);
             $organization = (string) get_post_meta($request_id, $meta['organization'] ?? '', true);
+            $village_name = (string) get_post_meta($request_id, $meta['village_name'] ?? '', true);
             $requested_role = (string) get_post_meta($request_id, $meta['requested_role'] ?? '', true);
             $login_method = (string) get_post_meta($request_id, $meta['login_method'] ?? '', true);
             $reason = (string) get_post_meta($request_id, $meta['reason'] ?? '', true);
@@ -126,9 +127,9 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
             $role_label = (string) ($roles[$requested_role] ?? $requested_role);
             $login_label = (string) ($login_methods[$login_method] ?? $login_method);
             $created = get_the_date('Y-m-d', $request_id);
-            $search_index = strtolower(trim(implode(' ', [$display_name, $email, $phone, $organization, $role_label, $login_label, $reason, $status_label])));
+            $search_index = strtolower(trim(implode(' ', [$display_name, $email, $phone, $organization, $village_name, $role_label, $login_label, $reason, $status_label])));
           ?>
-          <tr class="rkx-access-row" data-request-id="<?php echo esc_attr((string) $request_id); ?>" data-name="<?php echo esc_attr($display_name); ?>" data-email="<?php echo esc_attr($email); ?>" data-phone="<?php echo esc_attr($phone); ?>" data-organization="<?php echo esc_attr($organization); ?>" data-role="<?php echo esc_attr($requested_role); ?>" data-role-label="<?php echo esc_attr($role_label); ?>" data-login-method="<?php echo esc_attr($login_method); ?>" data-login-label="<?php echo esc_attr($login_label); ?>" data-status="<?php echo esc_attr($status_slug); ?>" data-status-label="<?php echo esc_attr($status_label); ?>" data-created="<?php echo esc_attr($created); ?>" data-reason="<?php echo esc_attr($reason); ?>" data-review-notes="<?php echo esc_attr($review_notes); ?>" data-provision-status="<?php echo esc_attr($provision_status); ?>" data-search="<?php echo esc_attr($search_index); ?>">
+          <tr class="rkx-access-row" data-request-id="<?php echo esc_attr((string) $request_id); ?>" data-name="<?php echo esc_attr($display_name); ?>" data-email="<?php echo esc_attr($email); ?>" data-phone="<?php echo esc_attr($phone); ?>" data-organization="<?php echo esc_attr($organization); ?>" data-village-name="<?php echo esc_attr($village_name); ?>" data-role="<?php echo esc_attr($requested_role); ?>" data-role-label="<?php echo esc_attr($role_label); ?>" data-login-method="<?php echo esc_attr($login_method); ?>" data-login-label="<?php echo esc_attr($login_label); ?>" data-status="<?php echo esc_attr($status_slug); ?>" data-status-label="<?php echo esc_attr($status_label); ?>" data-created="<?php echo esc_attr($created); ?>" data-reason="<?php echo esc_attr($reason); ?>" data-review-notes="<?php echo esc_attr($review_notes); ?>" data-provision-status="<?php echo esc_attr($provision_status); ?>" data-search="<?php echo esc_attr($search_index); ?>">
             <td><strong><?php echo esc_html($created); ?></strong><br><span class="small">ID <?php echo esc_html((string) $request_id); ?></span></td>
             <td>
               <strong><?php echo esc_html($display_name); ?></strong><br>
@@ -186,6 +187,7 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
         <p class="rkx-page-copy" id="rk-access-review-email"></p>
         <div class="rkx-record-meta-grid">
           <div class="rkx-record-meta-pill"><span>Organization</span><strong id="rk-access-review-org">-</strong></div>
+          <div class="rkx-record-meta-pill"><span>Village</span><strong id="rk-access-review-village">-</strong></div>
           <div class="rkx-record-meta-pill"><span>Phone</span><strong id="rk-access-review-phone">-</strong></div>
           <div class="rkx-record-meta-pill"><span>Requested Access</span><strong id="rk-access-review-role">-</strong></div>
           <div class="rkx-record-meta-pill"><span>Login</span><strong id="rk-access-review-login">-</strong></div>
@@ -244,6 +246,7 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
     name: document.getElementById('rk-access-review-name'),
     email: document.getElementById('rk-access-review-email'),
     org: document.getElementById('rk-access-review-org'),
+    village: document.getElementById('rk-access-review-village'),
     phone: document.getElementById('rk-access-review-phone'),
     role: document.getElementById('rk-access-review-role'),
     login: document.getElementById('rk-access-review-login'),
@@ -315,6 +318,7 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
     if (fields.name) fields.name.textContent = text(row.getAttribute('data-name'), 'Unnamed request');
     if (fields.email) fields.email.textContent = text(row.getAttribute('data-email'), '');
     if (fields.org) fields.org.textContent = text(row.getAttribute('data-organization'), 'Not provided');
+    if (fields.village) fields.village.textContent = text(row.getAttribute('data-village-name'), 'Not provided');
     if (fields.phone) fields.phone.textContent = text(row.getAttribute('data-phone'), 'Not provided');
     if (fields.role) fields.role.textContent = text(row.getAttribute('data-role-label'), 'Portal access');
     if (fields.login) fields.login.textContent = text(row.getAttribute('data-login-label'), 'Portal');
