@@ -121,6 +121,79 @@ function ravenkey_assets() {
 }
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
+function ravenkey_is_advanced_admin(): bool {
+    return current_user_can('manage_options');
+}
+
+function ravenkey_managed_link_catalog(): array {
+    return [
+        'home' => ['label' => 'Homepage', 'path' => '/'],
+        'archive_gateway' => ['label' => 'Archive Gateway', 'path' => '/archive/'],
+        'archive_records' => ['label' => 'Archive Records', 'path' => '/archive-items/'],
+        'archive_collections' => ['label' => 'Archive Collections', 'path' => '/archive-item-sets/'],
+        'villages' => ['label' => 'Village Directory', 'path' => '/villages/'],
+        'submit' => ['label' => 'Submit Idea', 'path' => '/submit/'],
+        'request_access' => ['label' => 'Request Access', 'path' => '/request-access/'],
+        'about' => ['label' => 'About', 'path' => '/about/'],
+        'contact' => ['label' => 'Contact', 'path' => '/contact/'],
+    ];
+}
+
+function ravenkey_managed_links_default_map(): array {
+    $map = [];
+    foreach (ravenkey_managed_link_catalog() as $key => $config) {
+        $map[$key] = (string) $config['path'];
+    }
+    return $map;
+}
+
+function ravenkey_sanitize_managed_link_path(string $path): string {
+    $path = trim($path);
+    if ($path === '') {
+        return '';
+    }
+    if (!str_starts_with($path, '/')) {
+        $parsed = wp_parse_url($path);
+        if (!is_array($parsed) || !isset($parsed['path'])) {
+            return '';
+        }
+        $path = (string) $parsed['path'];
+    }
+    if (!str_starts_with($path, '/')) {
+        $path = '/' . ltrim($path, '/');
+    }
+    if (!str_ends_with($path, '/')) {
+        $path .= '/';
+    }
+    if (str_contains($path, '/wp-admin') || str_contains($path, '/wp-login.php')) {
+        return '';
+    }
+    return $path;
+}
+
+function ravenkey_get_managed_public_links(): array {
+    $defaults = ravenkey_managed_links_default_map();
+    $stored = get_option('ravenkey_managed_public_links', []);
+    if (!is_array($stored)) {
+        return $defaults;
+    }
+    $final = $defaults;
+    foreach ($defaults as $key => $default_path) {
+        $candidate = isset($stored[$key]) ? ravenkey_sanitize_managed_link_path((string) $stored[$key]) : '';
+        if ($candidate !== '') {
+            $final[$key] = $candidate;
+        }
+    }
+    return $final;
+}
+
+function ravenkey_managed_public_url(string $key): string {
+    $links = ravenkey_get_managed_public_links();
+    $catalog = ravenkey_managed_link_catalog();
+    $path = $links[$key] ?? ($catalog[$key]['path'] ?? '/');
+    return home_url((string) $path);
+}
+
 function ravenkey_logo_url() {
     return get_template_directory_uri() . '/assets/ravenkey-logo-raven-perch-digital-archive-transparent-cropped.png';
 }

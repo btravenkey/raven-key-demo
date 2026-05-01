@@ -602,6 +602,36 @@ function ravenkey_staff_handle_submission_bulk_update(): void {
 }
 add_action('admin_post_rk_staff_submission_bulk_update', 'ravenkey_staff_handle_submission_bulk_update');
 
+function ravenkey_staff_handle_managed_links_save(): void {
+    if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Staff access required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_managed_links_nonce'] ?? ''), 'rk_staff_managed_links_save')) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Security check failed.');
+    }
+    if (!function_exists('ravenkey_managed_link_catalog') || !function_exists('ravenkey_sanitize_managed_link_path')) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Managed link settings are unavailable.');
+    }
+
+    $catalog = ravenkey_managed_link_catalog();
+    $existing = function_exists('ravenkey_get_managed_public_links') ? ravenkey_get_managed_public_links() : [];
+    $next = [];
+
+    foreach ($catalog as $key => $config) {
+        $raw = (string) ($_POST['managed_links'][$key] ?? '');
+        $sanitized = ravenkey_sanitize_managed_link_path($raw);
+        $default_path = (string) ($config['path'] ?? '/');
+        if ($sanitized === '') {
+            $sanitized = (string) ($existing[$key] ?? $default_path);
+        }
+        $next[$key] = $sanitized;
+    }
+
+    update_option('ravenkey_managed_public_links', $next, false);
+    ravenkey_staff_redirect_with_message('/staff-settings/', 'success', 'Public link destinations updated.');
+}
+add_action('admin_post_rk_staff_managed_links_save', 'ravenkey_staff_handle_managed_links_save');
+
 function ravenkey_staff_handle_access_request_update(): void {
     $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? home_url('/staff-review-access-requests/')));
     if ($redirect_to === '' || strpos($redirect_to, home_url('/')) !== 0) {

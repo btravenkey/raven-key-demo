@@ -1,5 +1,13 @@
 <?php
 get_header();
+$rkx_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rkx_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rkx_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rkx_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
+$rkx_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+$rkx_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+$rkx_link_about = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('about') : home_url('/about/');
+$rkx_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
 $rkx_gallery = [
   ['image' => get_template_directory_uri() . '/assets/marquee/nulato-nara-23942227.jpg', 'alt' => 'Nulato, Alaska village view, historic archive photograph'],
   ['image' => get_template_directory_uri() . '/assets/marquee/nulato-nara-23942229.jpg', 'alt' => 'Nulato, Alaska community scene, historic archive photograph'],
@@ -20,16 +28,16 @@ $rkx_gallery = [
       <h1>Industrial-grade cultural archive design, built for living village memory.</h1>
       <p class="rkx-v3-lead">A modern public reading layer that keeps village context in view while linking directly to live records, collections, and contribution pathways.</p>
       <div class="rkx-v3-actions">
-        <a class="rkx-v3-btn rkx-v3-btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Open Archive Gateway</a>
-        <a class="rkx-v3-btn rkx-v3-btn-ghost" href="<?php echo esc_url(home_url('/villages/')); ?>">Explore Villages</a>
+        <a class="rkx-v3-btn rkx-v3-btn-primary" href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Open Archive Gateway</a>
+        <a class="rkx-v3-btn rkx-v3-btn-ghost" href="<?php echo esc_url($rkx_link_villages); ?>">Explore Villages</a>
       </div>
     </div>
     <div class="rkx-v3-hero-panel" data-rkx-shape-target>
       <h2>Operational Lanes</h2>
-      <a href="<?php echo esc_url(home_url('/archive-items/')); ?>"><strong>Records</strong><span>Browse public records and metadata.</span></a>
-      <a href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>"><strong>Collections</strong><span>Navigate curated cultural groupings.</span></a>
-      <a href="<?php echo esc_url(home_url('/submit/')); ?>"><strong>Submit Idea</strong><span>Contribute stories and material for review.</span></a>
-      <a href="<?php echo esc_url(home_url('/request-access/')); ?>"><strong>Request Access</strong><span>Apply for contributor and staff workflows.</span></a>
+      <a href="<?php echo esc_url($rkx_link_archive_records); ?>"><strong>Records</strong><span>Browse public records and metadata.</span></a>
+      <a href="<?php echo esc_url($rkx_link_archive_collections); ?>"><strong>Collections</strong><span>Navigate curated cultural groupings.</span></a>
+      <a href="<?php echo esc_url($rkx_link_submit); ?>"><strong>Submit Idea</strong><span>Contribute stories and material for review.</span></a>
+      <a href="<?php echo esc_url($rkx_link_request_access); ?>"><strong>Request Access</strong><span>Apply for contributor and staff workflows.</span></a>
     </div>
   </section>
 
@@ -52,19 +60,19 @@ $rkx_gallery = [
       <p class="rkx-v3-kicker">Archive Flow</p>
       <h3>From place-based narrative to record-level evidence.</h3>
       <p>Portal routes are designed so community context appears first, and detailed metadata appears exactly when needed.</p>
-      <a href="<?php echo esc_url(home_url('/about/')); ?>">Read platform direction</a>
+      <a href="<?php echo esc_url($rkx_link_about); ?>">Read platform direction</a>
     </article>
     <article class="rkx-v3-card" data-rkx-shape-target>
       <p class="rkx-v3-kicker">Live Data</p>
       <h3>Powered by the active archive, not static copies.</h3>
       <p>Search, records, and collection detail pages pull current archive data through RavenKey portal services.</p>
-      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Enter live archive</a>
+      <a href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Enter live archive</a>
     </article>
     <article class="rkx-v3-card" data-rkx-shape-target>
       <p class="rkx-v3-kicker">Stewardship</p>
       <h3>Public access and staff review, inside one connected system.</h3>
       <p>Submission and access workflows support long-term care, publication review, and accountable collaboration.</p>
-      <a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact RavenKey</a>
+      <a href="<?php echo esc_url($rkx_link_contact); ?>">Contact RavenKey</a>
     </article>
   </section>
 </main>

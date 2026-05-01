@@ -28,13 +28,23 @@ $portal_links = [
     ['label' => 'Public Homepage', 'url' => home_url('/')],
 ];
 
+$managed_catalog = function_exists('ravenkey_managed_link_catalog') ? ravenkey_managed_link_catalog() : [];
+$managed_links = function_exists('ravenkey_get_managed_public_links') ? ravenkey_get_managed_public_links() : [];
+$managed_suggestions = [];
+foreach ($managed_catalog as $managed_key => $managed_config) {
+    $managed_suggestions[] = (string) ($managed_config['path'] ?? '/');
+}
+$managed_suggestions = array_values(array_unique(array_filter($managed_suggestions)));
+$is_advanced_admin = function_exists('ravenkey_is_advanced_admin') && ravenkey_is_advanced_admin();
+$omeka_base = rtrim((string) get_option('ravenkey_omeka_url', ''), '/');
+
 $archive_links = [
-    ['label' => 'Archive Gateway', 'url' => home_url('/archive/')],
-    ['label' => 'Archive Records', 'url' => home_url('/archive-items/')],
-    ['label' => 'Archive Collections', 'url' => home_url('/archive-item-sets/')],
-    ['label' => 'Village Directory', 'url' => home_url('/villages/')],
-    ['label' => 'Submit Idea', 'url' => home_url('/submit/')],
-    ['label' => 'Request Access', 'url' => home_url('/request-access/')],
+    ['label' => 'Archive Gateway', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/')],
+    ['label' => 'Archive Records', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/')],
+    ['label' => 'Archive Collections', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/')],
+    ['label' => 'Village Directory', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/')],
+    ['label' => 'Submit Idea', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/')],
+    ['label' => 'Request Access', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/')],
 ];
 
 ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure platform, archive, and access controls from one place.', [
@@ -108,6 +118,44 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
     </div>
   </article>
+  <article class="rkx-staff-panel">
+    <p class="rkx-kicker">Managed Links</p>
+    <h3>Public route destinations</h3>
+    <p class="rkx-page-copy">Use internal paths only. Direct links to WordPress admin and external Omeka hosts are blocked for standard staff workflows.</p>
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form">
+      <input type="hidden" name="action" value="rk_staff_managed_links_save">
+      <?php wp_nonce_field('rk_staff_managed_links_save', 'rk_staff_managed_links_nonce'); ?>
+      <datalist id="rk-managed-link-suggestions">
+        <?php foreach ($managed_suggestions as $suggestion): ?>
+        <option value="<?php echo esc_attr($suggestion); ?>"></option>
+        <?php endforeach; ?>
+      </datalist>
+      <div class="form-grid">
+        <?php foreach ($managed_catalog as $managed_key => $managed_config): ?>
+        <div class="field">
+          <label for="rk-managed-link-<?php echo esc_attr($managed_key); ?>"><?php echo esc_html((string) ($managed_config['label'] ?? $managed_key)); ?></label>
+          <input id="rk-managed-link-<?php echo esc_attr($managed_key); ?>" name="managed_links[<?php echo esc_attr($managed_key); ?>]" type="text" list="rk-managed-link-suggestions" value="<?php echo esc_attr((string) ($managed_links[$managed_key] ?? $managed_config['path'] ?? '/')); ?>" pattern="^\/.*" required>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <div class="cta-row">
+        <button type="submit" class="btn btn-primary">Save Managed Links</button>
+      </div>
+    </form>
+  </article>
+  <?php if ($is_advanced_admin): ?>
+  <article class="rkx-staff-panel">
+    <p class="rkx-kicker">Advanced Admin</p>
+    <h3>Restricted destinations</h3>
+    <p class="rkx-page-copy">These routes are hidden from standard staff and should only be used for platform maintenance.</p>
+    <div class="rkx-link-row">
+      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url()); ?>" target="_blank" rel="noopener noreferrer">WordPress Admin</a>
+      <?php if ($omeka_base !== ''): ?>
+      <a class="btn btn-ghost" href="<?php echo esc_url($omeka_base); ?>" target="_blank" rel="noopener noreferrer">Omeka Admin/Base</a>
+      <?php endif; ?>
+    </div>
+  </article>
+  <?php endif; ?>
 </div>
 <?php
 ravenkey_render_staff_workspace_end();

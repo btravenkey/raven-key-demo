@@ -25,11 +25,18 @@ $rk_dashboard_url = function_exists('ravenkey_portal_dashboard_url') ? ravenkey_
 $rk_guest_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_guest') : [];
 $rk_member_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_member') : [];
 $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_staff') : [];
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rk_link_about = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('about') : home_url('/about/');
+$rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
 $rkx_explore_links = [
-    ['title' => 'Archive Home', 'url' => home_url('/archive/'), 'meta' => 'Live archive gateway'],
-    ['title' => 'Archive Records', 'url' => home_url('/archive-items/'), 'meta' => 'Browse published archive records'],
-    ['title' => 'Archive Collections', 'url' => home_url('/archive-item-sets/'), 'meta' => 'View curated archive collections'],
-    ['title' => 'Archive Search', 'url' => home_url('/archive/?search='), 'meta' => 'Search records, collections, and metadata'],
+    ['title' => 'Archive Home', 'url' => $rk_link_archive_gateway, 'meta' => 'Live archive gateway'],
+    ['title' => 'Archive Records', 'url' => $rk_link_archive_records, 'meta' => 'Browse published archive records'],
+    ['title' => 'Archive Collections', 'url' => $rk_link_archive_collections, 'meta' => 'View curated archive collections'],
+    ['title' => 'Archive Search', 'url' => add_query_arg('search', '', $rk_link_archive_gateway), 'meta' => 'Search records, collections, and metadata'],
 ];
 ?>
 <div class="rkx-site-chrome">
@@ -76,9 +83,9 @@ $rkx_explore_links = [
                   </div>
                 </div>
               </details>
-              <a class="rkx-mega-nav-summary" href="<?php echo esc_url(home_url('/about/')); ?>">About</a>
-              <a class="rkx-mega-nav-summary" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a>
-              <a class="rkx-mega-nav-summary" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit Idea</a>
+              <a class="rkx-mega-nav-summary" href="<?php echo esc_url($rk_link_about); ?>">About</a>
+              <a class="rkx-mega-nav-summary" href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
+              <a class="rkx-mega-nav-summary" href="<?php echo esc_url($rk_link_submit); ?>">Submit Idea</a>
             </div>
             <nav class="site-nav" aria-label="Primary navigation">
               <?php
@@ -106,7 +113,7 @@ $rkx_explore_links = [
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
-                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
                 <?php endif; ?>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
                   <?php foreach ($rk_member_links as $rk_link): ?>
@@ -119,7 +126,7 @@ $rkx_explore_links = [
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link['url']); ?>"<?php echo $rk_link['target'] === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($rk_link['title']); ?></a>
                   <?php endforeach; ?>
                   <?php if (empty($rk_guest_links)): ?>
-                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
                   <?php endif; ?>
                 <?php endif; ?>
               </div>
@@ -152,7 +159,7 @@ $rkx_explore_links = [
       <button class="btn btn-primary" type="submit">Login</button>
     </form>
     <div class="rkx-link-row" style="margin-top:16px;">
-      <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Account Access</a>
+      <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Account Access</a>
       <?php if (get_option('users_can_register')): ?>
       <a href="<?php echo esc_url(wp_registration_url()); ?>">Create a Portal Account</a>
       <?php endif; ?>
