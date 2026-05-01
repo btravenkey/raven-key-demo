@@ -5805,6 +5805,49 @@ body{
   color: var(--rkx-ink-soft);
 }
 
+.rkx-staff-layout .rkx-settings-shell .rkx-staff-panel,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure[open],
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-summary,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-body,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-nav a,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-link,
+.rkx-staff-layout .rkx-settings-shell .btn-ghost,
+.rkx-staff-layout .rkx-settings-shell .btn-primary,
+.rkx-staff-layout .rkx-settings-shell input[type="text"],
+.rkx-staff-layout .rkx-settings-shell input[type="email"],
+.rkx-staff-layout .rkx-settings-shell input[type="password"],
+.rkx-staff-layout .rkx-settings-shell input[type="search"],
+.rkx-staff-layout .rkx-settings-shell input[type="url"],
+.rkx-staff-layout .rkx-settings-shell input[type="number"],
+.rkx-staff-layout .rkx-settings-shell input[type="date"],
+.rkx-staff-layout .rkx-settings-shell select,
+.rkx-staff-layout .rkx-settings-shell textarea{
+  background: rgba(247, 251, 255, 0.99) !important;
+  border-color: rgba(34, 85, 138, 0.2) !important;
+}
+
+.rkx-staff-layout .rkx-settings-shell .rkx-staff-panel::before,
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure::before{
+  background: linear-gradient(160deg, rgba(255,255,255,.8), transparent 42%) !important;
+  opacity: 0.28 !important;
+}
+
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-arrow{
+  background: rgba(247, 251, 255, 0.98) !important;
+  border-color: rgba(34, 85, 138, 0.2) !important;
+}
+
+.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-arrow::before{
+  border-right-color: var(--rkx-accent-strong) !important;
+  border-bottom-color: var(--rkx-accent-strong) !important;
+}
+
+.rkx-staff-layout .rkx-settings-shell option{
+  background: #f7fbff;
+  color: var(--rkx-ink);
+}
+
 .rkx-staff-shell-v3 .rkx-staff-panel,
 .rkx-staff-shell-v3 .rk-staff-shell,
 .rkx-staff-shell-v3 .rk-staff-card{
