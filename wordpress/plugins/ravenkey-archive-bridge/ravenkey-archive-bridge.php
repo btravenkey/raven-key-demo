@@ -497,6 +497,12 @@ final class Ravenkey_Archive_Bridge {
         ]);
 
         register_rest_route('ravenkey/v1', '/village/archive-items', [
+            'methods' => 'GET',
+            'callback' => [$this, 'handle_village_archive_items_list'],
+            'permission_callback' => [$this, 'verify_village_archive_permission'],
+        ]);
+
+        register_rest_route('ravenkey/v1', '/village/archive-items', [
             'methods' => 'POST',
             'callback' => [$this, 'handle_village_archive_items_create'],
             'permission_callback' => [$this, 'verify_village_archive_permission'],
@@ -795,6 +801,68 @@ final class Ravenkey_Archive_Bridge {
         }, $filtered);
 
         return rest_ensure_response(['item_sets' => $normalized]);
+    }
+
+    public function handle_village_archive_items_list(WP_REST_Request $request) {
+        $context = $this->get_village_workspace_context();
+        if ($context === []) {
+            return new WP_Error('rab_village_workspace_unassigned', 'No village is assigned to this account.', ['status' => 403]);
+        }
+
+        $options = $this->get_options();
+        $lookupCredentials = $this->require_staff_lookup_credentials($options);
+        if (is_wp_error($lookupCredentials)) {
+            return $lookupCredentials;
+        }
+
+        $items = $this->request_with_credentials(
+            'items',
+            [
+                'per_page' => 200,
+                'sort_by' => 'created',
+                'sort_order' => 'desc',
+            ],
+            $lookupCredentials['identity'],
+            $lookupCredentials['credential'],
+            false
+        );
+        if (is_wp_error($items)) {
+            return $items;
+        }
+
+        $communityTerm = (string) $options['community_property_term'];
+        $villageKeyTerm = (string) $options['village_key_property_term'];
+        $normalizedCommunity = (string) ($context['community'] ?? '');
+        $normalizedVillageKey = (string) ($context['key'] ?? '');
+        $filtered = array_values(array_filter($items, function (array $item) use ($communityTerm, $villageKeyTerm, $normalizedCommunity, $normalizedVillageKey): bool {
+            if ($normalizedCommunity !== '') {
+                $itemCommunity = $this->extract_value($item, $communityTerm);
+                if ($itemCommunity !== $normalizedCommunity) {
+                    return false;
+                }
+            }
+            if ($normalizedVillageKey !== '') {
+                $itemVillageKey = $this->extract_value($item, $villageKeyTerm);
+                if ($itemVillageKey !== '' && $itemVillageKey !== $normalizedVillageKey) {
+                    return false;
+                }
+            }
+            return true;
+        }));
+
+        $normalized = array_map(function (array $item): array {
+            return [
+                'id' => (int) ($item['o:id'] ?? 0),
+                'title' => (string) ($item['o:title'] ?? 'Untitled'),
+                'community' => $this->extract_value($item, $this->get_options()['community_property_term']),
+                'type' => $this->extract_value($item, 'dcterms:type'),
+                'date' => $this->extract_value($item, 'dcterms:date'),
+                'is_public' => !empty($item['o:is_public']),
+                'portal_url' => $this->get_resource_url($item),
+            ];
+        }, $filtered);
+
+        return rest_ensure_response(['items' => $normalized]);
     }
 
     public function handle_village_archive_item_sets_create(WP_REST_Request $request) {

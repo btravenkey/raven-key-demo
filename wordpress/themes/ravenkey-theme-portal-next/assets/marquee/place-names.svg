@@ -5,7 +5,7 @@ included in the LICENSE file at the root of this repository.
 Author: RavenKey Engineering Team
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
-  <title id="title">Place names placeholder</title>
+  <title id="title">Place names scene</title>
   <desc id="desc">A stylized topographic map with route lines and place markers.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">

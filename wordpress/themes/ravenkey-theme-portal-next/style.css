@@ -812,6 +812,40 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 252, 255, 0.88));
 }
 
+.rkx-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rkx-recent-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rkx-recent-row {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(37, 110, 171, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.rkx-recent-row strong {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.rkx-recent-row .small {
+  margin: 2px 0 0;
+}
+
 .rkx-staff-panel-grid,
 .rk-ops-card-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1569,6 +1603,7 @@ td {
   .rkx-staff-summary-grid,
   .rkx-staff-panel-grid,
   .rk-ops-card-grid,
+  .rkx-recent-grid,
   .rkx-staff-queue-stack {
     grid-template-columns: 1fr;
   }

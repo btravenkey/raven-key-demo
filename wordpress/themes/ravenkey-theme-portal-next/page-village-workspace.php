@@ -165,7 +165,75 @@ $village_key = function_exists('ravenkey_get_village_key') ? ravenkey_get_villag
           <p class="rkx-page-copy" style="margin-top:12px;">This external workspace is limited to your village’s RavenKey page. Sitewide settings, staff review queues, and other village pages are not available from this account.</p>
         </aside>
       </div>
+
+      <section class="rkx-staff-panel">
+        <div class="rk-staff-shell-head">
+          <div>
+            <p class="rkx-kicker">Recent Activity</p>
+            <h2>Latest village submissions</h2>
+            <p class="rkx-page-copy">A quick look at the newest collections and items tied to this village.</p>
+          </div>
+        </div>
+        <div class="rkx-recent-grid">
+          <article class="rk-staff-card">
+            <div class="rk-staff-card-head">
+              <p class="rkx-staff-title" style="font-size:1rem; margin:0;">Recent collections</p>
+              <span class="rk-status-pill">Village scope</span>
+            </div>
+            <div id="rk-village-recent-collections" class="rkx-recent-list">
+              <p class="small">Loading recent collections...</p>
+            </div>
+          </article>
+          <article class="rk-staff-card">
+            <div class="rk-staff-card-head">
+              <p class="rkx-staff-title" style="font-size:1rem; margin:0;">Recent items</p>
+              <span class="rk-status-pill">Village scope</span>
+            </div>
+            <div id="rk-village-recent-items" class="rkx-recent-list">
+              <p class="small">Loading recent items...</p>
+            </div>
+          </article>
+        </div>
+      </section>
     </div>
   </section>
 </main>
+<script>
+(function(){
+  var collectionsEl = document.getElementById('rk-village-recent-collections');
+  var itemsEl = document.getElementById('rk-village-recent-items');
+  if (!collectionsEl || !itemsEl) return;
+  var nonce = <?php echo json_encode(wp_create_nonce('wp_rest')); ?>;
+  var collectionsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/village/archive-item-sets')); ?>;
+  var itemsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/village/archive-items')); ?>;
+  function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
+  function renderList(target, rows, emptyLabel){
+    if (!rows.length) {
+      target.innerHTML = '<p class="small">' + esc(emptyLabel) + '</p>';
+      return;
+    }
+    var html = '';
+    rows.slice(0, 5).forEach(function(row){
+      html += '<div class="rkx-recent-row">';
+      html += '<div>';
+      html += '<strong>' + esc(row.title || 'Untitled') + '</strong>';
+      html += '<p class="small">' + esc(row.community || 'Village scope') + (row.date ? ' | ' + esc(row.date) : '') + (row.type ? ' | ' + esc(row.type) : '') + '</p>';
+      html += '</div>';
+      if (row.portal_url) {
+        html += '<a class="btn btn-ghost" href="' + esc(row.portal_url) + '" target="_blank" rel="noopener noreferrer">View</a>';
+      }
+      html += '</div>';
+    });
+    target.innerHTML = html;
+  }
+  fetch(collectionsEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+    .then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data || {}; return data; }); })
+    .then(function(data){ renderList(collectionsEl, (data && data.item_sets) ? data.item_sets : [], 'No collections yet.'); })
+    .catch(function(){ collectionsEl.innerHTML = '<p class="small">Unable to load recent collections right now.</p>'; });
+  fetch(itemsEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } })
+    .then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data || {}; return data; }); })
+    .then(function(data){ renderList(itemsEl, (data && data.items) ? data.items : [], 'No items yet.'); })
+    .catch(function(){ itemsEl.innerHTML = '<p class="small">Unable to load recent items right now.</p>'; });
+})();
+</script>
 <?php get_footer(); ?>
