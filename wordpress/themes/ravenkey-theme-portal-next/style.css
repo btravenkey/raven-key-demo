@@ -5086,6 +5086,33 @@ body{
   width:100%;
 }
 
+/* Homepage hero CTA lock: match master dark button style, avoid legacy bright blue variants. */
+.rkx-v3-actions-panel .btn.btn-primary{
+  color:#fff !important;
+  border:1px solid rgba(20, 78, 118, 0.34) !important;
+  background:linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93) !important;
+}
+
+.rkx-v3-actions-panel .btn.btn-primary:hover,
+.rkx-v3-actions-panel .btn.btn-primary:focus-visible{
+  color:#fff !important;
+  border-color:rgba(20, 78, 118, 0.42) !important;
+  background:linear-gradient(135deg, #0f3049, #164662 55%, #255f87) !important;
+}
+
+.rkx-v3-actions-panel .btn.btn-ghost{
+  color:#143250 !important;
+  border:1px solid rgba(20, 78, 118, 0.2) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,248,255,.93)) !important;
+}
+
+.rkx-v3-actions-panel .btn.btn-ghost:hover,
+.rkx-v3-actions-panel .btn.btn-ghost:focus-visible{
+  color:#12304c !important;
+  border-color:rgba(20, 78, 118, 0.28) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94)) !important;
+}
+
 .rkx-v3-gallery{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
