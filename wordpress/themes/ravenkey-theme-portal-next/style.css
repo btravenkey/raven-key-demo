@@ -4518,10 +4518,10 @@ button.btn.btn-ghost:hover {
   }
 }
 
-.rkx-staff-layout .rkx-staff-sidebar-card,
-.rkx-staff-layout .rkx-staff-shell-top,
-.rkx-staff-layout .rkx-staff-panel,
-.rkx-staff-layout .rkx-staff-summary-card {
+.rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-sidebar-card,
+.rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-shell-top,
+.rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-panel,
+.rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-summary-card {
   background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(246,251,255,.9)) !important;
   border-color: rgba(34, 85, 138, 0.16) !important;
   color: var(--rkx-theme-ink) !important;
@@ -5539,6 +5539,48 @@ body{
   box-shadow:0 10px 20px rgba(20,68,112,.08);
 }
 
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell{
+  background:
+    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.14), transparent 24%),
+    radial-gradient(circle at 100% 0%, rgba(42, 110, 169, 0.12), transparent 28%),
+    linear-gradient(180deg, rgba(247, 251, 255, 0.99), rgba(235, 243, 252, 0.98)) !important;
+  border-color: rgba(34, 85, 138, 0.18) !important;
+  box-shadow: 0 10px 20px rgba(20, 68, 112, 0.08) !important;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-staff-panel,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-disclosure{
+  background: linear-gradient(180deg, rgba(255,255,255,.99), rgba(243,249,255,.96)) !important;
+  border-color: rgba(34,85,138,.16) !important;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-disclosure-summary,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-disclosure-body{
+  background: transparent !important;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-nav a,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-link,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .btn-ghost,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .btn-primary,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="text"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="email"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="password"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="search"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="url"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="number"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell input[type="date"],
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell select,
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell textarea{
+  background: rgba(247, 251, 255, 0.99) !important;
+  border-color: rgba(34, 85, 138, 0.22) !important;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-disclosure-arrow{
+  background: rgba(247, 251, 255, 0.98) !important;
+  border-color: rgba(34, 85, 138, 0.2) !important;
+}
+
 .rkx-staff-shell-v3 .rkx-staff-shell-top{
   padding:14px 16px;
   margin-bottom:12px;
@@ -5744,108 +5786,11 @@ body{
   --rkx-surface-quiet: rgba(241, 248, 255, 0.94);
   --rkx-line: rgba(34, 85, 138, 0.18);
   --rkx-line-strong: rgba(34, 85, 138, 0.28);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.12), transparent 24%),
-    radial-gradient(circle at 100% 0%, rgba(42, 110, 169, 0.1), transparent 28%),
-    linear-gradient(180deg, rgba(247, 251, 255, 0.98), rgba(234, 243, 252, 0.98));
-}
-
-.rkx-settings-shell .rkx-staff-panel,
-.rkx-settings-shell .rkx-settings-disclosure{
-  background: linear-gradient(180deg, rgba(255,255,255,.99), rgba(242,248,255,.95)) !important;
-  border-color: rgba(34,85,138,.16) !important;
-  box-shadow: 0 12px 28px rgba(20,68,112,.08) !important;
-}
-
-.rkx-settings-shell .rkx-settings-disclosure-summary{
-  background: transparent;
-}
-
-.rkx-settings-shell .rkx-settings-disclosure-body{
-  background: transparent;
-}
-
-.rkx-settings-shell .rkx-settings-nav a,
-.rkx-settings-shell .rkx-settings-link{
-  background: rgba(255,255,255,.98);
-  border-color: rgba(34,85,138,.16);
-}
-
-.rkx-settings-shell .rkx-settings-nav a:hover,
-.rkx-settings-shell .rkx-settings-link:hover{
-  background: rgba(248,252,255,.99);
-}
-
-.rkx-settings-shell .btn-ghost{
-  background: rgba(241,248,255,.96) !important;
-  border-color: rgba(34,85,138,.22) !important;
-  color: #244465 !important;
-}
-
-.rkx-settings-shell .btn-primary{
-  background: linear-gradient(135deg, #1e5b86, #2a6ea9 58%, #4f8fbf) !important;
-  color: #f7fbff !important;
-}
-
-.rkx-settings-shell input[type="text"],
-.rkx-settings-shell input[type="email"],
-.rkx-settings-shell input[type="password"],
-.rkx-settings-shell input[type="search"],
-.rkx-settings-shell input[type="url"],
-.rkx-settings-shell input[type="number"],
-.rkx-settings-shell input[type="date"],
-.rkx-settings-shell select,
-.rkx-settings-shell textarea{
-  background: rgba(255,255,255,.99);
-  border-color: rgba(34,85,138,.26);
 }
 
 .rkx-settings-shell .rkx-page-copy,
 .rkx-settings-shell .small{
   color: var(--rkx-ink-soft);
-}
-
-.rkx-staff-layout .rkx-settings-shell .rkx-staff-panel,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure[open],
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-summary,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-body,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-nav a,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-link,
-.rkx-staff-layout .rkx-settings-shell .btn-ghost,
-.rkx-staff-layout .rkx-settings-shell .btn-primary,
-.rkx-staff-layout .rkx-settings-shell input[type="text"],
-.rkx-staff-layout .rkx-settings-shell input[type="email"],
-.rkx-staff-layout .rkx-settings-shell input[type="password"],
-.rkx-staff-layout .rkx-settings-shell input[type="search"],
-.rkx-staff-layout .rkx-settings-shell input[type="url"],
-.rkx-staff-layout .rkx-settings-shell input[type="number"],
-.rkx-staff-layout .rkx-settings-shell input[type="date"],
-.rkx-staff-layout .rkx-settings-shell select,
-.rkx-staff-layout .rkx-settings-shell textarea{
-  background: rgba(247, 251, 255, 0.99) !important;
-  border-color: rgba(34, 85, 138, 0.2) !important;
-}
-
-.rkx-staff-layout .rkx-settings-shell .rkx-staff-panel::before,
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure::before{
-  background: linear-gradient(160deg, rgba(255,255,255,.8), transparent 42%) !important;
-  opacity: 0.28 !important;
-}
-
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-arrow{
-  background: rgba(247, 251, 255, 0.98) !important;
-  border-color: rgba(34, 85, 138, 0.2) !important;
-}
-
-.rkx-staff-layout .rkx-settings-shell .rkx-settings-disclosure-arrow::before{
-  border-right-color: var(--rkx-accent-strong) !important;
-  border-bottom-color: var(--rkx-accent-strong) !important;
-}
-
-.rkx-staff-layout .rkx-settings-shell option{
-  background: #f7fbff;
-  color: var(--rkx-ink);
 }
 
 .rkx-staff-shell-v3 .rkx-staff-panel,
