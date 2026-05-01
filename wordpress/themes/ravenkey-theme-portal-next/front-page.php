@@ -15,7 +15,7 @@ $rkx_gallery = [
 ?>
 <main class="site-shell rkx-v3-home">
   <section class="rkx-v3-hero">
-    <div class="rkx-v3-hero-copy">
+    <div class="rkx-v3-hero-copy" data-rkx-shape-target>
       <p class="rkx-v3-kicker">RavenKey Archive Portal</p>
       <h1>Industrial-grade cultural archive design, built for living village memory.</h1>
       <p class="rkx-v3-lead">A modern public reading layer that keeps village context in view while linking directly to live records, collections, and contribution pathways.</p>
@@ -24,7 +24,7 @@ $rkx_gallery = [
         <a class="rkx-v3-btn rkx-v3-btn-ghost" href="<?php echo esc_url(home_url('/villages/')); ?>">Explore Villages</a>
       </div>
     </div>
-    <div class="rkx-v3-hero-panel">
+    <div class="rkx-v3-hero-panel" data-rkx-shape-target>
       <h2>Operational Lanes</h2>
       <a href="<?php echo esc_url(home_url('/archive-items/')); ?>"><strong>Records</strong><span>Browse public records and metadata.</span></a>
       <a href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>"><strong>Collections</strong><span>Navigate curated cultural groupings.</span></a>
@@ -48,19 +48,19 @@ $rkx_gallery = [
   </section>
 
   <section class="rkx-v3-grid">
-    <article class="rkx-v3-card">
+    <article class="rkx-v3-card" data-rkx-shape-target>
       <p class="rkx-v3-kicker">Archive Flow</p>
       <h3>From place-based narrative to record-level evidence.</h3>
       <p>Portal routes are designed so community context appears first, and detailed metadata appears exactly when needed.</p>
       <a href="<?php echo esc_url(home_url('/about/')); ?>">Read platform direction</a>
     </article>
-    <article class="rkx-v3-card">
+    <article class="rkx-v3-card" data-rkx-shape-target>
       <p class="rkx-v3-kicker">Live Data</p>
       <h3>Powered by the active archive, not static copies.</h3>
       <p>Search, records, and collection detail pages pull current archive data through RavenKey portal services.</p>
       <a href="<?php echo esc_url(home_url('/archive/')); ?>">Enter live archive</a>
     </article>
-    <article class="rkx-v3-card">
+    <article class="rkx-v3-card" data-rkx-shape-target>
       <p class="rkx-v3-kicker">Stewardship</p>
       <h3>Public access and staff review, inside one connected system.</h3>
       <p>Submission and access workflows support long-term care, publication review, and accountable collaboration.</p>
@@ -70,6 +70,16 @@ $rkx_gallery = [
 </main>
 <script>
 (function(){
+  var shapeTargets = Array.prototype.slice.call(document.querySelectorAll('[data-rkx-shape-target]'));
+  if (shapeTargets.length) {
+    var shapeClasses = ['rkx-v3-shape-wave', 'rkx-v3-shape-diamond', 'rkx-v3-shape-arc'];
+    shapeTargets.sort(function(){ return Math.random() - 0.5; });
+    shapeTargets.slice(0, Math.min(3, shapeTargets.length)).forEach(function(node, index){
+      node.classList.add('rkx-v3-shape-host');
+      node.classList.add(shapeClasses[index % shapeClasses.length]);
+    });
+  }
+
   var roots = Array.prototype.slice.call(document.querySelectorAll('[data-rkx-museum-marquee]'));
   roots.forEach(function(root){
     var viewport = root.querySelector('[data-rkx-marquee-viewport]');

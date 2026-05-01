@@ -4883,6 +4883,25 @@ body{
   display:grid;
   gap:18px;
   padding:18px 0 34px;
+  position: relative;
+  isolation: isolate;
+}
+
+.rkx-v3-home::before{
+  content:"";
+  position:absolute;
+  left:-8%;
+  top:18%;
+  width:58%;
+  height:56%;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.2;
+  border-radius:120px 40px 160px 36px;
+  background:
+    linear-gradient(130deg, rgba(19,106,168,.1), rgba(19,150,146,.04)),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.12), rgba(255,255,255,.12) 6px, transparent 6px, transparent 14px);
+  filter: blur(2px);
 }
 
 .rkx-v3-hero{
@@ -4909,16 +4928,41 @@ body{
   overflow:hidden;
 }
 
-.rkx-v3-hero-copy::after{
+.rkx-v3-shape-host::after{
   content:"";
   position:absolute;
   right:-80px;
   bottom:-80px;
-  width:220px;
-  height:220px;
+  width:150px;
+  height:150px;
   border-radius:40px;
   transform:rotate(24deg);
-  background:linear-gradient(135deg, rgba(37,99,235,.16), rgba(20,184,166,.12));
+  opacity:.35;
+  background:linear-gradient(135deg, rgba(37,99,235,.12), rgba(20,184,166,.08));
+}
+
+.rkx-v3-shape-wave::after{
+  border-radius: 44px 60px 28px 66px;
+}
+
+.rkx-v3-shape-diamond::after{
+  width: 140px;
+  height: 140px;
+  right: -54px;
+  bottom: -54px;
+  transform: rotate(18deg);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: linear-gradient(145deg, rgba(31,114,171,.12), rgba(201,141,83,.09));
+}
+
+.rkx-v3-shape-arc::after{
+  width: 170px;
+  height: 170px;
+  right: -70px;
+  bottom: -64px;
+  border-radius: 52%;
+  border: 10px solid rgba(22,115,157,.12);
+  background: transparent;
 }
 
 .rkx-v3-kicker{
@@ -5069,6 +5113,13 @@ body{
   .rkx-v3-home{
     gap:12px;
     padding:12px 0 20px;
+  }
+  .rkx-v3-home::before{
+    width: 92%;
+    height: 36%;
+    left: -16%;
+    top: 26%;
+    opacity: .16;
   }
   .rkx-v3-hero-copy{
     padding:16px;
