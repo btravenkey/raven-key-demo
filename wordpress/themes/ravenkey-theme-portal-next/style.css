@@ -6999,27 +6999,31 @@ body{
   gap:6px;
 }
 
-.rkx-cookie-banner .btn,
-.rkx-cookie-modal .btn{
+.rkx-cookie-btn{
   min-height:32px;
   padding:0 10px;
   border-radius:8px;
   font-size:.8rem;
   font-weight:700;
+  border:1px solid transparent !important;
 }
 
-.rkx-cookie-banner .btn-primary,
-.rkx-cookie-modal .btn-primary{
+.rkx-cookie-btn-primary{
   color:#fff;
-  border-color:var(--rkx-theme-accent-strong);
-  background:linear-gradient(135deg, var(--rkx-theme-accent), var(--rkx-theme-accent-strong));
+  border-color:var(--rkx-theme-accent-strong) !important;
+  background:linear-gradient(135deg, var(--rkx-theme-accent), var(--rkx-theme-accent-strong)) !important;
 }
 
-.rkx-cookie-banner .btn-ghost,
-.rkx-cookie-modal .btn-ghost{
+.rkx-cookie-btn-ghost{
   color:var(--rkx-theme-accent-strong);
-  border-color:var(--rkx-theme-line);
-  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(237,246,255,.92));
+  border-color:var(--rkx-theme-line) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(237,246,255,.92)) !important;
+}
+
+.rkx-cookie-btn:hover,
+.rkx-cookie-btn:focus-visible{
+  transform:none !important;
+  box-shadow:0 6px 14px rgba(20,68,112,.14) !important;
 }
 
 .rkx-cookie-modal[hidden],

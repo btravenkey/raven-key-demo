@@ -71,9 +71,9 @@
   <section class="rkx-cookie-banner" data-rk-cookie-banner hidden>
     <p>This site uses essential cookies for core functionality. Optional analytics stays off unless you allow it.</p>
     <div class="rkx-cookie-actions">
-      <button type="button" class="btn btn-primary" data-rk-cookie-choice="essential">Essential Only</button>
-      <button type="button" class="btn btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
-      <button type="button" class="btn btn-ghost" data-rk-cookie-open>Preferences</button>
+      <button type="button" class="btn rkx-cookie-btn rkx-cookie-btn-primary" data-rk-cookie-choice="essential">Essential Only</button>
+      <button type="button" class="btn rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
+      <button type="button" class="btn rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-open>Preferences</button>
     </div>
   </section>
   <div class="rkx-cookie-modal" data-rk-cookie-modal hidden>
@@ -83,8 +83,8 @@
       <h2 id="rk-cookie-title">Cookie Preferences</h2>
       <p>We keep data collection minimal and site-related. Essential cookies support login and core experience. Optional analytics helps improve pages and is disabled by default.</p>
       <div class="rkx-cookie-actions">
-        <button type="button" class="btn btn-primary" data-rk-cookie-choice="essential">Use Essential Only</button>
-        <button type="button" class="btn btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
+        <button type="button" class="btn rkx-cookie-btn rkx-cookie-btn-primary" data-rk-cookie-choice="essential">Use Essential Only</button>
+        <button type="button" class="btn rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
       </div>
     </div>
   </div>
