@@ -3,7 +3,6 @@
 get_header();
 
 $can_access = current_user_can('edit_users') && function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
-$flash = function_exists('ravenkey_staff_workflow_status_summary') ? ravenkey_staff_workflow_status_summary('users') : ['status' => '', 'message' => ''];
 $users = $can_access ? get_users(['number' => 100, 'orderby' => 'registered', 'order' => 'DESC']) : [];
 $default_back_url = home_url('/staff-settings/');
 $back_url = wp_get_referer();
@@ -78,11 +77,6 @@ ravenkey_render_staff_workspace_start('staff-manage-users', 'Manage Users', 'Cre
     </div>
   </article>
 </div>
-<?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
-<div class="rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?> rkx-prose">
-  <p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p>
-</div>
-<?php endif; ?>
 <section class="rkx-staff-panel" id="rk-user-list">
   <div class="rk-staff-shell-head">
     <div>

@@ -315,17 +315,39 @@ function ravenkey_render_staff_workspace_end(): void {
     ?>
     <script>
     (function(){
-      var wrap = document.querySelector('[data-rk-staff-toast-wrap]');
-      if (!wrap) return;
-      var toast = wrap.querySelector('.rkx-staff-toast');
-      var close = wrap.querySelector('[data-rk-staff-toast-close]');
-      if (!toast || !close) return;
-      function dismiss(){
+      var dismissTimer = null;
+
+      function removeWrap(wrap, toast){
+        if (!wrap || !toast) return;
         toast.classList.add('is-leaving');
-        window.setTimeout(function(){ if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
+        window.setTimeout(function(){ if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 220);
       }
-      close.addEventListener('click', dismiss);
-      window.setTimeout(dismiss, 4800);
+
+      function bindToast(wrap){
+        if (!wrap) return;
+        var toast = wrap.querySelector('.rkx-staff-toast');
+        var close = wrap.querySelector('[data-rk-staff-toast-close]');
+        if (!toast || !close) return;
+        close.addEventListener('click', function(){ removeWrap(wrap, toast); });
+        if (dismissTimer) window.clearTimeout(dismissTimer);
+        dismissTimer = window.setTimeout(function(){ removeWrap(wrap, toast); }, 4800);
+      }
+
+      window.rkStaffNotify = function(status, message){
+        var kind = status === 'error' ? 'error' : 'success';
+        var msg = String(message || '').trim();
+        if (!msg) return;
+        var existing = document.querySelector('[data-rk-staff-toast-wrap]');
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        var wrap = document.createElement('div');
+        wrap.className = 'rkx-staff-toast-wrap';
+        wrap.setAttribute('data-rk-staff-toast-wrap', '');
+        wrap.innerHTML = '<div class="rkx-staff-toast rkx-staff-toast-' + kind + '" role="status" aria-live="polite"><p><strong>' + (kind === 'error' ? 'Error' : 'Success') + ':</strong> ' + msg.replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]; }) + '</p><button type="button" class="rkx-staff-toast-close" data-rk-staff-toast-close aria-label="Dismiss status">&times;</button></div>';
+        document.body.appendChild(wrap);
+        bindToast(wrap);
+      };
+
+      bindToast(document.querySelector('[data-rk-staff-toast-wrap]'));
     })();
     </script>
     <?php

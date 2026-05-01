@@ -5,7 +5,6 @@ get_header();
 $can_access = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $submission_type = function_exists('ravenkey_submission_cpt') ? ravenkey_submission_cpt() : 'ravenkey_submission';
 $statuses = function_exists('ravenkey_submission_statuses') ? ravenkey_submission_statuses() : [];
-$flash = function_exists('ravenkey_staff_workflow_status_summary') ? ravenkey_staff_workflow_status_summary('submissions') : ['status' => '', 'message' => ''];
 $include_resolved = !empty($_GET['include_resolved']);
 $queue_statuses = $include_resolved ? array_keys($statuses) : ['pending_review', 'needs_followup'];
 
@@ -43,11 +42,6 @@ ravenkey_render_staff_workspace_start('staff-review-submissions', 'Review Submis
     <p class="rkx-page-copy">Swap views without leaving the queue screen.</p>
   </article>
 </div>
-<?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
-<div class="rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?> rkx-prose">
-  <p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p>
-</div>
-<?php endif; ?>
 <section class="rkx-staff-panel">
   <div class="rk-staff-shell-head">
     <div>
@@ -144,7 +138,9 @@ ravenkey_render_staff_workspace_start('staff-review-submissions', 'Review Submis
         var count = selectedCount();
         if (!actionValue) {
           event.preventDefault();
-          window.alert('Choose a bulk action first.');
+          if (typeof window.rkStaffNotify === 'function') {
+            window.rkStaffNotify('error', 'Choose a bulk action first.');
+          }
           return;
         }
         if (actionValue === 'delete_all_current_view') {
@@ -155,7 +151,9 @@ ravenkey_render_staff_workspace_start('staff-review-submissions', 'Review Submis
         }
         if (count < 1) {
           event.preventDefault();
-          window.alert('Select at least one submission.');
+          if (typeof window.rkStaffNotify === 'function') {
+            window.rkStaffNotify('error', 'Select at least one submission.');
+          }
           return;
         }
         if (actionValue === 'delete' && !window.confirm('Delete ' + count + ' selected submission(s)? This cannot be undone.')) {

@@ -91,7 +91,9 @@ ravenkey_render_staff_workspace_end();
     .catch(function(error){
       btn.disabled = false;
       btn.textContent = 'Approve';
-      alert((error && error.message) ? String(error.message) : 'Approval failed. Please try again.');
+      if (typeof window.rkStaffNotify === 'function') {
+        window.rkStaffNotify('error', (error && error.message) ? String(error.message) : 'Approval failed. Please try again.');
+      }
     });
   });
 

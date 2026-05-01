@@ -8,7 +8,6 @@ $meta = function_exists('ravenkey_account_request_meta_map') ? ravenkey_account_
 $statuses = function_exists('ravenkey_account_request_statuses') ? ravenkey_account_request_statuses() : [];
 $roles = function_exists('ravenkey_account_request_roles') ? ravenkey_account_request_roles() : [];
 $login_methods = function_exists('ravenkey_account_request_login_methods') ? ravenkey_account_request_login_methods() : [];
-$flash = function_exists('ravenkey_staff_workflow_status_summary') ? ravenkey_staff_workflow_status_summary('access') : ['status' => '', 'message' => ''];
 $include_resolved = !empty($_GET['include_resolved']);
 $queue_statuses = $include_resolved ? array_keys($statuses) : ['pending_review', 'needs_followup'];
 
@@ -62,11 +61,6 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
     <p class="rkx-page-copy">Requests waiting on clarification.</p>
   </article>
 </div>
-<?php if ($flash['status'] !== '' && $flash['message'] !== ''): ?>
-<div class="rk-staff-flash rk-staff-flash-<?php echo esc_attr($flash['status']); ?> rkx-prose">
-  <p><strong><?php echo esc_html(ucfirst($flash['status'])); ?>:</strong> <?php echo esc_html($flash['message']); ?></p>
-</div>
-<?php endif; ?>
 <section class="rkx-staff-panel" id="rk-access-queue">
   <div class="rk-staff-shell-head">
     <div>
