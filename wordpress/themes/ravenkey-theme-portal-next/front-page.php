@@ -26,7 +26,7 @@ $rkx_gallery = [
     <div class="rkx-v3-hero-copy" data-rkx-shape-target>
       <p class="rkx-v3-kicker">RavenKey Archive Portal</p>
       <h1>Industrial-grade cultural archive design, built for living village memory.</h1>
-      <p class="rkx-v3-lead">A modern public reading layer that keeps village context in view while linking directly to live records, collections, and contribution pathways.</p>
+      <p class="rkx-v3-lead">Built with community stewardship in mind, this portal keeps village voices, language, family history, and place-based knowledge centered while connecting people to living records and collections.</p>
     </div>
     <div class="rkx-v3-hero-panel" data-rkx-shape-target>
       <h2>Operational Lanes</h2>
