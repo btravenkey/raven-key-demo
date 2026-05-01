@@ -5465,6 +5465,15 @@ body{
     linear-gradient(180deg, rgba(247, 252, 255, 0.99), rgba(234, 244, 252, 0.97)) !important;
 }
 
+.rkx-staff-shell-v3 [id],
+.rkx-settings-shell [id] {
+  scroll-margin-top: 118px;
+}
+
+html:has(.rkx-staff-shell-v3) {
+  scroll-padding-top: 118px;
+}
+
 .rkx-staff-shell-v3 .rkx-staff-layout{
   grid-template-columns:220px minmax(0, 1fr);
   gap:14px;
@@ -5539,6 +5548,12 @@ body{
     radial-gradient(circle at 100% 0%, rgba(103,232,249,.1), transparent 38%),
     linear-gradient(180deg, rgba(255,255,255,.99), rgba(239,246,252,.96));
   box-shadow:0 10px 20px rgba(20,68,112,.08);
+}
+
+.rkx-staff-shell-v3 .rkx-staff-main > *[id],
+.rkx-settings-shell > *[id],
+.rkx-settings-main > *[id]{
+  scroll-margin-top:118px;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell{
@@ -5628,6 +5643,11 @@ body{
 .rkx-settings-disclosure{
   padding:0;
   overflow:hidden;
+}
+
+.rkx-settings-disclosure[open],
+.rkx-settings-panel[id]{
+  scroll-margin-top:118px;
 }
 
 .rkx-settings-disclosure-summary{
