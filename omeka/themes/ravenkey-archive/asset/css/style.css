@@ -45,6 +45,100 @@ body {
   position: relative;
 }
 
+/* RavenKey portal parity layer */
+:root{
+  --rkx-bg-a:#f8fcff;
+  --rkx-bg-b:#eef6ff;
+  --rkx-line:rgba(14,93,153,.18);
+  --rkx-text:#132f4b;
+  --rkx-muted:#4b6783;
+  --rkx-accent:#1a6a9f;
+}
+
+body{
+  background:
+    radial-gradient(circle at 8% -4%, rgba(20,184,166,.22), transparent 32%),
+    radial-gradient(circle at 92% 0%, rgba(14,116,144,.16), transparent 30%),
+    linear-gradient(180deg, var(--rkx-bg-a) 0%, var(--rkx-bg-b) 58%, #eaf3ff 100%);
+  color:var(--rkx-text);
+}
+
+#header,
+.site-header,
+.top-bar{
+  background:linear-gradient(180deg, rgba(252,254,255,.95), rgba(246,250,255,.88)) !important;
+  border-bottom:1px solid var(--rkx-line) !important;
+  box-shadow:0 8px 20px rgba(20,68,112,.08);
+}
+
+#header a,
+.site-header a,
+.top-bar a{
+  color:#1d5989 !important;
+}
+
+.navigation,
+#top-nav,
+.menu{
+  border:1px solid rgba(16,92,154,.2) !important;
+  border-radius:12px !important;
+  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+}
+
+.navigation a,
+#top-nav a,
+.menu a{
+  border-radius:10px !important;
+}
+
+.navigation a:hover,
+#top-nav a:hover,
+.menu a:hover{
+  background:linear-gradient(180deg, #f8fcff, #e3f0ff) !important;
+}
+
+.resource-list .resource,
+.item-set,
+.item,
+.card,
+.panel,
+.block,
+.sidebar,
+.property,
+.metadata,
+.search-filters,
+form{
+  border:1px solid var(--rkx-line) !important;
+  border-radius:14px !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(103,232,249,.1), transparent 38%),
+    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.92)) !important;
+  box-shadow:0 10px 20px rgba(20,68,112,.08);
+}
+
+h1,h2,h3,h4{
+  color:var(--rkx-text);
+}
+
+p,li,.meta,.property .value{
+  color:var(--rkx-muted);
+}
+
+.button,
+button,
+input[type="submit"]{
+  border-radius:10px !important;
+  border:1px solid rgba(16,92,154,.24) !important;
+  background:linear-gradient(180deg,#fff,#eaf4ff) !important;
+  color:#1a5e93 !important;
+}
+
+.button:hover,
+button:hover,
+input[type="submit"]:hover{
+  background:linear-gradient(180deg,#f7fcff,#deeeff) !important;
+}
+
 body::before {
   content: "";
   position: fixed;

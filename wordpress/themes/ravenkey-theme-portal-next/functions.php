@@ -39,6 +39,10 @@ $ravenkey_staff_workflow = get_template_directory() . '/inc/staff-workflows.php'
 if (file_exists($ravenkey_staff_workflow)) {
     require_once $ravenkey_staff_workflow;
 }
+$ravenkey_staff_harvester = get_template_directory() . '/inc/staff-harvester.php';
+if (file_exists($ravenkey_staff_harvester)) {
+    require_once $ravenkey_staff_harvester;
+}
 $ravenkey_admin_portal = get_template_directory() . '/inc/admin-portal.php';
 if (file_exists($ravenkey_admin_portal)) {
     require_once $ravenkey_admin_portal;
@@ -118,30 +122,7 @@ function ravenkey_assets() {
 add_action('wp_enqueue_scripts', 'ravenkey_assets');
 
 function ravenkey_logo_url() {
-    // Logo variants:
-    // 'r-key-v1', 'r-key-v2', 'r-key-v3',
-    // 'wing-key', 'wing-key-v2', 'wing-key-v3', 'wing-key-v4', 'wing-key-v5', 'wing-key-v6',
-    // 'wing-key-v10', 'wing-key-v11', 'wing-key-v12', 'wing-key-v13', 'wing-key-v14', 'wing-key-v15'
-    $variant = 'r-key-v2';
-    $map = [
-        'r-key-v1' => 'ravenkey-logo-header-r-key-v1.svg',
-        'r-key-v2' => 'ravenkey-logo-header-r-key-v2.svg',
-        'r-key-v3' => 'ravenkey-logo-header-r-key-v3.svg',
-        'wing-key' => 'ravenkey-logo-header-wing-key.svg',
-        'wing-key-v2' => 'ravenkey-logo-header-wing-key-v2.svg',
-        'wing-key-v3' => 'ravenkey-logo-header-wing-key-v3.svg',
-        'wing-key-v4' => 'ravenkey-logo-header-wing-key-v4.svg',
-        'wing-key-v5' => 'ravenkey-logo-header-wing-key-v5.svg',
-        'wing-key-v6' => 'ravenkey-logo-header-wing-key-v6.svg',
-        'wing-key-v10' => 'ravenkey-logo-header-wing-key-v10.svg',
-        'wing-key-v11' => 'ravenkey-logo-header-wing-key-v11.svg',
-        'wing-key-v12' => 'ravenkey-logo-header-wing-key-v12.svg',
-        'wing-key-v13' => 'ravenkey-logo-header-wing-key-v13.svg',
-        'wing-key-v14' => 'ravenkey-logo-header-wing-key-v14.svg',
-        'wing-key-v15' => 'ravenkey-logo-header-wing-key-v15.svg',
-    ];
-    $file = $map[$variant] ?? $map['r-key-v2'];
-    return get_template_directory_uri() . '/assets/' . $file;
+    return get_template_directory_uri() . '/assets/ravenkey-logo-raven-perch-digital-archive-transparent-cropped.png';
 }
 
 function ravenkey_favicon_url() {

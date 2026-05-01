@@ -16,18 +16,22 @@ $values = $form_state['values'] ?? [];
 $role_options = function_exists('ravenkey_account_request_roles') ? ravenkey_account_request_roles() : [];
 $login_method_options = function_exists('ravenkey_account_request_login_methods') ? ravenkey_account_request_login_methods() : [];
 ?>
-<main class="site-shell rkx-public-main rkx-v3-shell">
-  <section class="page-hero rkx-page-hero rkx-page-hero-public">
-    <div class="wrap">
+<main class="site-shell rkx-public-main rkx-v3-shell rkx-app-page">
+  <section class="rkx-app-hero rkx-app-hero-access">
+    <div class="rkx-app-hero-copy">
       <span class="kicker rkx-kicker">Access Request</span>
       <h1 class="rkx-page-title">Request account access</h1>
       <p class="rkx-page-copy">Request a RavenKey portal/archive account. Staff review each request before access is granted.</p>
     </div>
+    <aside class="rkx-app-hero-rail">
+      <span class="rkx-chip">Staff-reviewed</span>
+      <span class="rkx-chip">Portal account</span>
+      <span class="rkx-chip">Archive workflow</span>
+    </aside>
   </section>
 
-  <section class="section page-content-section">
-    <div class="wrap">
-      <div class="grid-2">
+  <section class="rkx-app-workspace">
+      <div class="grid-2 rkx-app-grid">
         <div>
           <?php if (empty($form_state['success'])): ?>
           <form class="contact-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="access-request-form">
@@ -104,7 +108,6 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
           </div>
         </aside>
       </div>
-    </div>
   </section>
 </main>
 <?php

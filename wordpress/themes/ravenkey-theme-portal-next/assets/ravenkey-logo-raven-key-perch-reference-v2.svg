@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Original black raven logo in an upright perched silhouette style with a key as the perch.</desc>
+
+  <g transform="translate(24 11)">
+    <!-- Original upright raven silhouette, built around the supplied reference posture. -->
+    <path d="M236 22
+             C259 22 278 36 289 61
+             C299 84 300 119 294 149
+             C289 174 275 190 255 195
+             L232 195
+             C221 184 216 167 211 145
+             C206 123 196 111 180 108
+             L159 108
+             C151 108 145 111 140 117
+             L62 214
+             L151 157
+             L82 228
+             L190 166
+             L112 230
+             L217 176
+             C235 167 247 153 252 132
+             C258 108 253 87 238 74
+             C227 65 209 63 185 59
+             L112 47
+             L142 28
+             C168 23 202 22 236 22Z"
+          fill="#000"/>
+    <path d="M183 102
+             C205 108 219 126 222 150
+             C224 173 213 191 188 204
+             L130 235
+             L147 198
+             L91 235
+             L111 195
+             L49 238
+             L154 118
+             C162 107 171 101 183 102Z"
+          fill="#000"/>
+    <path d="M203 109
+             C221 120 228 137 224 157
+             C220 178 205 193 182 206
+             L86 249
+             L73 247
+             L203 151
+             C216 140 216 121 203 109Z"
+          fill="#fff"/>
+    <path d="M141 28 L93 51 L184 61 C171 49 157 38 141 28Z" fill="#000"/>
+    <path d="M217 72
+             C225 81 228 93 226 106
+             C220 97 211 90 198 86
+             C205 79 211 74 217 72Z"
+          fill="#000"/>
+    <circle cx="248" cy="44" r="8.7" fill="#fff"/>
+
+    <!-- Key as perch. -->
+    <g transform="translate(66 171)">
+      <circle cx="-25" cy="0" r="15" fill="none" stroke="#D9872F" stroke-width="7"/>
+      <path d="M-9 0 H226" fill="none" stroke="#D9872F" stroke-width="7" stroke-linecap="round"/>
+      <path d="M190 0 V18 M211 0 V25" fill="none" stroke="#D9872F" stroke-width="7" stroke-linecap="square"/>
+    </g>
+
+    <path d="M211 151 L219 171 M245 151 L252 171" fill="none" stroke="#000" stroke-width="8" stroke-linecap="square"/>
+    <path d="M205 175 C209 166 219 163 231 166
+             M221 175 C228 169 237 168 247 171
+             M238 175 C242 166 252 163 264 166
+             M254 175 C261 169 270 168 281 171"
+          fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(252 40)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="760" letter-spacing="-1.2" fill="#0F2D48">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="800" letter-spacing="4.1" fill="#1D6D9B">CULTURAL ARCHIVE</text>
+  </g>
+</svg>

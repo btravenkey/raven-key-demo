@@ -22,18 +22,22 @@ $show_feedback_modal = !empty($form_state['submitted']) && (!empty($form_state['
 $feedback_modal_title = !empty($form_state['success']) ? 'Submission received' : 'Please correct the following';
 $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
 ?>
-<main class="site-shell rkx-public-main rkx-v3-shell">
-  <section class="page-hero rkx-page-hero rkx-page-hero-public">
-    <div class="wrap">
+<main class="site-shell rkx-public-main rkx-v3-shell rkx-app-page">
+  <section class="rkx-app-hero rkx-app-hero-submit">
+    <div class="rkx-app-hero-copy">
       <span class="kicker rkx-kicker">Community Submission</span>
       <h1 class="rkx-page-title">Your story matters</h1>
       <p class="rkx-page-copy">Share photos, documents, oral histories, language materials, and community knowledge for archival review. Nothing is published automatically. Every submission is reviewed before inclusion.</p>
     </div>
+    <aside class="rkx-app-hero-rail">
+      <span class="rkx-chip">Private review</span>
+      <span class="rkx-chip">Archive-ready metadata</span>
+      <span class="rkx-chip">Community context first</span>
+    </aside>
   </section>
 
-  <section class="section page-content-section">
-    <div class="wrap">
-      <div class="grid-2">
+  <section class="rkx-app-workspace">
+      <div class="grid-2 rkx-app-grid">
         <div>
           <div class="card my-submissions-card rk-u-mb-18">
             <?php if (is_user_logged_in()): ?>
@@ -167,7 +171,6 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
           </div>
         </aside>
       </div>
-    </div>
   </section>
 </main>
 <?php if ($show_feedback_modal): ?>

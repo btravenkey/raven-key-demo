@@ -1,11 +1,13 @@
 <?php get_header(); ?>
-<main class="site-shell single-shell rkx-v3-shell">
-  <section class="rkx-page-hero">
-    <p class="rkx-page-kicker">Updates</p>
-    <h1 class="rkx-page-title"><?php bloginfo('name'); ?></h1>
-    <p class="rkx-page-copy"><?php bloginfo('description'); ?></p>
+<main class="site-shell single-shell rkx-v3-shell rkx-public-main rkx-app-page">
+  <section class="rkx-app-hero">
+    <div class="rkx-app-hero-copy">
+      <p class="rkx-page-kicker rkx-kicker">Updates</p>
+      <h1 class="rkx-page-title"><?php bloginfo('name'); ?></h1>
+      <p class="rkx-page-copy"><?php bloginfo('description'); ?></p>
+    </div>
   </section>
-  <section class="rkx-home-grid">
+  <section class="rkx-home-grid rkx-app-workspace">
     <?php if (have_posts()): ?>
       <?php while (have_posts()): the_post(); ?>
       <article class="rkx-home-card">

@@ -79,9 +79,20 @@ ravenkey_render_staff_workspace_end();
       credentials:'same-origin',
       headers:{ 'X-WP-Nonce': nonce }
     })
-    .then(function(r){ if(!r.ok) throw new Error('approve_failed'); return r.json(); })
+    .then(function(r){
+      return r.json().then(function(data){
+        if (!r.ok) {
+          throw data || { message: 'Approval failed.' };
+        }
+        return data;
+      });
+    })
     .then(function(){ load(); })
-    .catch(function(){ btn.disabled = false; btn.textContent = 'Approve'; alert('Approval failed. Please try again.'); });
+    .catch(function(error){
+      btn.disabled = false;
+      btn.textContent = 'Approve';
+      alert((error && error.message) ? String(error.message) : 'Approval failed. Please try again.');
+    });
   });
 
   load();

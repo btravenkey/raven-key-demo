@@ -5,32 +5,10 @@
 get_header();
 
 $can_access_staff = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
-$portal_settings_links = [
-    ['label' => 'Portal General Settings', 'url' => admin_url('options-general.php')],
-    ['label' => 'Portal Reading Settings', 'url' => admin_url('options-reading.php')],
-    ['label' => 'Portal Permalinks', 'url' => admin_url('options-permalink.php')],
-    ['label' => 'Portal Themes', 'url' => admin_url('themes.php')],
-    ['label' => 'Portal Menus', 'url' => admin_url('nav-menus.php')],
-    ['label' => 'Portal Plugins', 'url' => admin_url('plugins.php')],
-    ['label' => 'Portal Users', 'url' => admin_url('users.php')],
-    ['label' => 'Archive Bridge Settings', 'url' => admin_url('options-general.php?page=ravenkey-archive-bridge')],
-];
-
-$archive_admin_base = function_exists('ravenkey_get_archive_admin_url') ? rtrim(ravenkey_get_archive_admin_url(), '/') : '';
-$archive_links = [];
-if ($archive_admin_base !== '') {
-    $archive_links = [
-        ['label' => 'Archive Admin Dashboard', 'url' => $archive_admin_base],
-        ['label' => 'Archive Sites', 'url' => $archive_admin_base . '/site'],
-        ['label' => 'Archive Site Settings', 'url' => $archive_admin_base . '/setting'],
-        ['label' => 'Archive Items', 'url' => $archive_admin_base . '/item'],
-        ['label' => 'Archive Item Sets', 'url' => $archive_admin_base . '/item-set'],
-        ['label' => 'Archive Resource Templates', 'url' => $archive_admin_base . '/resource-template'],
-        ['label' => 'Archive Vocabularies', 'url' => $archive_admin_base . '/vocabulary'],
-        ['label' => 'Archive Modules', 'url' => $archive_admin_base . '/module'],
-        ['label' => 'Archive Themes', 'url' => $archive_admin_base . '/theme'],
-        ['label' => 'Archive Users', 'url' => $archive_admin_base . '/user'],
-    ];
+$default_back_url = home_url('/staff-console/');
+$back_url = wp_get_referer();
+if (!is_string($back_url) || $back_url === '' || strpos($back_url, home_url('/')) !== 0 || untrailingslashit($back_url) === untrailingslashit(home_url('/staff-settings/'))) {
+    $back_url = $default_back_url;
 }
 
 if (!$can_access_staff) {
@@ -39,32 +17,96 @@ if (!$can_access_staff) {
     return;
 }
 
-ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Reach site and archive control layers without losing the staff workspace context.', [
-    ['label' => 'Admin', 'url' => home_url('/staff-admin/'), 'primary' => true],
+$portal_links = [
+    ['label' => 'Staff Console', 'url' => home_url('/staff-console/')],
+    ['label' => 'Manage Users', 'url' => home_url('/staff-manage-users/')],
+    ['label' => 'Access Requests', 'url' => home_url('/staff-review-access-requests/')],
+    ['label' => 'Review Submissions', 'url' => home_url('/staff-review-submissions/')],
+    ['label' => 'Archive Review', 'url' => home_url('/staff-archive-review/')],
+    ['label' => 'Create Collection', 'url' => home_url('/staff-create-item-set/')],
+    ['label' => 'Create Item', 'url' => home_url('/staff-create-item/')],
+    ['label' => 'Public Homepage', 'url' => home_url('/')],
+];
+
+$archive_links = [
+    ['label' => 'Archive Gateway', 'url' => home_url('/archive/')],
+    ['label' => 'Archive Records', 'url' => home_url('/archive-items/')],
+    ['label' => 'Archive Collections', 'url' => home_url('/archive-item-sets/')],
+    ['label' => 'Village Directory', 'url' => home_url('/villages/')],
+    ['label' => 'Submit Idea', 'url' => home_url('/submit/')],
+    ['label' => 'Request Access', 'url' => home_url('/request-access/')],
+];
+
+ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure platform, archive, and access controls from one place.', [
+    ['label' => 'Back', 'url' => $back_url, 'primary' => true],
+    ['label' => 'Admin', 'url' => home_url('/staff-admin/')],
+    ['label' => 'Console', 'url' => home_url('/staff-console/')],
 ]);
 ?>
 <div class="rkx-staff-content-grid">
   <article class="rkx-staff-panel rkx-staff-panel-wide">
-    <p class="rkx-kicker">Portal Configuration</p>
-    <h2>Site-side controls</h2>
+    <p class="rkx-kicker">Portal Core</p>
+    <h2>Settings and access control</h2>
     <div class="rkx-link-row">
-      <?php foreach ($portal_settings_links as $link): ?>
-      <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
-      <?php endforeach; ?>
+      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access Requests</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
     </div>
   </article>
   <article class="rkx-staff-panel rkx-staff-panel-rail">
-    <p class="rkx-kicker">Archive Configuration</p>
-    <h2>Archive-side controls</h2>
-    <?php if (!empty($archive_links)): ?>
+    <p class="rkx-kicker">Bridge</p>
+    <h2>Workspace navigation</h2>
     <div class="rkx-side-stack">
-      <?php foreach ($archive_links as $link): ?>
-      <a href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
+      <a class="btn btn-primary" href="<?php echo esc_url($back_url); ?>">Back to previous page</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Console</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Staff Admin</a>
+    </div>
+  </article>
+</div>
+
+<div class="rkx-staff-panel-grid">
+  <article class="rkx-staff-panel">
+    <p class="rkx-kicker">Portal</p>
+    <h3>Site controls</h3>
+    <div class="rkx-link-row">
+      <?php foreach ($portal_links as $link): ?>
+      <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
       <?php endforeach; ?>
     </div>
-    <?php else: ?>
-    <p class="rkx-page-copy">Archive admin URL is not configured yet.</p>
-    <?php endif; ?>
+    <details style="margin-top:10px;">
+      <summary class="btn btn-ghost">More site tools</summary>
+      <div class="rkx-link-row" style="margin-top:10px;">
+        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/about/')); ?>">About Page</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Page</a>
+      </div>
+    </details>
+  </article>
+  <article class="rkx-staff-panel">
+    <p class="rkx-kicker">Archive</p>
+    <h3>Archive controls</h3>
+    <div class="rkx-link-row">
+      <?php foreach ($archive_links as $link): ?>
+      <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
+      <?php endforeach; ?>
+    </div>
+    <details style="margin-top:10px;">
+      <summary class="btn btn-ghost">Archive maintenance</summary>
+      <div class="rkx-link-row" style="margin-top:10px;">
+        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review Queue</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Back to Staff Admin</a>
+      </div>
+    </details>
+  </article>
+  <article class="rkx-staff-panel">
+    <p class="rkx-kicker">Public Surface</p>
+    <h3>External experience checks</h3>
+    <div class="rkx-side-stack">
+      <a href="<?php echo esc_url(home_url('/')); ?>">Homepage</a>
+      <a href="<?php echo esc_url(home_url('/about/')); ?>">About</a>
+      <a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a>
+      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
+    </div>
   </article>
 </div>
 <?php

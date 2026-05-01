@@ -1,17 +1,59 @@
 (function () {
   var navToggle = document.querySelector('[data-nav-toggle]');
   var navPanel = document.querySelector('[data-nav-panel]');
+  var navHoverShell = document.querySelector('.rkx-header-bar');
   var detailMenus = document.querySelectorAll('.rkx-mega-nav, .nav-login-dropdown');
 
   if (navToggle && navPanel) {
+    var navCloseTimer = null;
+    var canHoverNav = function () {
+      return window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    };
+    var openNavPanel = function () {
+      if (navCloseTimer) {
+        window.clearTimeout(navCloseTimer);
+        navCloseTimer = null;
+      }
+      navPanel.classList.add('is-open');
+      navToggle.setAttribute('aria-expanded', 'true');
+    };
+    var scheduleNavClose = function () {
+      if (navCloseTimer) {
+        window.clearTimeout(navCloseTimer);
+      }
+      navCloseTimer = window.setTimeout(function () {
+        navPanel.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }, 180);
+    };
+
     navToggle.addEventListener('click', function () {
       var open = navPanel.classList.toggle('is-open');
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+
+    navToggle.addEventListener('mouseenter', function () {
+      if (canHoverNav()) {
+        openNavPanel();
+      }
+    });
+
+    if (navHoverShell) {
+      navHoverShell.addEventListener('mouseenter', function () {
+        if (canHoverNav() && navPanel.classList.contains('is-open')) {
+          openNavPanel();
+        }
+      });
+      navHoverShell.addEventListener('mouseleave', function () {
+        if (canHoverNav()) {
+          scheduleNavClose();
+        }
+      });
+    }
   }
 
   var isDesktopNav = function () {
-    return window.innerWidth > 1180;
+    return window.innerWidth > 980;
   };
 
   var closeDetailMenus = function (exceptMenu) {
@@ -24,6 +66,7 @@
 
   detailMenus.forEach(function (menu) {
     var closeTimer = null;
+    var summary = menu.querySelector('summary');
 
     var cancelClose = function () {
       if (closeTimer) {
@@ -44,6 +87,14 @@
         closeDetailMenus(menu);
       }
     });
+
+    if (summary) {
+      summary.addEventListener('click', function (event) {
+        if (isDesktopNav() && event.detail > 0) {
+          event.preventDefault();
+        }
+      });
+    }
 
     menu.addEventListener('mouseenter', function () {
       if (isDesktopNav()) {
@@ -150,5 +201,17 @@
       }
     }
   }, true);
+
+  // Keep browser history/autofill from covering the live search results UI.
+  var searchInputs = document.querySelectorAll(
+    'input[type="search"], .header-search-input, .rab-search-form input[type="search"]'
+  );
+  searchInputs.forEach(function (input) {
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'none');
+    input.setAttribute('spellcheck', 'false');
+    input.setAttribute('data-lpignore', 'true');
+  });
 
 }());

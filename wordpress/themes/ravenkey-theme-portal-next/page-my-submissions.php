@@ -19,17 +19,20 @@ if ($is_logged_in) {
     $submissions = $submissions_query->posts;
 }
 ?>
-<main class="site-shell rkx-public-main rkx-v3-shell">
-  <section class="page-hero rkx-page-hero rkx-page-hero-public">
-    <div class="wrap">
+<main class="site-shell rkx-public-main rkx-v3-shell rkx-app-page">
+  <section class="rkx-app-hero rkx-app-hero-account">
+    <div class="rkx-app-hero-copy">
       <span class="kicker rkx-kicker">Account</span>
       <h1 class="rkx-page-title">My submissions</h1>
       <p class="rkx-page-copy">Track your submitted records and current review status. Nothing is published automatically.</p>
     </div>
+    <aside class="rkx-app-hero-rail">
+      <span class="rkx-chip">Review status</span>
+      <span class="rkx-chip">Contributor workspace</span>
+    </aside>
   </section>
 
-  <section class="section page-content-section">
-    <div class="wrap">
+  <section class="rkx-app-workspace">
       <?php if (!$is_logged_in): ?>
       <div class="card my-submissions-card">
         <h3>Sign in required</h3>
@@ -74,7 +77,6 @@ if ($is_logged_in) {
         </div>
       </div>
       <?php endif; ?>
-    </div>
   </section>
 </main>
 <?php get_footer(); ?>

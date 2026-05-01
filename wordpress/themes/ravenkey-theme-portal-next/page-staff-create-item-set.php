@@ -3,6 +3,11 @@
 get_header();
 $can_access = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $rest_nonce = wp_create_nonce('wp_rest');
+$research_packet_id = (int) ($_GET['research_packet'] ?? 0);
+$research_prefill = [];
+if ($research_packet_id > 0 && function_exists('ravenkey_current_user_can_manage_tools') && ravenkey_current_user_can_manage_tools() && function_exists('ravenkey_harvester_prefill_for_collection')) {
+    $research_prefill = ravenkey_harvester_prefill_for_collection($research_packet_id);
+}
 
 if (!$can_access) {
     ravenkey_render_staff_access_gate();
@@ -22,6 +27,11 @@ ravenkey_render_staff_workspace_start('staff-create-item-set', 'Create Collectio
     </div>
     <span class="rkx-chip">Portal -> Archive Service</span>
   </div>
+  <?php if (!empty($research_prefill)): ?>
+  <div class="rk-staff-flash rk-staff-flash-success rkx-prose">
+    <p><strong>Research packet loaded:</strong> Draft collection metadata from packet <?php echo esc_html((string) $research_packet_id); ?> is prefilled below.</p>
+  </div>
+  <?php endif; ?>
   <form id="rk-create-item-set-form" class="contact-form">
     <div class="form-grid">
       <div class="field field-full">
@@ -84,6 +94,7 @@ ravenkey_render_staff_workspace_end();
   var endpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
   var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
+  var researchPrefill = <?php echo wp_json_encode($research_prefill); ?> || {};
   var templateMap = {};
   var excludedTerms = { 'dcterms:title': true, 'dcterms:description': true, 'dcterms:spatial': true };
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
@@ -91,11 +102,12 @@ ravenkey_render_staff_workspace_end();
   function closeModal(){ modal.classList.remove('is-open'); modal.setAttribute('hidden', ''); document.body.classList.remove('feedback-modal-open'); }
   function renderTemplateFields(fields){ templateFieldsGrid.innerHTML = ''; if (!fields.length) { templateFieldsWrap.hidden = true; return; } fields.forEach(function(field){ var term = String(field.term || ''); if (excludedTerms[term]) return; var wrapper = document.createElement('div'); wrapper.className = 'field'; if (field.repeatable) wrapper.className += ' field-full'; var label = document.createElement('label'); label.textContent = String(field.label || field.term || 'Field'); var input = field.data_type === 'literal' ? document.createElement('input') : document.createElement('textarea'); if (input.tagName === 'INPUT') { input.type = 'text'; } else { input.rows = 4; } input.name = 'template_fields[' + term + ']'; wrapper.appendChild(label); wrapper.appendChild(input); templateFieldsGrid.appendChild(wrapper); }); templateFieldsWrap.hidden = templateFieldsGrid.children.length < 1; }
   function loadTemplates(){ fetch(templatesEndpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } }).then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data || { message: 'Could not load templates.' }; return data; }); }).then(function(data){ var templates = (data && data.resource_templates) ? data.resource_templates : []; templateSelect.innerHTML = '<option value="">No template</option>'; templateMap = {}; templates.forEach(function(template){ templateMap[String(template.id)] = template; var option = document.createElement('option'); option.value = template.id; option.textContent = template.label; templateSelect.appendChild(option); }); }).catch(function(){ templateSelect.innerHTML = '<option value="">Templates unavailable</option>'; }); }
+  function applyResearchPrefill(){ if (!researchPrefill || !researchPrefill.packet_id) return; [['rk-item-set-title','title'], ['rk-item-set-community','community'], ['rk-item-set-description','description']].forEach(function(pair){ var input = document.getElementById(pair[0]); if (input && researchPrefill[pair[1]]) input.value = researchPrefill[pair[1]]; }); }
   templateSelect.addEventListener('change', function(){ var template = templateMap[String(templateSelect.value || '')] || null; renderTemplateFields(template && Array.isArray(template.fields) ? template.fields : []); });
   modal.querySelectorAll('[data-rk-create-item-set-close]').forEach(function(el){ el.addEventListener('click', closeModal); });
   if (closeX) closeX.addEventListener('click', closeModal);
   form.addEventListener('submit', function(event){ event.preventDefault(); var formData = new FormData(form); var templateFields = {}; formData.forEach(function(value, key){ if (key.indexOf('template_fields[') === 0) { templateFields[key.replace(/^template_fields\[|\]$/g, '')] = value; } }); var payload = { title: formData.get('title') || '', community: formData.get('community') || '', resource_template_id: formData.get('resource_template_id') || '', description: formData.get('description') || '', is_public: formData.get('is_public') ? 1 : 0, template_fields: templateFields }; fetch(endpoint, { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json', 'X-WP-Nonce': nonce }, body: JSON.stringify(payload) }).then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data || { message: 'Could not create collection.' }; return data; }); }).then(function(data){ var portalUrl = data && data.portal_url ? data.portal_url : ''; var archiveUrl = data && data.archive_url ? data.archive_url : ''; var actions = ''; if (portalUrl) actions += '<a class="btn btn-primary" href="' + esc(portalUrl) + '" target="_blank" rel="noopener noreferrer">View Portal Collection</a>'; if (archiveUrl) actions += '<a class="btn btn-ghost" href="' + esc(archiveUrl) + '" target="_blank" rel="noopener noreferrer">View Archive Collection</a>'; actions += '<button type="button" class="btn btn-ghost" data-rk-create-item-set-close>Create Another</button>'; openModal('success', 'Collection created', esc((data && data.message) ? data.message : 'The collection was created successfully.'), actions); form.reset(); templateFieldsGrid.innerHTML = ''; templateFieldsWrap.hidden = true; modal.querySelectorAll('[data-rk-create-item-set-close]').forEach(function(el){ el.addEventListener('click', closeModal); }); }).catch(function(error){ openModal('error', 'Unable to create collection', esc((error && error.message) ? error.message : 'Please review the form and try again.')); modal.querySelectorAll('[data-rk-create-item-set-close]').forEach(function(el){ el.addEventListener('click', closeModal); }); }); });
-  loadTemplates(); closeModal();
+  loadTemplates(); applyResearchPrefill(); closeModal();
 })();
 </script>
 <?php get_footer(); ?>

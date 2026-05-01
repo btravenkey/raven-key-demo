@@ -1,14 +1,13 @@
 <?php get_header(); ?>
-<main class="site-shell rkx-public-main">
-  <section class="page-hero rkx-page-hero rkx-page-hero-public">
-    <div class="wrap">
+<main class="site-shell rkx-public-main rkx-v3-shell rkx-app-page">
+  <section class="rkx-app-hero">
+    <div class="rkx-app-hero-copy">
       <span class="kicker rkx-kicker">Collection type</span>
       <h1 class="rkx-page-title"><?php single_term_title(); ?></h1>
       <p class="rkx-page-copy">Collection discovery across villages and materials associated with this category.</p>
     </div>
   </section>
-  <section class="section page-content-section">
-    <div class="wrap">
+  <section class="rkx-app-workspace">
       <div class="tax-grid">
         <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
           <article class="card">
@@ -19,7 +18,6 @@
           <article class="card"><h3>No entries yet</h3><p>Add terms to villages or posts to begin building collection discovery across the site.</p></article>
         <?php endif; ?>
       </div>
-    </div>
   </section>
 </main>
 <?php get_footer(); ?>

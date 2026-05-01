@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" role="img" aria-labelledby="title desc">
+  <title id="title">RavenKey</title>
+  <desc id="desc">Side-profile raven silhouette facing left and holding a key in its claw beside the RavenKey wordmark.</desc>
+  <defs>
+    <linearGradient id="raven" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#123E68"/>
+      <stop offset="100%" stop-color="#0F87A6"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(18 18) translate(300 0) scale(-1 1)">
+    <path d="M34 119
+             C30 91 42 66 66 49
+             C87 34 116 31 143 40
+             C154 22 179 16 201 26
+             C218 34 228 48 231 64
+             L276 72
+             L232 84
+             C226 104 211 120 188 130
+             C161 142 126 142 95 132
+             L53 150
+             L70 126
+             C55 126 43 124 34 119Z"
+          fill="url(#raven)"/>
+    <path d="M73 101
+             C94 74 124 58 162 55
+             C147 77 136 101 129 128
+             C106 125 87 116 73 101Z"
+          fill="#082F50" opacity=".85"/>
+    <path d="M137 40
+             C151 28 173 27 195 38
+             C176 37 159 43 145 56
+             C140 61 136 67 133 74Z"
+          fill="#0B3658" opacity=".78"/>
+    <path d="M58 126 L24 143 L46 113Z" fill="#0B3658"/>
+    <circle cx="199" cy="48" r="3.7" fill="#F8FCFF"/>
+    <circle cx="200" cy="48.2" r="1.7" fill="#0E385A"/>
+
+    <path d="M132 136c2 13 0 23-7 31" fill="none" stroke="#0E385A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M149 136c1 12 5 22 12 30" fill="none" stroke="#0E385A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M120 166c8-5 17-5 27-1" fill="none" stroke="#0E385A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M151 166c8-4 16-3 24 2" fill="none" stroke="#0E385A" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(174 166) rotate(90)">
+      <circle cx="0" cy="0" r="8.5" fill="none" stroke="#D9872F" stroke-width="3.2"/>
+      <rect x="8" y="-2.1" width="43" height="4.2" rx="2.1" fill="#D9872F"/>
+      <rect x="36" y="-2.1" width="3.6" height="10" fill="#D9872F"/>
+      <rect x="44" y="-2.1" width="3.6" height="14" fill="#D9872F"/>
+    </g>
+  </g>
+
+  <g transform="translate(314 40)">
+    <text x="0" y="58" font-family="Sora, Manrope, Segoe UI, sans-serif" font-size="68" font-weight="760" letter-spacing="-1.2" fill="#0F2D48">RavenKey</text>
+    <text x="2" y="96" font-family="Manrope, Segoe UI, sans-serif" font-size="18" font-weight="800" letter-spacing="4.1" fill="#1D6D9B">CULTURAL ARCHIVE</text>
+  </g>
+</svg>

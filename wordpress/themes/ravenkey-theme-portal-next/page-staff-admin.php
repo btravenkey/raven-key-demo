@@ -5,8 +5,11 @@
 get_header();
 
 $can_access_staff = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
-$archive_admin_url = function_exists('ravenkey_get_archive_admin_url') ? ravenkey_get_archive_admin_url() : '';
-$bridge_settings_url = admin_url('options-general.php?page=ravenkey-archive-bridge');
+$default_back_url = home_url('/staff-console/');
+$back_url = wp_get_referer();
+if (!is_string($back_url) || $back_url === '' || strpos($back_url, home_url('/')) !== 0 || untrailingslashit($back_url) === untrailingslashit(home_url('/staff-admin/'))) {
+    $back_url = $default_back_url;
+}
 
 if (!$can_access_staff) {
     ravenkey_render_staff_access_gate();
@@ -15,20 +18,21 @@ if (!$can_access_staff) {
 }
 
 ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal governance, publishing tools, and archive bridge controls.', [
-    ['label' => 'Dashboard', 'url' => admin_url(), 'primary' => true],
+    ['label' => 'Back', 'url' => $back_url, 'primary' => true],
+    ['label' => 'Console', 'url' => home_url('/staff-console/')],
     ['label' => 'Settings', 'url' => home_url('/staff-settings/')],
 ]);
 ?>
 <div class="rkx-staff-content-grid">
   <article class="rkx-staff-panel rkx-staff-panel-wide">
     <p class="rkx-kicker">Portal Core</p>
-    <h2>Publishing and content control</h2>
+    <h2>Operations control</h2>
     <div class="rkx-link-row">
-      <a class="btn btn-primary" href="<?php echo esc_url(admin_url()); ?>">Open Dashboard</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('edit.php')); ?>">Posts</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('edit.php?post_type=page')); ?>">Pages</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('upload.php')); ?>">Media Library</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url('edit-comments.php')); ?>">Comments</a>
+      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Console</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-review-submissions/')); ?>">Submissions</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Access Requests</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Users</a>
     </div>
   </article>
   <article class="rkx-staff-panel rkx-staff-panel-rail">
@@ -43,33 +47,33 @@ ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal gove
 </div>
 <div class="rkx-staff-panel-grid">
   <article class="rkx-staff-panel">
-    <p class="rkx-kicker">Presentation</p>
-    <h3>Theme and navigation</h3>
+    <p class="rkx-kicker">Build</p>
+    <h3>Content and structure</h3>
     <div class="rkx-side-stack">
-      <a href="<?php echo esc_url(admin_url('themes.php')); ?>">Themes</a>
-      <a href="<?php echo esc_url(admin_url('nav-menus.php')); ?>">Menus</a>
-      <a href="<?php echo esc_url(admin_url('widgets.php')); ?>">Widgets</a>
-      <a href="<?php echo esc_url($bridge_settings_url); ?>">Archive Bridge Settings</a>
+      <a href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
+      <a href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
+      <a href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Public Collections View</a>
+      <a href="<?php echo esc_url(home_url('/archive-items/')); ?>">Public Records View</a>
     </div>
   </article>
   <article class="rkx-staff-panel">
     <p class="rkx-kicker">Security</p>
-    <h3>User and profile controls</h3>
+    <h3>User and access controls</h3>
     <div class="rkx-side-stack">
       <a href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Portal User Management</a>
-      <a href="<?php echo esc_url(admin_url('users.php')); ?>">Portal Users</a>
-      <a href="<?php echo esc_url(admin_url('profile.php')); ?>">My Profile</a>
-      <a href="<?php echo esc_url(wp_lostpassword_url()); ?>">Password Reset</a>
+      <a href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Access Queue</a>
+      <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access Page</a>
+      <a href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
     </div>
   </article>
   <article class="rkx-staff-panel">
-    <p class="rkx-kicker">Archive Admin</p>
-    <h3>Archive control layer</h3>
+    <p class="rkx-kicker">Public Surface</p>
+    <h3>What visitors see</h3>
     <div class="rkx-side-stack">
-      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Open Archive Portal</a>
-      <?php if ($archive_admin_url !== ''): ?>
-      <a href="<?php echo esc_url($archive_admin_url); ?>">Open Archive Admin</a>
-      <?php endif; ?>
+      <a href="<?php echo esc_url(home_url('/')); ?>">Homepage</a>
+      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
+      <a href="<?php echo esc_url(home_url('/villages/')); ?>">Village Directory</a>
+      <a href="<?php echo esc_url(home_url('/submit/')); ?>">Submit Idea</a>
     </div>
   </article>
 </div>

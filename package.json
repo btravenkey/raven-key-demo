@@ -21,7 +21,9 @@
     "check:sprint2-readiness": "node ravenkey-app/check-sprint2-readiness.js",
     "build:sprint2-evidence-bundle": "node ravenkey-app/build-sprint2-evidence-bundle.js",
     "check:summary-consistency": "ravenkey-autonomous/06-build/scripts/check_summary_consistency.sh",
-    "check:sprint2-evidence-bundle": "node ravenkey-app/check-sprint2-evidence-bundle.js"
+    "check:sprint2-evidence-bundle": "node ravenkey-app/check-sprint2-evidence-bundle.js",
+    "harvest:nulato": "python3 scripts/harvest-nulato-archive.py discover",
+    "check:harvest:nulato": "scripts/check-nulato-harvester.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.2",

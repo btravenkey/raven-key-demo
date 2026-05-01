@@ -22,7 +22,6 @@ if ($rk_login_status === 'failed') {
 }
 $rk_is_staff_user = is_user_logged_in() && function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $rk_dashboard_url = function_exists('ravenkey_portal_dashboard_url') ? ravenkey_portal_dashboard_url() : home_url('/my-submissions/');
-$rk_archive_admin_url = function_exists('ravenkey_get_archive_admin_url') ? rtrim((string) ravenkey_get_archive_admin_url(), '/') : '';
 $rk_guest_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_guest') : [];
 $rk_member_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_member') : [];
 $rk_staff_links = function_exists('ravenkey_get_menu_links_by_location') ? ravenkey_get_menu_links_by_location('access_staff') : [];
@@ -103,10 +102,11 @@ $rkx_explore_links = [
               </summary>
               <div class="nav-login-menu" role="menu" aria-label="Portal links">
                 <?php if (is_user_logged_in()): ?>
+                <?php if ($rk_is_staff_user): ?>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Portal</a>
-                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(admin_url()); ?>">Site Admin</a>
-                <?php if ($rk_archive_admin_url !== ''): ?>
-                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url($rk_archive_admin_url); ?>">Archive Admin</a>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Settings</a>
+                <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
                 <?php endif; ?>
                 <a class="nav-utility-login" role="menuitem" href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
                   <?php foreach ($rk_member_links as $rk_link): ?>

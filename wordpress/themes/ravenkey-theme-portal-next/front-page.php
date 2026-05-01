@@ -1,10 +1,16 @@
 <?php
 get_header();
 $rkx_gallery = [
+  ['image' => get_template_directory_uri() . '/assets/marquee/nulato-nara-23942227.jpg', 'alt' => 'Nulato, Alaska village view, historic archive photograph'],
+  ['image' => get_template_directory_uri() . '/assets/marquee/nulato-nara-23942229.jpg', 'alt' => 'Nulato, Alaska community scene, historic archive photograph'],
   ['image' => get_template_directory_uri() . '/assets/marquee/alaska-canoe-race-1907.jpg', 'alt' => 'Alaska canoe race, 1907'],
   ['image' => get_template_directory_uri() . '/assets/marquee/alaska-native-canoe-race.jpg', 'alt' => 'Alaska Native canoe race in Juneau'],
+  ['image' => get_template_directory_uri() . '/assets/marquee/aleut-bridal-party-1896.jpg', 'alt' => 'Aleut bridal party portrait, Alaska, 1896'],
+  ['image' => get_template_directory_uri() . '/assets/marquee/innoko-schoolhouse-1914.jpg', 'alt' => 'Community schoolhouse at Innoko, Alaska, 1914'],
+  ['image' => get_template_directory_uri() . '/assets/marquee/native-women-salmon.jpg', 'alt' => 'Alaska Native women processing salmon at fish camp'],
   ['image' => get_template_directory_uri() . '/assets/marquee/tlingit-women-canoes.jpg', 'alt' => 'Tlingit women in canoes, coastal Alaska'],
   ['image' => get_template_directory_uri() . '/assets/marquee/innoko-canoes-1914.jpg', 'alt' => 'Canoes moored at Innoko River village, Alaska'],
+  ['image' => get_template_directory_uri() . '/assets/marquee/wrangell-canoes-homes.jpg', 'alt' => 'Canoes and shoreline homes near Wrangell, Alaska'],
 ];
 ?>
 <main class="site-shell rkx-v3-home">
@@ -27,12 +33,18 @@ $rkx_gallery = [
     </div>
   </section>
 
-  <section class="rkx-v3-gallery" aria-label="Community image stream">
-    <?php foreach ($rkx_gallery as $item): ?>
-    <figure class="rkx-v3-gallery-item">
-      <img src="<?php echo esc_url((string) $item['image']); ?>" alt="<?php echo esc_attr((string) $item['alt']); ?>">
-    </figure>
-    <?php endforeach; ?>
+  <section class="rkx-v3-gallery rkx-v3-gallery-marquee" aria-label="Community image stream" data-rkx-museum-marquee>
+    <div class="rkx-marquee-viewport" data-rkx-marquee-viewport>
+      <div class="rkx-marquee-v3-track" data-rkx-marquee-track>
+        <?php for ($rkx_loop = 0; $rkx_loop < 2; $rkx_loop++): ?>
+          <?php foreach ($rkx_gallery as $item): ?>
+          <figure class="rkx-v3-gallery-item">
+            <img src="<?php echo esc_url((string) $item['image']); ?>" alt="<?php echo esc_attr((string) $item['alt']); ?>">
+          </figure>
+          <?php endforeach; ?>
+        <?php endfor; ?>
+      </div>
+    </div>
   </section>
 
   <section class="rkx-v3-grid">
@@ -56,4 +68,84 @@ $rkx_gallery = [
     </article>
   </section>
 </main>
+<script>
+(function(){
+  var roots = Array.prototype.slice.call(document.querySelectorAll('[data-rkx-museum-marquee]'));
+  roots.forEach(function(root){
+    var viewport = root.querySelector('[data-rkx-marquee-viewport]');
+    var track = root.querySelector('[data-rkx-marquee-track]');
+    if (!viewport || !track) return;
+    var paused = false;
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startScroll = 0;
+    var last = 0;
+    var speed = 0.028;
+
+    function halfWidth(){
+      return Math.max(1, track.scrollWidth / 2);
+    }
+
+    function setPaused(next){
+      paused = !!next;
+      root.classList.toggle('is-paused', paused);
+      root.setAttribute('aria-label', paused ? 'Community image stream paused' : 'Community image stream moving');
+    }
+
+    function tick(now){
+      if (!last) last = now;
+      var delta = Math.min(48, now - last);
+      last = now;
+      if (!paused) {
+        viewport.scrollLeft += delta * speed;
+        var midpoint = halfWidth();
+        if (viewport.scrollLeft >= midpoint) {
+          viewport.scrollLeft -= midpoint;
+        }
+      }
+      window.requestAnimationFrame(tick);
+    }
+
+    viewport.addEventListener('pointerdown', function(event){
+      dragging = true;
+      moved = false;
+      startX = event.clientX;
+      startScroll = viewport.scrollLeft;
+      viewport.classList.add('is-dragging');
+      viewport.setPointerCapture(event.pointerId);
+    });
+
+    viewport.addEventListener('pointermove', function(event){
+      if (!dragging) return;
+      var delta = event.clientX - startX;
+      if (Math.abs(delta) > 4) {
+        moved = true;
+        setPaused(true);
+      }
+      viewport.scrollLeft = startScroll - delta;
+    });
+
+    function endDrag(event){
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove('is-dragging');
+      if (viewport.hasPointerCapture(event.pointerId)) {
+        viewport.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('click', function(){
+      if (moved) {
+        moved = false;
+        return;
+      }
+      setPaused(!paused);
+    });
+    window.requestAnimationFrame(tick);
+  });
+})();
+</script>
 <?php get_footer(); ?>

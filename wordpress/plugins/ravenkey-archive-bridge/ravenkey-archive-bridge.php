@@ -19,6 +19,7 @@ final class Ravenkey_Archive_Bridge {
     private const OPTION_NAME = 'ravenkey_archive_bridge_options';
     private const CACHE_GROUP = 'ravenkey_archive_bridge_v2';
     private const BETA_LOGIN_PATH = 'beta-login';
+    private const METADATA_GATE_OVERRIDE_OPTION = 'ravenkey_archive_bridge_metadata_gate_overrides';
 
     public function __construct() {
         add_action('init', [$this, 'handle_beta_login_submission']);
@@ -670,6 +671,16 @@ final class Ravenkey_Archive_Bridge {
             return new WP_Error('rab_staff_review_invalid_item', 'A valid item id is required.', ['status' => 400]);
         }
 
+        $existing = $this->request('items/' . $itemId, []);
+        if (is_wp_error($existing) || !is_array($existing)) {
+            return new WP_Error('rab_staff_review_item_not_found', 'Archive item not found.', ['status' => 404]);
+        }
+        $gateProfile = $this->get_metadata_gate_profile_for_item($itemId);
+        $gateError = $this->validate_archive_item_metadata_gate($existing, $gateProfile);
+        if (is_wp_error($gateError)) {
+            return $gateError;
+        }
+
         $updated = $this->archive_json_request('items/' . $itemId, 'PATCH', ['o:is_public' => true]);
         if (is_wp_error($updated)) {
             return $updated;
@@ -767,10 +778,26 @@ final class Ravenkey_Archive_Bridge {
         $date = trim((string) $request->get_param('date'));
         $creator = trim((string) $request->get_param('creator'));
         $contributor = trim((string) $request->get_param('contributor'));
+        $rights = trim((string) $request->get_param('rights'));
+        $source = trim((string) $request->get_param('source'));
         $itemSetId = (int) $request->get_param('item_set_id');
         $isPublic = !empty($request->get_param('is_public'));
         $resourceTemplateId = (int) $request->get_param('resource_template_id');
         $resourceClassId = (int) $request->get_param('resource_class_id');
+
+        $gateInputError = $this->validate_archive_item_publish_input_gate([
+            'title' => $title,
+            'date' => $date,
+            'community' => $community,
+            'rights' => $rights,
+            'source' => $source,
+            'is_public' => $isPublic,
+            'metadata_gate_required' => $request->get_param('metadata_gate_required'),
+        ]);
+        if (is_wp_error($gateInputError)) {
+            return $gateInputError;
+        }
+
         $classContext = $this->resolve_resource_class_context($resourceClassId);
         $identifierPrefix = $this->resolve_identifier_prefix(
             $classContext['term'],
@@ -833,11 +860,31 @@ final class Ravenkey_Archive_Bridge {
         if ($contributor !== '') {
             $payload['dcterms:contributor'] = [$this->literal_value($propertyIds['contributor'], $contributor)];
         }
+        if ($rights !== '') {
+            $rightsPropertyId = $this->get_optional_archive_property_id('dcterms:rights');
+            if ($rightsPropertyId > 0) {
+                $payload['dcterms:rights'] = [$this->literal_value($rightsPropertyId, $rights)];
+            }
+        }
+        if ($source !== '') {
+            $sourcePropertyId = $this->get_optional_archive_property_id('dcterms:source');
+            if ($sourcePropertyId > 0) {
+                $payload['dcterms:source'] = [$this->literal_value($sourcePropertyId, $source)];
+            }
+        }
         $this->apply_template_values_to_payload($request, $payload);
 
         $created = $this->archive_json_request('items', 'POST', $payload);
         if (is_wp_error($created)) {
             return $created;
+        }
+        $createdId = (int) ($created['o:id'] ?? 0);
+        if ($createdId > 0) {
+            $this->save_metadata_gate_profile_for_item(
+                $createdId,
+                $request->get_param('metadata_gate_required'),
+                trim((string) $request->get_param('metadata_gate_note'))
+            );
         }
         $this->clear_archive_cache();
 
@@ -845,6 +892,173 @@ final class Ravenkey_Archive_Bridge {
             'ok' => true,
             'item' => $this->normalize_archive_resource_detail($created, 'item'),
         ]);
+    }
+
+    private function validate_archive_item_publish_input_gate(array $input) {
+        $isPublic = !empty($input['is_public']);
+        if (!$isPublic) {
+            return true;
+        }
+
+        $profile = $this->normalize_metadata_gate_profile($input['metadata_gate_required'] ?? null);
+        $missing = [];
+        $title = trim((string) ($input['title'] ?? ''));
+        if (!empty($profile['title']) && ($title === '' || strtolower($title) === 'untitled')) {
+            $missing[] = 'title';
+        }
+        if (!empty($profile['date']) && trim((string) ($input['date'] ?? '')) === '') {
+            $missing[] = 'date';
+        }
+        if (!empty($profile['community']) && trim((string) ($input['community'] ?? '')) === '') {
+            $missing[] = 'community';
+        }
+        if (!empty($profile['rights']) && trim((string) ($input['rights'] ?? '')) === '') {
+            $missing[] = 'rights';
+        }
+        if (!empty($profile['source']) && trim((string) ($input['source'] ?? '')) === '') {
+            $missing[] = 'source';
+        }
+
+        if (!empty($missing)) {
+            return new WP_Error(
+                'rab_staff_metadata_gate_failed',
+                'Metadata quality gate blocked publishing. Missing required metadata: ' . implode(', ', $missing) . '.',
+                [
+                    'status' => 422,
+                    'missing' => $missing,
+                    'hint' => 'For immediate publish, include title, date, community, rights, and source. Media is validated at approval.',
+                ]
+            );
+        }
+
+        return true;
+    }
+
+    private function validate_archive_item_metadata_gate(array $item, ?array $profile = null) {
+        $profile = $this->normalize_metadata_gate_profile($profile);
+        $missing = [];
+
+        $title = trim((string) ($item['o:title'] ?? ''));
+        if (!empty($profile['title']) && ($title === '' || strtolower($title) === 'untitled')) {
+            $missing[] = 'title';
+        }
+        if (!empty($profile['date']) && $this->extract_value($item, 'dcterms:date') === '') {
+            $missing[] = 'date';
+        }
+
+        $communityTerm = (string) ($this->get_options()['community_property_term'] ?? 'dcterms:spatial');
+        if ($communityTerm === '') {
+            $communityTerm = 'dcterms:spatial';
+        }
+        if (!empty($profile['community']) && $this->extract_value($item, $communityTerm) === '') {
+            $missing[] = 'community';
+        }
+        if (!empty($profile['rights']) && $this->extract_value($item, 'dcterms:rights') === '') {
+            $missing[] = 'rights';
+        }
+        if (!empty($profile['source']) && $this->extract_value($item, 'dcterms:source') === '') {
+            $missing[] = 'source';
+        }
+        if (!empty($profile['creator']) && $this->extract_value($item, 'dcterms:creator') === '') {
+            $missing[] = 'creator';
+        }
+        if (!empty($profile['contributor']) && $this->extract_value($item, 'dcterms:contributor') === '') {
+            $missing[] = 'contributor';
+        }
+        if (!empty($profile['description']) && $this->extract_value($item, 'dcterms:description') === '') {
+            $missing[] = 'description';
+        }
+        if (!empty($profile['type']) && $this->extract_value($item, 'dcterms:type') === '') {
+            $missing[] = 'type';
+        }
+
+        $mediaList = $item['o:media'] ?? null;
+        if (!empty($profile['media']) && (!is_array($mediaList) || count($mediaList) < 1)) {
+            $missing[] = 'media';
+        }
+
+        if (!empty($missing)) {
+            return new WP_Error(
+                'rab_staff_metadata_gate_failed',
+                'Metadata quality gate blocked publishing. Missing required metadata: ' . implode(', ', $missing) . '.',
+                [
+                    'status' => 422,
+                    'missing' => $missing,
+                ]
+            );
+        }
+
+        return true;
+    }
+
+    private function metadata_gate_defaults(): array {
+        return [
+            'title' => true,
+            'community' => true,
+            'rights' => true,
+            'date' => true,
+            'source' => true,
+            'media' => true,
+            'creator' => false,
+            'contributor' => false,
+            'description' => false,
+            'type' => false,
+        ];
+    }
+
+    private function metadata_gate_locked_fields(): array {
+        return ['title', 'community', 'rights'];
+    }
+
+    private function normalize_metadata_gate_profile($raw): array {
+        $profile = $this->metadata_gate_defaults();
+        $locked = $this->metadata_gate_locked_fields();
+        if (is_array($raw)) {
+            foreach ($profile as $field => $defaultValue) {
+                if (array_key_exists($field, $raw)) {
+                    $profile[$field] = !empty($raw[$field]);
+                }
+            }
+        }
+        foreach ($locked as $field) {
+            $profile[$field] = true;
+        }
+        return $profile;
+    }
+
+    private function get_metadata_gate_profile_for_item(int $itemId): array {
+        if ($itemId < 1) {
+            return $this->metadata_gate_defaults();
+        }
+        $all = get_option(self::METADATA_GATE_OVERRIDE_OPTION, []);
+        if (!is_array($all)) {
+            return $this->metadata_gate_defaults();
+        }
+        $entry = $all[(string) $itemId] ?? null;
+        if (!is_array($entry)) {
+            return $this->metadata_gate_defaults();
+        }
+        return $this->normalize_metadata_gate_profile($entry['required'] ?? null);
+    }
+
+    private function save_metadata_gate_profile_for_item(int $itemId, $required, string $note = ''): void {
+        if ($itemId < 1) {
+            return;
+        }
+        $all = get_option(self::METADATA_GATE_OVERRIDE_OPTION, []);
+        if (!is_array($all)) {
+            $all = [];
+        }
+        $all[(string) $itemId] = [
+            'required' => $this->normalize_metadata_gate_profile($required),
+            'note' => sanitize_textarea_field($note),
+            'updated_gmt' => gmdate('c'),
+            'updated_by' => (int) get_current_user_id(),
+        ];
+        if (count($all) > 2000) {
+            $all = array_slice($all, -2000, null, true);
+        }
+        update_option(self::METADATA_GATE_OVERRIDE_OPTION, $all, false);
     }
 
     public function handle_staff_archive_item_identifier_preview(WP_REST_Request $request) {
@@ -2300,7 +2514,7 @@ final class Ravenkey_Archive_Bridge {
         $type = $this->extract_value($resource, 'dcterms:type');
         $date = $this->extract_value($resource, 'dcterms:date');
         $community = $this->extract_value($resource, $this->get_options()['community_property_term']);
-        $thumbnail = (string) ($resource['thumbnail_display_urls']['large'] ?? $resource['thumbnail_display_urls']['medium'] ?? '');
+        $thumbnail = $this->normalize_public_archive_url((string) ($resource['thumbnail_display_urls']['large'] ?? $resource['thumbnail_display_urls']['medium'] ?? ''));
         $itemCount = isset($resource['o:item_count']) ? (int) $resource['o:item_count'] : null;
         $media = [];
 
@@ -2341,9 +2555,9 @@ final class Ravenkey_Archive_Bridge {
 
     private function normalize_archive_media_detail(array $media): array {
         $mediaType = strtolower((string) ($media['o:media_type'] ?? ''));
-        $originalUrl = (string) ($media['o:original_url'] ?? '');
-        $thumbLarge = (string) ($media['thumbnail_display_urls']['large'] ?? '');
-        $thumbMedium = (string) ($media['thumbnail_display_urls']['medium'] ?? '');
+        $originalUrl = $this->normalize_public_archive_url((string) ($media['o:original_url'] ?? ''));
+        $thumbLarge = $this->normalize_public_archive_url((string) ($media['thumbnail_display_urls']['large'] ?? ''));
+        $thumbMedium = $this->normalize_public_archive_url((string) ($media['thumbnail_display_urls']['medium'] ?? ''));
         $title = trim((string) ($media['o:title'] ?? ''));
         $data = is_array($media['data'] ?? null) ? $media['data'] : [];
 
@@ -2361,6 +2575,42 @@ final class Ravenkey_Archive_Bridge {
             'sha256' => (string) ($data['sha256'] ?? ($media['o:sha256'] ?? '')),
             'category' => (string) ($data['media_category'] ?? ''),
         ];
+    }
+
+    private function normalize_public_archive_url(string $url): string {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+
+        $options = $this->get_options();
+        $internalBase = rtrim((string) ($options['api_internal_base_url'] ?? ''), '/');
+        $publicBase = rtrim((string) ($options['api_base_url'] ?? ''), '/');
+        if ($internalBase === '' || $publicBase === '') {
+            return $url;
+        }
+
+        if ($url === $internalBase || str_starts_with($url, $internalBase . '/')) {
+            return $publicBase . substr($url, strlen($internalBase));
+        }
+
+        $urlParts = wp_parse_url($url);
+        $internalParts = wp_parse_url($internalBase);
+        $publicParts = wp_parse_url($publicBase);
+        if (!is_array($urlParts) || !is_array($internalParts) || !is_array($publicParts)) {
+            return $url;
+        }
+
+        $urlHost = strtolower((string) ($urlParts['host'] ?? ''));
+        $internalHost = strtolower((string) ($internalParts['host'] ?? ''));
+        if ($urlHost === '' || $internalHost === '' || $urlHost !== $internalHost) {
+            return $url;
+        }
+
+        $path = (string) ($urlParts['path'] ?? '');
+        $query = isset($urlParts['query']) ? '?' . (string) $urlParts['query'] : '';
+        $fragment = isset($urlParts['fragment']) ? '#' . (string) $urlParts['fragment'] : '';
+        return $publicBase . $path . $query . $fragment;
     }
 
     private function resolve_resource_title(array $resource): string {

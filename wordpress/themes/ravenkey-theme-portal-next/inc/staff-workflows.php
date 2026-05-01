@@ -88,6 +88,27 @@ function ravenkey_staff_workspace_items(): array {
         ],
     ];
 
+    if (function_exists('ravenkey_current_user_can_manage_tools') && ravenkey_current_user_can_manage_tools()) {
+        $items[] = [
+            'slug' => 'staff-tools',
+            'label' => 'Tools',
+            'title' => 'Staff Tools',
+            'summary' => 'Run guarded research and operational utilities from the staff workspace.',
+            'desc' => 'Staff tools',
+            'url' => home_url('/staff-tools/'),
+            'mark' => 'TL',
+        ];
+        $items[] = [
+            'slug' => 'staff-tools-harvester',
+            'label' => 'Harvester',
+            'title' => 'Village Intelligence Harvester',
+            'summary' => 'Create staff-reviewed village research packets from approved public sources.',
+            'desc' => 'Village research',
+            'url' => home_url('/staff-tools-harvester/'),
+            'mark' => 'VH',
+        ];
+    }
+
     if ($can_open_admin_hub) {
         $items[] = [
             'slug' => 'staff-admin',
@@ -137,6 +158,13 @@ function ravenkey_staff_workspace_sections(): array {
             ],
         ],
         [
+            'title' => 'Tools',
+            'items' => [
+                $by_slug['staff-tools'] ?? null,
+                $by_slug['staff-tools-harvester'] ?? null,
+            ],
+        ],
+        [
             'title' => 'Settings',
             'items' => [
                 $by_slug['staff-settings'] ?? null,
@@ -175,7 +203,7 @@ function ravenkey_staff_workspace_current_item(string $active_slug): array {
 
 function ravenkey_render_staff_access_gate(string $title = 'Staff access required', string $message = 'This workspace is available to archivists, editors, and administrators.'): void {
     ?>
-    <main class="site-shell page-shell">
+    <main class="site-shell page-shell rkx-v3-shell rkx-staff-shell-v3">
       <article class="rkx-prose">
         <p class="rkx-kicker">Access</p>
         <h1 class="rkx-page-title"><?php echo esc_html($title); ?></h1>
@@ -189,6 +217,23 @@ function ravenkey_render_staff_access_gate(string $title = 'Staff access require
       </article>
     </main>
     <?php
+}
+
+function ravenkey_staff_workspace_glyph(string $slug): string {
+    $map = [
+        'staff-console' => '⌘',
+        'staff-review-submissions' => '✉',
+        'staff-review-access-requests' => '🔐',
+        'staff-archive-review' => '🗂',
+        'staff-create-item-set' => '🗃',
+        'staff-create-item' => '📄',
+        'staff-settings' => '⚙',
+        'staff-tools' => '⌁',
+        'staff-tools-harvester' => '⌕',
+        'staff-admin' => '🧭',
+        'staff-manage-users' => '👥',
+    ];
+    return $map[$slug] ?? '•';
 }
 
 function ravenkey_render_staff_workspace_start(string $active_slug, ?string $title = null, ?string $summary = null, array $actions = []): void {
@@ -208,7 +253,7 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
     $workspace_summary = $summary ?: (string) $current['summary'];
     $queue_total = (int) $staff_counts['submission_pending'] + (int) $staff_counts['submission_followup'] + (int) $staff_counts['access_pending'] + (int) $staff_counts['access_followup'];
     ?>
-    <main class="site-shell page-shell">
+    <main class="site-shell page-shell rkx-v3-shell rkx-staff-shell-v3">
       <section class="rkx-staff-layout">
         <aside class="rkx-staff-sidebar" aria-label="Staff navigation">
           <div class="rkx-staff-sidebar-card">
@@ -221,6 +266,7 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
                 <p class="rkx-staff-nav-group-label"><?php echo esc_html((string) $section['title']); ?></p>
                 <?php foreach ($section['items'] as $item): ?>
                 <a class="rkx-staff-nav-item <?php echo sanitize_key($active_slug) === $item['slug'] ? 'is-active' : ''; ?>" href="<?php echo esc_url((string) $item['url']); ?>"<?php echo sanitize_key($active_slug) === $item['slug'] ? ' aria-current="page"' : ''; ?>>
+                  <span class="rkx-staff-nav-glyph" aria-hidden="true"><?php echo esc_html(ravenkey_staff_workspace_glyph((string) $item['slug'])); ?></span>
                   <span class="rkx-staff-nav-copy">
                     <strong><?php echo esc_html((string) $item['label']); ?></strong>
                   </span>
@@ -286,6 +332,9 @@ function ravenkey_staff_workflow_status_summary(string $kind): array {
     }
     if ($kind === 'users' && !current_user_can('edit_users')) {
         return ['status' => 'error', 'message' => 'You do not have permission to manage users.'];
+    }
+    if ($kind === 'tools' && (!function_exists('ravenkey_current_user_can_manage_tools') || !ravenkey_current_user_can_manage_tools())) {
+        return ['status' => 'error', 'message' => 'You do not have tool management access.'];
     }
     if (($kind === 'submissions' || $kind === 'access') && !ravenkey_current_user_can_staff_console()) {
         return ['status' => 'error', 'message' => 'You do not have staff access.'];
@@ -473,18 +522,25 @@ function ravenkey_staff_handle_submission_bulk_update(): void {
 add_action('admin_post_rk_staff_submission_bulk_update', 'ravenkey_staff_handle_submission_bulk_update');
 
 function ravenkey_staff_handle_access_request_update(): void {
+    $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? home_url('/staff-review-access-requests/')));
+    if ($redirect_to === '' || strpos($redirect_to, home_url('/')) !== 0) {
+        $redirect_to = home_url('/staff-review-access-requests/');
+    }
     if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {
-        ravenkey_staff_redirect_with_message('/staff-review-access-requests/', 'error', 'Staff access required.');
+        wp_safe_redirect(add_query_arg(['staff_status' => 'error', 'staff_message' => 'Staff access required.'], $redirect_to));
+        exit;
     }
     if (!wp_verify_nonce((string) ($_POST['rk_staff_access_nonce'] ?? ''), 'rk_staff_access_update')) {
-        ravenkey_staff_redirect_with_message('/staff-review-access-requests/', 'error', 'Security check failed.');
+        wp_safe_redirect(add_query_arg(['staff_status' => 'error', 'staff_message' => 'Security check failed.'], $redirect_to));
+        exit;
     }
 
     $request_id = (int) ($_POST['request_id'] ?? 0);
     $request_type = function_exists('ravenkey_account_request_cpt') ? ravenkey_account_request_cpt() : 'rk_account_request';
     $post = get_post($request_id);
     if (!$post instanceof WP_Post || $post->post_type !== $request_type) {
-        ravenkey_staff_redirect_with_message('/staff-review-access-requests/', 'error', 'Access request not found.');
+        wp_safe_redirect(add_query_arg(['staff_status' => 'error', 'staff_message' => 'Access request not found.'], $redirect_to));
+        exit;
     }
 
     $allowed = array_keys(function_exists('ravenkey_account_request_statuses') ? ravenkey_account_request_statuses() : []);
@@ -496,8 +552,15 @@ function ravenkey_staff_handle_access_request_update(): void {
         'ID' => $request_id,
         'post_status' => $status,
     ]);
+    if (function_exists('ravenkey_account_request_meta_map')) {
+        $meta = ravenkey_account_request_meta_map();
+        if (!empty($meta['review_notes'])) {
+            update_post_meta($request_id, (string) $meta['review_notes'], sanitize_textarea_field((string) ($_POST['review_notes'] ?? '')));
+        }
+    }
 
-    ravenkey_staff_redirect_with_message('/staff-review-access-requests/', 'success', 'Access request updated.');
+    wp_safe_redirect(add_query_arg(['staff_status' => 'success', 'staff_message' => 'Access request updated.'], $redirect_to));
+    exit;
 }
 add_action('admin_post_rk_staff_access_update', 'ravenkey_staff_handle_access_request_update');
 
@@ -538,6 +601,34 @@ function ravenkey_staff_assignable_roles(): array {
         $roles['administrator'] = 'Administrator';
     }
     return $roles;
+}
+
+function ravenkey_staff_get_bulk_user_action_log(): array {
+    $entries = get_option('ravenkey_staff_user_bulk_action_log', []);
+    return is_array($entries) ? $entries : [];
+}
+
+function ravenkey_staff_log_bulk_user_action(string $action, array $user_ids, array $meta = []): void {
+    $entries = ravenkey_staff_get_bulk_user_action_log();
+    $actor_id = (int) get_current_user_id();
+    $actor = $actor_id > 0 ? get_user_by('id', $actor_id) : null;
+    $actor_name = $actor instanceof WP_User ? (string) ($actor->display_name ?: $actor->user_login) : 'Unknown';
+    $clean_ids = array_values(array_unique(array_filter(array_map('intval', $user_ids), static fn($id) => $id > 0)));
+
+    array_unshift($entries, [
+        'time_gmt' => gmdate('c'),
+        'actor_id' => $actor_id,
+        'actor_name' => $actor_name,
+        'action' => $action,
+        'user_count' => count($clean_ids),
+        'user_ids' => $clean_ids,
+        'meta' => $meta,
+    ]);
+
+    if (count($entries) > 100) {
+        $entries = array_slice($entries, 0, 100);
+    }
+    update_option('ravenkey_staff_user_bulk_action_log', $entries, false);
 }
 
 function ravenkey_staff_handle_user_create(): void {
@@ -689,6 +780,124 @@ function ravenkey_staff_handle_user_details_update(): void {
     ravenkey_staff_redirect_with_message('/staff-manage-users/', 'success', 'User account updated.');
 }
 add_action('admin_post_rk_staff_user_edit', 'ravenkey_staff_handle_user_details_update');
+
+function ravenkey_staff_handle_user_bulk_action(): void {
+    if (!is_user_logged_in() || !current_user_can('edit_users')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'User management permission required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_user_bulk_nonce'] ?? ''), 'rk_staff_user_bulk_action')) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Security check failed.');
+    }
+
+    $action = sanitize_key((string) ($_POST['bulk_action'] ?? ''));
+    $allowed_actions = ['send_reset', 'delete_users'];
+    if (!in_array($action, $allowed_actions, true)) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Invalid bulk action.');
+    }
+
+    $raw_ids = isset($_POST['user_ids']) && is_array($_POST['user_ids']) ? (array) $_POST['user_ids'] : [];
+    $user_ids = array_values(array_unique(array_filter(array_map('intval', $raw_ids), static fn($id) => $id > 0)));
+    if (count($user_ids) < 1) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Select at least one user.');
+    }
+    if (count($user_ids) > 100) {
+        ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Bulk actions are limited to 100 users at a time.');
+    }
+
+    $success = 0;
+    $failed = 0;
+    $meta = [];
+
+    if ($action === 'set_role') {
+        $role = sanitize_key((string) ($_POST['bulk_role'] ?? ''));
+        $allowed_roles = array_keys(ravenkey_staff_assignable_roles());
+        if (!in_array($role, $allowed_roles, true)) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Invalid bulk role.');
+        }
+        $meta['role'] = $role;
+        foreach ($user_ids as $user_id) {
+            $user = get_user_by('id', $user_id);
+            if (!$user instanceof WP_User) {
+                $failed++;
+                continue;
+            }
+            if ((int) $user_id === (int) get_current_user_id() && current_user_can('manage_options') && $role !== 'administrator') {
+                $failed++;
+                continue;
+            }
+            $user->set_role($role);
+            $success++;
+        }
+    } elseif ($action === 'send_reset') {
+        foreach ($user_ids as $user_id) {
+            $user = get_user_by('id', $user_id);
+            if (!$user instanceof WP_User) {
+                $failed++;
+                continue;
+            }
+            if (!current_user_can('edit_user', $user_id)) {
+                $failed++;
+                continue;
+            }
+            retrieve_password((string) $user->user_login);
+            $success++;
+        }
+    } elseif ($action === 'delete_users') {
+        if (!current_user_can('delete_users') || !current_user_can('manage_options')) {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Administrator permission required for bulk delete.');
+        }
+        $confirm_token = strtoupper(trim((string) ($_POST['bulk_delete_confirm'] ?? '')));
+        if ($confirm_token !== 'DELETE') {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Bulk delete confirmation text did not match.');
+        }
+        if ((string) ($_POST['bulk_delete_second_confirm'] ?? '') !== '1') {
+            ravenkey_staff_redirect_with_message('/staff-manage-users/', 'error', 'Bulk delete second confirmation was not accepted.');
+        }
+        foreach ($user_ids as $user_id) {
+            if ((int) $user_id === (int) get_current_user_id()) {
+                $failed++;
+                continue;
+            }
+            $user = get_user_by('id', $user_id);
+            if (!$user instanceof WP_User) {
+                $failed++;
+                continue;
+            }
+            if (!current_user_can('delete_user', $user_id)) {
+                $failed++;
+                continue;
+            }
+            if (in_array('administrator', (array) $user->roles, true)) {
+                $failed++;
+                continue;
+            }
+            $deleted = wp_delete_user($user_id);
+            if ($deleted) {
+                $success++;
+            } else {
+                $failed++;
+            }
+        }
+    }
+
+    ravenkey_staff_log_bulk_user_action($action, $user_ids, $meta + [
+        'success' => $success,
+        'failed' => $failed,
+        'ip' => sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? '')),
+        'user_agent' => substr(sanitize_text_field((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 255),
+    ]);
+
+    $label = 'password reset';
+    if ($action === 'delete_users') {
+        $label = 'user deletion';
+    }
+    ravenkey_staff_redirect_with_message(
+        '/staff-manage-users/',
+        'success',
+        sprintf('Bulk %s complete. Success: %d. Failed: %d.', $label, $success, $failed)
+    );
+}
+add_action('admin_post_rk_staff_user_bulk_action', 'ravenkey_staff_handle_user_bulk_action');
 
 function ravenkey_staff_handle_sync_access_accounts(): void {
     if (!is_user_logged_in() || !current_user_can('edit_users')) {
