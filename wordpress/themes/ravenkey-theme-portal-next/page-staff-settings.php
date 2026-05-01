@@ -57,62 +57,63 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     ['label' => 'Console', 'url' => home_url('/staff-console/')],
 ]);
 ?>
-<div class="rkx-staff-content-grid">
-  <article class="rkx-staff-panel rkx-staff-panel-wide">
-    <p class="rkx-kicker">Portal Core</p>
-    <h2>Settings and access control</h2>
-    <div class="rkx-link-row">
+<div class="rkx-settings-dashboard">
+  <article class="rkx-staff-panel rkx-settings-panel rkx-settings-panel-hero">
+    <p class="rkx-kicker">Quick Actions</p>
+    <h2>Open the main work areas</h2>
+    <p class="rkx-page-copy">These are the primary places staff use most often. Everything below is slower-moving configuration.</p>
+    <div class="rkx-settings-quick-actions">
       <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access Requests</a>
       <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
       <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
       <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Admin Hub</a>
     </div>
   </article>
-  <article class="rkx-staff-panel rkx-staff-panel-rail">
-    <p class="rkx-kicker">Bridge</p>
-    <h2>Workspace navigation</h2>
-    <div class="rkx-side-stack">
-      <a class="btn btn-primary" href="<?php echo esc_url($back_url); ?>">Back to previous page</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-console/')); ?>">Staff Console</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Staff Admin</a>
-    </div>
-  </article>
-</div>
 
-<div class="rkx-staff-panel-grid">
-  <article class="rkx-staff-panel">
-    <p class="rkx-kicker">Portal</p>
-    <h3>Site controls</h3>
-    <div class="rkx-link-row">
-      <?php foreach ($portal_links as $link): ?>
-      <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
-      <?php endforeach; ?>
-    </div>
-    <details style="margin-top:10px;">
-      <summary class="btn btn-ghost">More site tools</summary>
-      <div class="rkx-link-row" style="margin-top:10px;">
-        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_about); ?>">About Page</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_contact); ?>">Contact Page</a>
+  <div class="rkx-settings-grid">
+    <article class="rkx-staff-panel rkx-settings-panel">
+      <p class="rkx-kicker">Portal</p>
+      <h3>Site controls</h3>
+      <p class="rkx-page-copy">Open the portal surfaces that staff edit or monitor.</p>
+      <div class="rkx-settings-list">
+        <?php foreach ($portal_links as $link): ?>
+        <a class="rkx-settings-link" href="<?php echo esc_url((string) $link['url']); ?>">
+          <span>
+            <strong><?php echo esc_html((string) $link['label']); ?></strong>
+            <small>Open this workspace page</small>
+          </span>
+          <span aria-hidden="true">Open</span>
+        </a>
+        <?php endforeach; ?>
       </div>
-    </details>
-  </article>
-  <article class="rkx-staff-panel">
-    <p class="rkx-kicker">Archive</p>
-    <h3>Archive controls</h3>
-    <div class="rkx-link-row">
-      <?php foreach ($archive_links as $link): ?>
-      <a class="btn btn-ghost" href="<?php echo esc_url((string) $link['url']); ?>"><?php echo esc_html((string) $link['label']); ?></a>
-      <?php endforeach; ?>
-    </div>
-    <details style="margin-top:10px;">
-      <summary class="btn btn-ghost">Archive maintenance</summary>
-      <div class="rkx-link-row" style="margin-top:10px;">
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review Queue</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Back to Staff Admin</a>
+      <div class="rkx-settings-inline-links">
+        <a href="<?php echo esc_url($rk_link_about); ?>">About Page</a>
+        <a href="<?php echo esc_url($rk_link_contact); ?>">Contact Page</a>
       </div>
-    </details>
-  </article>
-  <article class="rkx-staff-panel rkx-staff-panel-wide">
+    </article>
+
+    <article class="rkx-staff-panel rkx-settings-panel">
+      <p class="rkx-kicker">Archive</p>
+      <h3>Archive controls</h3>
+      <p class="rkx-page-copy">Open the archive surfaces and review tools from one place.</p>
+      <div class="rkx-settings-list">
+        <?php foreach ($archive_links as $link): ?>
+        <a class="rkx-settings-link" href="<?php echo esc_url((string) $link['url']); ?>">
+          <span>
+            <strong><?php echo esc_html((string) $link['label']); ?></strong>
+            <small>Open archive destination</small>
+          </span>
+          <span aria-hidden="true">Open</span>
+        </a>
+        <?php endforeach; ?>
+      </div>
+      <div class="rkx-settings-inline-links">
+        <a href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review Queue</a>
+        <a href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Back to Staff Admin</a>
+      </div>
+    </article>
+
+    <article class="rkx-staff-panel rkx-settings-panel rkx-staff-panel-wide">
     <p class="rkx-kicker">Template Catalog</p>
     <h3>Village-pulled resource templates</h3>
     <p class="rkx-page-copy">Choose which archive templates appear in village item and collection intake. Staff can rename a label here without changing the source template in Omeka.</p>
@@ -129,17 +130,31 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       </div>
     </form>
   </article>
-  <article class="rkx-staff-panel">
-    <p class="rkx-kicker">Public Surface</p>
-    <h3>External experience checks</h3>
-    <div class="rkx-side-stack">
-      <a href="<?php echo esc_url(home_url('/')); ?>">Homepage</a>
-      <a href="<?php echo esc_url($rk_link_about); ?>">About</a>
-      <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
-      <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
-    </div>
-  </article>
-  <article class="rkx-staff-panel">
+    <article class="rkx-staff-panel rkx-settings-panel">
+      <p class="rkx-kicker">Public Surface</p>
+      <h3>External experience checks</h3>
+      <p class="rkx-page-copy">These are the live pages staff should use to verify the public experience.</p>
+      <div class="rkx-settings-list">
+        <a class="rkx-settings-link" href="<?php echo esc_url(home_url('/')); ?>">
+          <span><strong>Homepage</strong><small>Open the public entry page</small></span>
+          <span aria-hidden="true">Open</span>
+        </a>
+        <a class="rkx-settings-link" href="<?php echo esc_url($rk_link_about); ?>">
+          <span><strong>About</strong><small>Open the public about page</small></span>
+          <span aria-hidden="true">Open</span>
+        </a>
+        <a class="rkx-settings-link" href="<?php echo esc_url($rk_link_contact); ?>">
+          <span><strong>Contact</strong><small>Open the public contact page</small></span>
+          <span aria-hidden="true">Open</span>
+        </a>
+        <a class="rkx-settings-link" href="<?php echo esc_url($rk_link_archive_gateway); ?>">
+          <span><strong>Archive Gateway</strong><small>Open the archive entry page</small></span>
+          <span aria-hidden="true">Open</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="rkx-staff-panel rkx-settings-panel">
     <p class="rkx-kicker">Managed Links</p>
     <h3>Public route destinations</h3>
     <p class="rkx-page-copy">Use internal paths only. Direct links to WordPress admin and external Omeka hosts are blocked for standard staff workflows.</p>
@@ -165,21 +180,19 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     </form>
   </article>
   <?php if ($is_advanced_admin): ?>
-  <article class="rkx-staff-panel">
+  <article class="rkx-staff-panel rkx-settings-panel">
     <p class="rkx-kicker">Advanced Admin</p>
     <h3>Restricted destinations</h3>
     <p class="rkx-page-copy">These routes are hidden from standard staff and should only be used for platform maintenance.</p>
-    <div class="rkx-link-row">
-      <a class="btn btn-ghost" href="<?php echo esc_url(admin_url()); ?>" target="_blank" rel="noopener noreferrer">WordPress Admin</a>
+    <div class="rkx-settings-inline-links">
+      <a href="<?php echo esc_url(admin_url()); ?>" target="_blank" rel="noopener noreferrer">WordPress Admin</a>
       <?php if ($omeka_base !== ''): ?>
-      <a class="btn btn-ghost" href="<?php echo esc_url($omeka_base); ?>" target="_blank" rel="noopener noreferrer">Omeka Admin/Base</a>
+      <a href="<?php echo esc_url($omeka_base); ?>" target="_blank" rel="noopener noreferrer">Omeka Admin/Base</a>
       <?php endif; ?>
     </div>
   </article>
   <?php endif; ?>
 </div>
-<?php
-?>
 <script>
 (function(){
   var root = document.getElementById('rk-template-catalog-root');
