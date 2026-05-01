@@ -633,6 +633,63 @@ function ravenkey_staff_handle_managed_links_save(): void {
 }
 add_action('admin_post_rk_staff_managed_links_save', 'ravenkey_staff_handle_managed_links_save');
 
+function ravenkey_staff_handle_template_catalog_save(): void {
+    if (!is_user_logged_in() || !ravenkey_current_user_can_staff_console()) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Staff access required.');
+    }
+    if (!wp_verify_nonce((string) ($_POST['rk_staff_template_catalog_nonce'] ?? ''), 'rk_staff_template_catalog_save')) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Security check failed.');
+    }
+    if (!function_exists('ravenkey_template_catalog_option_key')) {
+        ravenkey_staff_redirect_with_message('/staff-settings/', 'error', 'Template catalog settings are unavailable.');
+    }
+
+    $incoming = $_POST['template_catalog'] ?? [];
+    if (!is_array($incoming)) {
+        $incoming = [];
+    }
+
+    $next = [];
+    foreach ($incoming as $templateId => $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+
+        $id = (int) ($row['id'] ?? $templateId);
+        if ($id < 1) {
+            continue;
+        }
+
+        $label = sanitize_text_field((string) ($row['label'] ?? ''));
+        $notes = sanitize_textarea_field((string) ($row['notes'] ?? ''));
+        $enabled = !empty($row['enabled']);
+        $items = !empty($row['items']);
+        $collections = !empty($row['collections']);
+
+        if (!$enabled && $label === '' && !$items && !$collections && $notes === '') {
+            continue;
+        }
+
+        $next[$id] = [
+            'id' => $id,
+            'label' => $label,
+            'enabled' => $enabled,
+            'items' => $items,
+            'collections' => $collections,
+            'notes' => $notes,
+        ];
+    }
+
+    if (!empty($next)) {
+        update_option(ravenkey_template_catalog_option_key(), $next, false);
+    } else {
+        delete_option(ravenkey_template_catalog_option_key());
+    }
+
+    ravenkey_staff_redirect_with_message('/staff-settings/', 'success', 'Template catalog updated.');
+}
+add_action('admin_post_rk_staff_template_catalog_save', 'ravenkey_staff_handle_template_catalog_save');
+
 function ravenkey_staff_handle_access_request_update(): void {
     $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? home_url('/staff-review-access-requests/')));
     if ($redirect_to === '' || strpos($redirect_to, home_url('/')) !== 0) {

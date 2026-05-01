@@ -51,7 +51,7 @@ ravenkey_render_staff_workspace_start('staff-create-item', 'Create Item', 'Direc
         </select>
       </div>
       <div class="field">
-        <label for="rk-item-template-id">Resource template</label>
+        <label for="rk-item-template-id">Item template</label>
         <select id="rk-item-template-id" name="resource_template_id">
           <option value="">No template</option>
         </select>
@@ -182,7 +182,7 @@ ravenkey_render_staff_workspace_end();
   var modalActions = document.getElementById('rk-create-item-modal-actions');
   if (!form || !identifierInput || !itemSetSelect || !templateSelect || !classSelect || !classRow || !itemDateInput || !creatorSelect || !creatorCustomRow || !creatorCustomInput || !templateFieldsWrap || !templateFieldsGrid || !modal || !modalDialog || !modalTitle || !modalBody || !modalActions) return;
   var itemSetsEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-sets')); ?>;
-  var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates')); ?>;
+  var templatesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-templates?context=item')); ?>;
   var classesEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-resource-classes')); ?>;
   var identifierEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-identifier-preview')); ?>;
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;

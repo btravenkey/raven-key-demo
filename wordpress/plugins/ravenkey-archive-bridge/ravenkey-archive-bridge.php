@@ -1530,6 +1530,10 @@ final class Ravenkey_Archive_Bridge {
         if (is_wp_error($lookupCredentials)) {
             return $lookupCredentials;
         }
+        $context = sanitize_key((string) $request->get_param('context'));
+        if (!in_array($context, ['all', 'management', 'item', 'collection'], true)) {
+            $context = 'all';
+        }
         $templates = $this->request_with_credentials(
             'resource_templates',
             [
@@ -1716,8 +1720,18 @@ final class Ravenkey_Archive_Bridge {
                 'properties' => $properties,
             ];
         }, $templates);
+        if (function_exists('ravenkey_template_catalog_management_view') && $context === 'management') {
+            $normalized = ravenkey_template_catalog_management_view($normalized);
+        } elseif (function_exists('ravenkey_template_catalog_filter') && in_array($context, ['item', 'collection'], true)) {
+            $normalized = ravenkey_template_catalog_filter($normalized, $context);
+        } elseif (function_exists('ravenkey_template_catalog_filter')) {
+            $normalized = ravenkey_template_catalog_filter($normalized, 'all');
+        }
 
-        return rest_ensure_response(['resource_templates' => $normalized]);
+        return rest_ensure_response([
+            'resource_templates' => $normalized,
+            'context' => $context,
+        ]);
     }
 
     public function handle_staff_archive_resource_classes(WP_REST_Request $request) {

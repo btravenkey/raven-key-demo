@@ -5450,6 +5450,17 @@ body{
 /* Staff portal parity with homepage theme */
 .rkx-staff-shell-v3{
   padding:14px 0 32px;
+  color: var(--rkx-ink);
+  --rkx-theme-surface: rgba(255, 255, 255, 0.98);
+  --rkx-theme-surface-soft: rgba(241, 248, 255, 0.94);
+  --rkx-theme-line: rgba(34, 85, 138, 0.18);
+  --rkx-surface: rgba(255, 255, 255, 0.96);
+  --rkx-surface-strong: rgba(248, 252, 255, 0.98);
+  --rkx-surface-quiet: rgba(241, 248, 255, 0.92);
+  background:
+    radial-gradient(circle at 8% 0%, rgba(120, 198, 237, 0.14), transparent 28%),
+    radial-gradient(circle at 94% 6%, rgba(42, 110, 169, 0.1), transparent 30%),
+    linear-gradient(180deg, rgba(245, 250, 255, 0.98), rgba(231, 242, 251, 0.96)) !important;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-layout{
@@ -5462,11 +5473,11 @@ body{
 }
 
 .rkx-staff-shell-v3 .rkx-staff-sidebar-card{
-  border:1px solid rgba(14,93,153,.2);
+  border:1px solid rgba(34,85,138,.2);
   border-radius:14px;
   background:
     radial-gradient(circle at 0% 0%, rgba(103,232,249,.16), transparent 44%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.92));
+    linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.95));
   box-shadow:0 10px 22px rgba(20,68,112,.08);
   padding:10px;
   gap:8px;
@@ -5520,11 +5531,11 @@ body{
 }
 
 .rkx-staff-shell-v3 .rkx-staff-main > *{
-  border:1px solid rgba(14,93,153,.16);
+  border:1px solid rgba(34,85,138,.18);
   border-radius:14px;
   background:
     radial-gradient(circle at 100% 0%, rgba(103,232,249,.12), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.93));
+    linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.95));
   box-shadow:0 10px 20px rgba(20,68,112,.08);
 }
 
@@ -5556,6 +5567,51 @@ body{
 .rkx-staff-shell-v3 .btn{
   min-height:40px;
   border-radius:10px;
+}
+
+.rkx-staff-shell-v3 input[type="text"],
+.rkx-staff-shell-v3 input[type="email"],
+.rkx-staff-shell-v3 input[type="password"],
+.rkx-staff-shell-v3 input[type="search"],
+.rkx-staff-shell-v3 input[type="url"],
+.rkx-staff-shell-v3 input[type="number"],
+.rkx-staff-shell-v3 input[type="date"],
+.rkx-staff-shell-v3 select,
+.rkx-staff-shell-v3 textarea{
+  border-color: rgba(34, 85, 138, 0.26);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.rkx-staff-shell-v3 input[type="text"]:focus,
+.rkx-staff-shell-v3 input[type="email"]:focus,
+.rkx-staff-shell-v3 input[type="password"]:focus,
+.rkx-staff-shell-v3 input[type="search"]:focus,
+.rkx-staff-shell-v3 input[type="url"]:focus,
+.rkx-staff-shell-v3 input[type="number"]:focus,
+.rkx-staff-shell-v3 input[type="date"]:focus,
+.rkx-staff-shell-v3 select:focus,
+.rkx-staff-shell-v3 textarea:focus{
+  border-color: rgba(31, 93, 143, 0.52);
+  box-shadow: 0 0 0 4px rgba(31, 93, 143, 0.12);
+}
+
+.rk-template-catalog-table th,
+.rk-template-catalog-table td{
+  vertical-align: top;
+}
+
+.rk-template-catalog-table td input[type="text"]{
+  width: 100%;
+  min-width: 160px;
+}
+
+.rk-template-catalog-table .rk-template-catalog-check{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  white-space: nowrap;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-panel h2 + .rkx-link-row,

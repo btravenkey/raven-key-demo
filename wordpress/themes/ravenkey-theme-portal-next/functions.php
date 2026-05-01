@@ -198,6 +198,121 @@ function ravenkey_managed_public_url(string $key): string {
     return home_url((string) $path);
 }
 
+function ravenkey_template_catalog_option_key(): string {
+    return 'ravenkey_template_catalog';
+}
+
+function ravenkey_template_catalog(): array {
+    $stored = get_option(ravenkey_template_catalog_option_key(), []);
+    if (!is_array($stored)) {
+        return [];
+    }
+
+    $catalog = [];
+    foreach ($stored as $templateId => $entry) {
+        if (!is_array($entry)) {
+            continue;
+        }
+
+        $id = (int) ($entry['id'] ?? $templateId);
+        if ($id < 1) {
+            continue;
+        }
+
+        $catalog[$id] = [
+            'id' => $id,
+            'label' => sanitize_text_field((string) ($entry['label'] ?? '')),
+            'enabled' => !empty($entry['enabled']),
+            'items' => !empty($entry['items']),
+            'collections' => !empty($entry['collections']),
+            'notes' => sanitize_textarea_field((string) ($entry['notes'] ?? '')),
+        ];
+    }
+
+    return $catalog;
+}
+
+function ravenkey_template_catalog_matches_context(array $entry, string $context): bool {
+    if (empty($entry['enabled'])) {
+        return false;
+    }
+
+    $context = sanitize_key($context);
+    if ($context === 'item') {
+        return !empty($entry['items']);
+    }
+    if ($context === 'collection') {
+        return !empty($entry['collections']);
+    }
+    return true;
+}
+
+function ravenkey_template_catalog_filter(array $templates, string $context = 'all'): array {
+    $catalog = ravenkey_template_catalog();
+    if (empty($catalog)) {
+        return $templates;
+    }
+
+    $filtered = [];
+    foreach ($templates as $template) {
+        if (!is_array($template)) {
+            continue;
+        }
+
+        $id = (int) ($template['id'] ?? 0);
+        if ($id < 1 || !isset($catalog[$id])) {
+            continue;
+        }
+
+        $entry = $catalog[$id];
+        if (!ravenkey_template_catalog_matches_context($entry, $context)) {
+            continue;
+        }
+
+        if (!empty($entry['label'])) {
+            $template['label'] = $entry['label'];
+        }
+        $template['catalog_enabled'] = true;
+        $template['catalog_items'] = !empty($entry['items']);
+        $template['catalog_collections'] = !empty($entry['collections']);
+        $template['catalog_notes'] = (string) ($entry['notes'] ?? '');
+
+        $filtered[] = $template;
+    }
+
+    return $filtered;
+}
+
+function ravenkey_template_catalog_management_view(array $templates): array {
+    $catalog = ravenkey_template_catalog();
+    $view = [];
+    foreach ($templates as $template) {
+        if (!is_array($template)) {
+            continue;
+        }
+        $id = (int) ($template['id'] ?? 0);
+        if ($id < 1) {
+            continue;
+        }
+        $entry = $catalog[$id] ?? null;
+        if (is_array($entry)) {
+            $template['catalog_enabled'] = !empty($entry['enabled']);
+            $template['catalog_items'] = !empty($entry['items']);
+            $template['catalog_collections'] = !empty($entry['collections']);
+            $template['catalog_label'] = (string) ($entry['label'] ?? '');
+            $template['catalog_notes'] = (string) ($entry['notes'] ?? '');
+        } else {
+            $template['catalog_enabled'] = true;
+            $template['catalog_items'] = true;
+            $template['catalog_collections'] = true;
+            $template['catalog_label'] = '';
+            $template['catalog_notes'] = '';
+        }
+        $view[] = $template;
+    }
+    return $view;
+}
+
 function ravenkey_privacy_cookie_name(): string {
     return 'rk_cookie_consent';
 }

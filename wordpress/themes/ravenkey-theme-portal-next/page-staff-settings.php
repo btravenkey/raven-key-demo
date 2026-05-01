@@ -37,6 +37,7 @@ foreach ($managed_catalog as $managed_key => $managed_config) {
 $managed_suggestions = array_values(array_unique(array_filter($managed_suggestions)));
 $is_advanced_admin = function_exists('ravenkey_is_advanced_admin') && ravenkey_is_advanced_admin();
 $omeka_base = rtrim((string) get_option('ravenkey_omeka_url', ''), '/');
+$rest_nonce = wp_create_nonce('wp_rest');
 
 $archive_links = [
     ['label' => 'Archive Gateway', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/')],
@@ -111,6 +112,23 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
       </div>
     </details>
   </article>
+  <article class="rkx-staff-panel rkx-staff-panel-wide">
+    <p class="rkx-kicker">Template Catalog</p>
+    <h3>Village-pulled resource templates</h3>
+    <p class="rkx-page-copy">Choose which archive templates appear in village item and collection intake. Staff can rename a label here without changing the source template in Omeka.</p>
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="contact-form" id="rk-template-catalog-form">
+      <input type="hidden" name="action" value="rk_staff_template_catalog_save">
+      <?php wp_nonce_field('rk_staff_template_catalog_save', 'rk_staff_template_catalog_nonce'); ?>
+      <div class="rk-template-catalog-toolbar" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="small" id="rk-template-catalog-status">Loading archive templates…</div>
+        <button type="button" class="btn btn-ghost" id="rk-template-catalog-reload">Reload archive templates</button>
+      </div>
+      <div id="rk-template-catalog-root" data-endpoint="<?php echo esc_attr(rest_url('ravenkey/v1/staff/archive-resource-templates?context=management')); ?>" data-nonce="<?php echo esc_attr($rest_nonce); ?>"></div>
+      <div class="cta-row" style="margin-top:12px;">
+        <button type="submit" class="btn btn-primary">Save Template Catalog</button>
+      </div>
+    </form>
+  </article>
   <article class="rkx-staff-panel">
     <p class="rkx-kicker">Public Surface</p>
     <h3>External experience checks</h3>
@@ -160,6 +178,74 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
   </article>
   <?php endif; ?>
 </div>
+<?php
+?>
+<script>
+(function(){
+  var root = document.getElementById('rk-template-catalog-root');
+  var status = document.getElementById('rk-template-catalog-status');
+  var reloadBtn = document.getElementById('rk-template-catalog-reload');
+  if (!root || !status) return;
+  var endpoint = String(root.getAttribute('data-endpoint') || '');
+  var nonce = String(root.getAttribute('data-nonce') || '');
+  var form = document.getElementById('rk-template-catalog-form');
+  function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
+  function setStatus(text, ok){ status.textContent = text; status.style.color = ok ? 'var(--rkx-success)' : 'var(--rkx-ink-soft)'; }
+  function makeInput(name, value, placeholder){ var input = document.createElement('input'); input.type = 'text'; input.name = name; input.value = String(value || ''); input.placeholder = placeholder || ''; return input; }
+  function makeCheckbox(name, checked, labelText){ var label = document.createElement('label'); label.className = 'rk-template-catalog-check'; var input = document.createElement('input'); input.type = 'checkbox'; input.name = name; input.value = '1'; input.checked = !!checked; label.appendChild(input); label.appendChild(document.createTextNode(' ' + labelText)); return label; }
+  function renderTable(templates){
+    root.innerHTML = '';
+    if (!templates.length) {
+      root.innerHTML = '<p class="small">No archive templates were returned. The villages will fall back to the live archive list until a catalog is saved.</p>';
+      setStatus('No archive templates found.', false);
+      return;
+    }
+    var table = document.createElement('table');
+    table.className = 'rkx-table rk-template-catalog-table';
+    var thead = document.createElement('thead');
+    thead.innerHTML = '<tr><th>ID</th><th>Archive label</th><th>Catalog label</th><th>Item</th><th>Collection</th><th>Enabled</th></tr>';
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    templates.forEach(function(template){
+      var row = document.createElement('tr');
+      var templateId = String(template.id || '');
+      var archiveLabel = String(template.label || 'Template');
+      var catalogLabel = String(template.catalog_label || '');
+      var enabled = !!template.catalog_enabled;
+      var items = template.catalog_items !== false;
+      var collections = template.catalog_collections !== false;
+      row.innerHTML = ''
+        + '<td><strong>' + esc(templateId) + '</strong><input type="hidden" name="template_catalog[' + esc(templateId) + '][id]" value="' + esc(templateId) + '"></td>'
+        + '<td>' + esc(archiveLabel) + '</td>'
+        + '<td></td>'
+        + '<td></td>'
+        + '<td></td>'
+        + '<td></td>';
+      var cells = row.querySelectorAll('td');
+      cells[2].appendChild(makeInput('template_catalog[' + templateId + '][label]', catalogLabel, archiveLabel));
+      cells[3].appendChild(makeCheckbox('template_catalog[' + templateId + '][items]', items, 'Items'));
+      cells[4].appendChild(makeCheckbox('template_catalog[' + templateId + '][collections]', collections, 'Collections'));
+      cells[5].appendChild(makeCheckbox('template_catalog[' + templateId + '][enabled]', enabled, 'Enabled'));
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    root.appendChild(table);
+    setStatus('Archive templates loaded.', true);
+  }
+  function loadTemplates(){
+    setStatus('Loading archive templates…', false);
+    fetch(endpoint, { credentials:'same-origin', headers:{ 'X-WP-Nonce': nonce } }).then(function(r){ return r.json().then(function(data){ if(!r.ok) throw data || { message: 'Could not load templates.' }; return data; }); }).then(function(data){
+      renderTable(Array.isArray(data && data.resource_templates) ? data.resource_templates : []);
+    }).catch(function(error){
+      root.innerHTML = '<p class="small">Could not load the archive template list right now.</p>';
+      setStatus((error && error.message) ? String(error.message) : 'Template load failed.', false);
+    });
+  }
+  if (reloadBtn) reloadBtn.addEventListener('click', loadTemplates);
+  if (form) form.addEventListener('submit', function(){ setStatus('Saving template catalog…', false); });
+  loadTemplates();
+})();
+</script>
 <?php
 ravenkey_render_staff_workspace_end();
 get_footer();
