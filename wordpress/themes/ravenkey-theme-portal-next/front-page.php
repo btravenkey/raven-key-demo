@@ -27,10 +27,6 @@ $rkx_gallery = [
       <p class="rkx-v3-kicker">RavenKey Archive Portal</p>
       <h1>Industrial-grade cultural archive design, built for living village memory.</h1>
       <p class="rkx-v3-lead">A modern public reading layer that keeps village context in view while linking directly to live records, collections, and contribution pathways.</p>
-      <div class="rkx-v3-actions">
-        <a class="rkx-v3-btn rkx-v3-btn-primary" href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Open Archive Gateway</a>
-        <a class="rkx-v3-btn rkx-v3-btn-ghost" href="<?php echo esc_url($rkx_link_villages); ?>">Explore Villages</a>
-      </div>
     </div>
     <div class="rkx-v3-hero-panel" data-rkx-shape-target>
       <h2>Operational Lanes</h2>
@@ -38,6 +34,10 @@ $rkx_gallery = [
       <a href="<?php echo esc_url($rkx_link_archive_collections); ?>"><strong>Collections</strong><span>Navigate curated cultural groupings.</span></a>
       <a href="<?php echo esc_url($rkx_link_submit); ?>"><strong>Submit Idea</strong><span>Contribute stories and material for review.</span></a>
       <a href="<?php echo esc_url($rkx_link_request_access); ?>"><strong>Request Access</strong><span>Apply for contributor and staff workflows.</span></a>
+      <div class="rkx-v3-actions rkx-v3-actions-panel">
+        <a class="rkx-v3-btn rkx-v3-btn-primary" href="<?php echo esc_url($rkx_link_archive_gateway); ?>">Open Archive Gateway</a>
+        <a class="rkx-v3-btn rkx-v3-btn-ghost" href="<?php echo esc_url($rkx_link_villages); ?>">Explore Villages</a>
+      </div>
     </div>
   </section>
 
