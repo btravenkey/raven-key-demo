@@ -5598,6 +5598,95 @@ html:has(.rkx-staff-shell-v3) {
   border-color: rgba(34, 85, 138, 0.2) !important;
 }
 
+.rkx-staff-shell-v3 .rkx-link-row,
+.rkx-staff-shell-v3 .rkx-side-stack,
+.rkx-staff-shell-v3 .cta-row{
+  display:grid;
+  gap:8px;
+  align-items:stretch;
+}
+
+.rkx-staff-shell-v3 .rkx-link-row > a,
+.rkx-staff-shell-v3 .rkx-link-row > button,
+.rkx-staff-shell-v3 .rkx-side-stack > a,
+.rkx-staff-shell-v3 .rkx-side-stack > button,
+.rkx-staff-shell-v3 .cta-row > a,
+.rkx-staff-shell-v3 .cta-row > button,
+.rkx-staff-shell-v3 .rkx-staff-shell-actions > a,
+.rkx-staff-shell-v3 .rkx-staff-shell-actions > button{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:38px;
+  padding:10px 12px;
+  border:1px solid rgba(34,85,138,.16);
+  border-radius:12px;
+  background:rgba(255,255,255,.94);
+  color:var(--rkx-ink);
+  font-size:.88rem;
+  font-weight:600;
+  line-height:1.3;
+  box-shadow:none;
+}
+
+.rkx-staff-shell-v3 .rkx-link-row > a:hover,
+.rkx-staff-shell-v3 .rkx-link-row > button:hover,
+.rkx-staff-shell-v3 .rkx-side-stack > a:hover,
+.rkx-staff-shell-v3 .rkx-side-stack > button:hover,
+.rkx-staff-shell-v3 .cta-row > a:hover,
+.rkx-staff-shell-v3 .cta-row > button:hover,
+.rkx-staff-shell-v3 .rkx-staff-shell-actions > a:hover,
+.rkx-staff-shell-v3 .rkx-staff-shell-actions > button:hover{
+  border-color:rgba(31,93,143,.28);
+  background:rgba(250,253,255,.99);
+  box-shadow:0 8px 16px rgba(20,68,112,.08);
+}
+
+.rkx-staff-shell-v3 .btn.btn-primary{
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,243,252,.98));
+  border-color:rgba(34,85,138,.2);
+  color:#1a5f95;
+}
+
+.rkx-staff-shell-v3 .btn.btn-ghost{
+  background:rgba(255,255,255,.94);
+  border-color:rgba(34,85,138,.14);
+  color:var(--rkx-ink);
+}
+
+.rkx-staff-shell-v3 .rkx-staff-content-grid,
+.rkx-staff-shell-v3 .rkx-staff-panel-grid{
+  grid-template-columns:repeat(12, minmax(0, 1fr));
+}
+
+.rkx-staff-shell-v3 .rkx-staff-content-grid > .rkx-staff-panel,
+.rkx-staff-shell-v3 .rkx-staff-panel-grid > .rkx-staff-panel{
+  padding:14px 16px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(103,232,249,.08), transparent 42%),
+    linear-gradient(180deg, rgba(255,255,255,.99), rgba(240,247,253,.96));
+}
+
+.rkx-staff-shell-v3 .rkx-staff-panel h2,
+.rkx-staff-shell-v3 .rkx-staff-panel h3{
+  font-size:.96rem;
+  line-height:1.18;
+  margin-bottom:6px;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-panel .rkx-page-copy,
+.rkx-staff-shell-v3 .rkx-staff-panel .small{
+  font-size:.8rem;
+  line-height:1.42;
+}
+
+.rkx-staff-shell-v3 .rkx-staff-summary-card{
+  background:
+    radial-gradient(circle at 0% 0%, rgba(103,232,249,.07), transparent 45%),
+    linear-gradient(180deg, rgba(255,255,255,.98), rgba(242,248,254,.94));
+}
+
 .rkx-staff-shell-v3 .rkx-staff-shell-top{
   padding:14px 16px;
   margin-bottom:12px;
