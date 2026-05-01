@@ -6969,32 +6969,57 @@ body{
 
 .rkx-cookie-banner{
   position:fixed;
-  left:16px;
-  right:16px;
-  bottom:16px;
+  left:12px;
+  right:12px;
+  bottom:12px;
   z-index:10100;
   display:flex;
   flex-wrap:wrap;
-  gap:10px;
+  gap:8px;
   align-items:center;
   justify-content:space-between;
-  padding:12px 14px;
-  border:1px solid var(--rkx-theme-line);
-  border-radius:12px;
-  background:var(--rkx-theme-surface);
-  box-shadow:var(--rkx-shadow-md);
+  padding:8px 10px;
+  border:1px solid color-mix(in srgb, var(--rkx-theme-line) 85%, transparent);
+  border-radius:8px;
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(243,249,255,.94));
+  box-shadow:0 10px 20px rgba(20,68,112,.12);
+  backdrop-filter:blur(4px);
 }
 
 .rkx-cookie-banner p{
   margin:0;
   color:var(--rkx-theme-ink);
-  font-size:.86rem;
+  font-size:.8rem;
+  line-height:1.35;
 }
 
 .rkx-cookie-actions{
   display:flex;
   flex-wrap:wrap;
-  gap:8px;
+  gap:6px;
+}
+
+.rkx-cookie-banner .btn,
+.rkx-cookie-modal .btn{
+  min-height:32px;
+  padding:0 10px;
+  border-radius:8px;
+  font-size:.8rem;
+  font-weight:700;
+}
+
+.rkx-cookie-banner .btn-primary,
+.rkx-cookie-modal .btn-primary{
+  color:#fff;
+  border-color:var(--rkx-theme-accent-strong);
+  background:linear-gradient(135deg, var(--rkx-theme-accent), var(--rkx-theme-accent-strong));
+}
+
+.rkx-cookie-banner .btn-ghost,
+.rkx-cookie-modal .btn-ghost{
+  color:var(--rkx-theme-accent-strong);
+  border-color:var(--rkx-theme-line);
+  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(237,246,255,.92));
 }
 
 .rkx-cookie-modal[hidden],
@@ -7020,12 +7045,12 @@ body.rk-cookie-modal-open{
 
 .rkx-cookie-modal-panel{
   position:relative;
-  max-width:560px;
-  margin:10vh auto 0;
-  padding:18px;
-  border-radius:14px;
+  max-width:520px;
+  margin:12vh auto 0;
+  padding:16px;
+  border-radius:10px;
   border:1px solid var(--rkx-theme-line);
-  background:var(--rkx-theme-surface);
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.95));
   box-shadow:var(--rkx-shadow-lg);
 }
 
@@ -7034,8 +7059,9 @@ body.rk-cookie-modal-open{
 }
 
 .rkx-cookie-modal-panel p{
-  margin:0 0 14px;
+  margin:0 0 12px;
   color:var(--rkx-theme-muted);
+  font-size:.86rem;
 }
 
 .rkx-cookie-close{
@@ -7045,10 +7071,22 @@ body.rk-cookie-modal-open{
   border:0;
   width:28px;
   height:28px;
-  border-radius:999px;
+  border-radius:8px;
   background:rgba(19, 69, 112, 0.08);
   color:var(--rkx-theme-ink);
   cursor:pointer;
   font-size:17px;
   line-height:1;
+}
+
+@media (max-width: 760px){
+  .rkx-cookie-banner{
+    left:8px;
+    right:8px;
+    bottom:8px;
+    padding:8px;
+  }
+  .rkx-cookie-actions{
+    width:100%;
+  }
 }
