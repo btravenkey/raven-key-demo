@@ -5735,6 +5735,76 @@ body{
   font-weight:600;
 }
 
+.rkx-settings-shell{
+  --rkx-theme-surface: rgba(255, 255, 255, 0.98);
+  --rkx-theme-surface-soft: rgba(241, 248, 255, 0.96);
+  --rkx-theme-line: rgba(34, 85, 138, 0.18);
+  --rkx-surface: rgba(255, 255, 255, 0.98);
+  --rkx-surface-strong: rgba(247, 251, 255, 0.99);
+  --rkx-surface-quiet: rgba(241, 248, 255, 0.94);
+  --rkx-line: rgba(34, 85, 138, 0.18);
+  --rkx-line-strong: rgba(34, 85, 138, 0.28);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.12), transparent 24%),
+    radial-gradient(circle at 100% 0%, rgba(42, 110, 169, 0.1), transparent 28%),
+    linear-gradient(180deg, rgba(247, 251, 255, 0.98), rgba(234, 243, 252, 0.98));
+}
+
+.rkx-settings-shell .rkx-staff-panel,
+.rkx-settings-shell .rkx-settings-disclosure{
+  background: linear-gradient(180deg, rgba(255,255,255,.99), rgba(242,248,255,.95)) !important;
+  border-color: rgba(34,85,138,.16) !important;
+  box-shadow: 0 12px 28px rgba(20,68,112,.08) !important;
+}
+
+.rkx-settings-shell .rkx-settings-disclosure-summary{
+  background: transparent;
+}
+
+.rkx-settings-shell .rkx-settings-disclosure-body{
+  background: transparent;
+}
+
+.rkx-settings-shell .rkx-settings-nav a,
+.rkx-settings-shell .rkx-settings-link{
+  background: rgba(255,255,255,.98);
+  border-color: rgba(34,85,138,.16);
+}
+
+.rkx-settings-shell .rkx-settings-nav a:hover,
+.rkx-settings-shell .rkx-settings-link:hover{
+  background: rgba(248,252,255,.99);
+}
+
+.rkx-settings-shell .btn-ghost{
+  background: rgba(241,248,255,.96) !important;
+  border-color: rgba(34,85,138,.22) !important;
+  color: #244465 !important;
+}
+
+.rkx-settings-shell .btn-primary{
+  background: linear-gradient(135deg, #1e5b86, #2a6ea9 58%, #4f8fbf) !important;
+  color: #f7fbff !important;
+}
+
+.rkx-settings-shell input[type="text"],
+.rkx-settings-shell input[type="email"],
+.rkx-settings-shell input[type="password"],
+.rkx-settings-shell input[type="search"],
+.rkx-settings-shell input[type="url"],
+.rkx-settings-shell input[type="number"],
+.rkx-settings-shell input[type="date"],
+.rkx-settings-shell select,
+.rkx-settings-shell textarea{
+  background: rgba(255,255,255,.99);
+  border-color: rgba(34,85,138,.26);
+}
+
+.rkx-settings-shell .rkx-page-copy,
+.rkx-settings-shell .small{
+  color: var(--rkx-ink-soft);
+}
+
 .rkx-staff-shell-v3 .rkx-staff-panel,
 .rkx-staff-shell-v3 .rk-staff-shell,
 .rkx-staff-shell-v3 .rk-staff-card{
