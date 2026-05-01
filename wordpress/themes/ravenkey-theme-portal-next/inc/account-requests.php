@@ -330,9 +330,10 @@ function ravenkey_handle_account_request_submission(): void {
         return;
     }
 
-    $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? home_url('/request-access/')));
+    $default_request_access_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+    $redirect_to = esc_url_raw((string) ($_POST['redirect_to'] ?? $default_request_access_url));
     if ($redirect_to === '') {
-        $redirect_to = home_url('/request-access/');
+        $redirect_to = $default_request_access_url;
     }
 
     $state = ravenkey_get_account_request_form_state();

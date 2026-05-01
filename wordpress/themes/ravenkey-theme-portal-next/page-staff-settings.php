@@ -46,6 +46,9 @@ $archive_links = [
     ['label' => 'Submit Idea', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/')],
     ['label' => 'Request Access', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/')],
 ];
+$rk_link_about = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('about') : home_url('/about/');
+$rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
 
 ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure platform, archive, and access controls from one place.', [
     ['label' => 'Back', 'url' => $back_url, 'primary' => true],
@@ -87,8 +90,8 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     <details style="margin-top:10px;">
       <summary class="btn btn-ghost">More site tools</summary>
       <div class="rkx-link-row" style="margin-top:10px;">
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/about/')); ?>">About Page</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Page</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_about); ?>">About Page</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_contact); ?>">Contact Page</a>
       </div>
     </details>
   </article>
@@ -113,9 +116,9 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     <h3>External experience checks</h3>
     <div class="rkx-side-stack">
       <a href="<?php echo esc_url(home_url('/')); ?>">Homepage</a>
-      <a href="<?php echo esc_url(home_url('/about/')); ?>">About</a>
-      <a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a>
-      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
+      <a href="<?php echo esc_url($rk_link_about); ?>">About</a>
+      <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
+      <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
     </div>
   </article>
   <article class="rkx-staff-panel">

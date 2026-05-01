@@ -2,6 +2,8 @@
 /* Template Name: Archive Item Detail */
 get_header();
 $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
 ?>
 <main class="site-shell rkx-public-main rkx-v3-shell rkx-archive-route">
   <section class="rkx-portal-hero rkx-portal-hero-record-detail">
@@ -10,8 +12,8 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
       <h1>Record detail</h1>
       <p class="rkx-page-copy">Live archive data, framed for the RavenKey portal.</p>
       <div class="rkx-link-row">
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Records</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Collections</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_archive_records); ?>">Records</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_archive_collections); ?>">Collections</a>
       </div>
     </div>
   </section>
@@ -83,8 +85,8 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
         html += '</div></section>';
       }
       html += '<div class="rkx-record-actions">';
-      html += '<a class="rkx-link-pill" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Browse Archive Items</a>';
-      html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse Collections</a>';
+      html += '<a class="rkx-link-pill" href="<?php echo esc_url($rk_link_archive_records); ?>">Browse Archive Items</a>';
+      html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url($rk_link_archive_collections); ?>">Browse Collections</a>';
       html += '</div>';
       root.innerHTML = html;
       bindAudioPlayers(root);
@@ -97,8 +99,8 @@ $item_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
     html += '<h2>We could not load this archive item</h2>';
     html += '<p>' + esc(message) + ' Try the archive routes below.</p>';
     html += '<div class="rkx-record-actions">';
-    html += '<a class="rkx-link-pill" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Browse Archive Items</a>';
-    html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse Collections</a>';
+    html += '<a class="rkx-link-pill" href="<?php echo esc_url($rk_link_archive_records); ?>">Browse Archive Items</a>';
+    html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url($rk_link_archive_collections); ?>">Browse Collections</a>';
     html += '</div>';
     html += '</div>';
     return html;

@@ -1,4 +1,10 @@
-<?php get_header(); ?>
+<?php
+get_header();
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+?>
 <?php while (have_posts()) : the_post(); ?>
 <main class="site-shell rkx-public-main rkx-v3-shell">
   <section class="rkx-about-flow-hero">
@@ -7,8 +13,8 @@
       <h1><?php the_title(); ?></h1>
       <p class="rkx-page-copy"><?php echo esc_html(get_the_excerpt() ?: 'RavenKey is a community-first digital archive platform designed to preserve village memory through respectful public access, archival stewardship, and long-term continuity.'); ?></p>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Open Archive</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Team</a>
+        <a class="btn btn-primary" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Open Archive</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_contact); ?>">Contact Team</a>
       </div>
     </article>
     <aside class="rkx-about-flow-metrics">
@@ -36,9 +42,9 @@
       <article class="rkx-panel-card rkx-about-flow-card">
         <p class="rkx-kicker">Go Next</p>
         <div class="rkx-link-column">
-          <a href="<?php echo esc_url(home_url('/archive/')); ?>">Explore archive records</a>
-          <a href="<?php echo esc_url(home_url('/submit/')); ?>">Submit an idea or record</a>
-          <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request account access</a>
+          <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Explore archive records</a>
+          <a href="<?php echo esc_url($rk_link_submit); ?>">Submit an idea or record</a>
+          <a href="<?php echo esc_url($rk_link_request_access); ?>">Request account access</a>
         </div>
       </article>
     </aside>

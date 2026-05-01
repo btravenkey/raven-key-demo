@@ -1,5 +1,6 @@
 <?php get_header(); ?>
 <?php
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
 $region = ravenkey_get_meta(get_the_ID(), 'ravenkey_region', 'Alaska');
 $status = ravenkey_get_meta(get_the_ID(), 'ravenkey_status', 'Featured Village');
 $omeka = ravenkey_normalize_archive_url(ravenkey_get_meta(get_the_ID(), 'ravenkey_omeka_url', ''));
@@ -17,7 +18,7 @@ $has_manual_archive_blocks = has_shortcode($raw_content, 'ravenkey_omeka_village
       <h1><?php the_title(); ?></h1>
       <p class="rkx-page-copy"><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'A village page within RavenKey focused on local history, community memory, and archival pathways.'); ?></p>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
+        <a class="btn btn-primary" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
         <?php if ($omeka) : ?>
         <a class="btn btn-ghost" href="<?php echo esc_url($omeka); ?>">View Archive Collections</a>
         <?php endif; ?>

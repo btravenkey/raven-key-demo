@@ -3,6 +3,7 @@
  * Template Name: Request Access
  */
 get_header();
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
 
 $form_state = function_exists('ravenkey_get_account_request_form_state')
     ? ravenkey_get_account_request_form_state()
@@ -36,7 +37,7 @@ $login_method_options = function_exists('ravenkey_account_request_login_methods'
           <?php if (empty($form_state['success'])): ?>
           <form class="contact-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="access-request-form">
             <input type="hidden" name="action" value="ravenkey_submit_account_request">
-            <input type="hidden" name="redirect_to" value="<?php echo esc_url(home_url('/request-access/')); ?>">
+            <input type="hidden" name="redirect_to" value="<?php echo esc_url($rk_link_request_access); ?>">
             <input type="hidden" name="ravenkey_account_request_action" value="request_access">
             <?php wp_nonce_field('ravenkey_account_request', 'ravenkey_account_request_nonce'); ?>
 

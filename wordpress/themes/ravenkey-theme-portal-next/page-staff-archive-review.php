@@ -11,7 +11,7 @@ if (!$can_access) {
 }
 
 ravenkey_render_staff_workspace_start('staff-archive-review', 'Archive Review', 'Approve unpublished archive items without leaving the staff workspace.', [
-    ['label' => 'Public Archive', 'url' => home_url('/archive/'), 'primary' => true],
+    ['label' => 'Public Archive', 'url' => function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/'), 'primary' => true],
 ]);
 ?>
 <section class="rkx-staff-panel">

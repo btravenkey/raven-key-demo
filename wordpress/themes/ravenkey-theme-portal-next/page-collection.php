@@ -3,6 +3,10 @@
  * Template Name: Curated Collection — Oral Histories
  */
 get_header();
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+$rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
 $collection_key = basename(parse_url(get_permalink(), PHP_URL_PATH), '/');
 $collection_map = [
     'oral-histories' => [
@@ -41,7 +45,7 @@ $col = $collection_map[$collection_key] ?? [
     'record_type' => '',
     'icon'        => get_the_title(),
 ];
-$archive_search = home_url('/archive-items/');
+$archive_search = $rk_link_archive_records;
 if ($col['record_type'] !== '') {
     $archive_search .= '?fulltext_search=' . urlencode($col['record_type']);
 }
@@ -54,7 +58,7 @@ if ($col['record_type'] !== '') {
       <p class="rkx-page-copy"><?php echo esc_html($col['description']); ?></p>
       <div class="rkx-home-actions">
         <a class="btn btn-primary" href="<?php echo esc_url($archive_search); ?>" rel="noopener noreferrer">Browse in Archive</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/villages/')); ?>">Explore Villages</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_villages); ?>">Explore Villages</a>
       </div>
     </div>
   </section>
@@ -82,8 +86,8 @@ if ($col['record_type'] !== '') {
         <p class="rkx-page-copy">Do you have <?php echo esc_html(strtolower($col['title'])); ?> to contribute to the community archive? We welcome submissions from community members, families, and partners.</p>
       </div>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/contact/')); ?>">Contact Us First</a>
+        <a class="btn btn-primary" href="<?php echo esc_url($rk_link_submit); ?>">Submit a Record</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_contact); ?>">Contact Us First</a>
       </div>
     </article>
   </section>

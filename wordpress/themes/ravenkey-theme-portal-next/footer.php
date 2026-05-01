@@ -6,6 +6,10 @@
       $current_slug = (string) ($queried->post_name ?? '');
   }
   $is_staff_route = $current_slug !== '' && str_starts_with($current_slug, 'staff-');
+  $rk_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
+  $rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+  $rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+  $rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
   ?>
   <footer class="site-footer<?php echo $is_staff_route ? ' site-footer-staff-compact' : ''; ?>">
     <?php if ($is_staff_route): ?>
@@ -24,8 +28,8 @@
           <h3>Explore</h3>
           <div class="rkx-footer-links">
             <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
-            <a href="<?php echo esc_url(home_url('/villages/')); ?>">Villages</a>
-            <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive</a>
+            <a href="<?php echo esc_url($rk_link_villages); ?>">Villages</a>
+            <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive</a>
             <a href="<?php echo esc_url(home_url('/funding-partnerships/')); ?>">Funding & Partnerships</a>
           </div>
         </section>
@@ -49,9 +53,9 @@
         <section class="rkx-footer-card">
           <h3>Portal</h3>
           <div class="rkx-footer-links">
-            <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+            <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
             <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>
-            <a href="<?php echo esc_url(home_url('/contact/')); ?>">Contact</a>
+            <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
           </div>
         </section>
       </div>

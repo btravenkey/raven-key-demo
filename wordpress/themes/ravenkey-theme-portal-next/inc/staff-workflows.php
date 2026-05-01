@@ -202,6 +202,7 @@ function ravenkey_staff_workspace_current_item(string $active_slug): array {
 }
 
 function ravenkey_render_staff_access_gate(string $title = 'Staff access required', string $message = 'This workspace is available to archivists, editors, and administrators.'): void {
+    $request_access_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
     ?>
     <main class="site-shell page-shell rkx-v3-shell rkx-staff-shell-v3">
       <article class="rkx-prose">
@@ -212,7 +213,7 @@ function ravenkey_render_staff_access_gate(string $title = 'Staff access require
           <?php if (!is_user_logged_in()): ?>
           <button class="btn btn-primary" type="button" data-login-modal-open>Portal Login</button>
           <?php endif; ?>
-          <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+          <a class="btn btn-ghost" href="<?php echo esc_url($request_access_url); ?>">Request Access</a>
         </div>
       </article>
     </main>

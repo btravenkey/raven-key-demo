@@ -4,6 +4,8 @@
  * RavenKey submission intake page.
  */
 get_header();
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
 
 $form_state = function_exists('ravenkey_get_submission_form_state')
     ? ravenkey_get_submission_form_state()
@@ -45,11 +47,11 @@ $feedback_modal_type = !empty($form_state['success']) ? 'success' : 'error';
             <?php else: ?>
             <p>Submitting records requires an account. Sign in to continue, or request access if you need one.</p>
             <div class="cta-row">
-              <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/submit/')); ?>" data-login-modal-open>Portal Login</a>
+              <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_submit); ?>" data-login-modal-open>Portal Login</a>
               <?php if (get_option('users_can_register')): ?>
               <a class="btn btn-ghost" href="<?php echo esc_url(wp_registration_url()); ?>">Create Account</a>
               <?php endif; ?>
-              <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+              <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
             </div>
             <?php endif; ?>
           </div>

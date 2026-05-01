@@ -1,6 +1,9 @@
 <?php
 /* Template Name: Archive Items */
 get_header();
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
 ?>
 <main class="site-shell rkx-public-main rkx-v3-shell rkx-archive-route">
   <section class="rkx-portal-hero rkx-portal-hero-record-list">
@@ -12,9 +15,9 @@ get_header();
     <aside class="rkx-command-panel rkx-command-panel-compact">
       <p class="rkx-kicker">Jump</p>
       <div class="rkx-link-column">
-        <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive gateway</a>
-        <a href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse collections</a>
-        <a href="<?php echo esc_url(home_url('/submit/')); ?>">Submit idea</a>
+        <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive gateway</a>
+        <a href="<?php echo esc_url($rk_link_archive_collections); ?>">Browse collections</a>
+        <a href="<?php echo esc_url($rk_link_submit); ?>">Submit idea</a>
       </div>
     </aside>
   </section>

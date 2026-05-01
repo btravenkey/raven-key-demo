@@ -1,4 +1,8 @@
-<?php get_header(); ?>
+<?php
+get_header();
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+?>
 <?php global $wp_query; ?>
 <main class="site-shell rkx-public-main rkx-v3-shell">
   <section class="rkx-portal-hero rkx-portal-hero-villages">
@@ -12,9 +16,9 @@
       <h2><?php echo esc_html((string) ($wp_query->found_posts ?? 0)); ?> live village entries</h2>
       <p class="rkx-page-copy">RavenKey begins with one community done well, then scales with the same structure and respect.</p>
       <div class="rkx-link-column">
-        <a href="<?php echo esc_url(home_url('/archive/')); ?>">Open archive gateway</a>
+        <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Open archive gateway</a>
         <a href="<?php echo esc_url(home_url('/oral-histories/')); ?>">Browse oral histories</a>
-        <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request portal access</a>
+        <a href="<?php echo esc_url($rk_link_request_access); ?>">Request portal access</a>
       </div>
     </aside>
   </section>
@@ -36,7 +40,7 @@
         <p><?php echo esc_html(get_the_excerpt() ? get_the_excerpt() : 'Village history, community memory, and archival pathways.'); ?></p>
         <div class="rkx-home-actions">
           <a class="btn btn-primary" href="<?php echo esc_url($portal_url); ?>">Open village page</a>
-          <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive gateway</a>
+          <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive gateway</a>
         </div>
       </article>
     <?php $rkx_index++; endwhile; else: ?>

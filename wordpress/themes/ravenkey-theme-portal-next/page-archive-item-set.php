@@ -2,6 +2,8 @@
 /* Template Name: Archive Collection Detail */
 get_header();
 $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
 ?>
 <main class="site-shell rkx-public-main rkx-v3-shell rkx-archive-route">
   <section class="rkx-portal-hero rkx-portal-hero-record-detail">
@@ -52,8 +54,8 @@ $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
       html += '</div>';
       html += '</article>';
       html += '<div class="rkx-record-actions">';
-      html += '<a class="rkx-link-pill" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse Collections</a>';
-      html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>';
+      html += '<a class="rkx-link-pill" href="<?php echo esc_url($rk_link_archive_collections); ?>">Browse Collections</a>';
+      html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>';
       html += '</div>';
       root.innerHTML = html;
     })
@@ -65,8 +67,8 @@ $item_set_id = isset($_GET['id']) ? max(0, (int) $_GET['id']) : 0;
     html += '<h2>We could not load this collection</h2>';
     html += '<p>' + esc(message) + ' Try the archive routes below.</p>';
     html += '<div class="rkx-record-actions">';
-    html += '<a class="rkx-link-pill" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Browse Collections</a>';
-    html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>';
+    html += '<a class="rkx-link-pill" href="<?php echo esc_url($rk_link_archive_collections); ?>">Browse Collections</a>';
+    html += '<a class="rkx-link-pill rkx-link-pill-secondary" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>';
     html += '</div>';
     html += '</div>';
     return html;

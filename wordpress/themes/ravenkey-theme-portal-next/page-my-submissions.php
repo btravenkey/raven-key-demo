@@ -3,6 +3,7 @@
  * Template Name: My Submissions
  */
 get_header();
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
 
 $is_logged_in = is_user_logged_in();
 $submissions = [];
@@ -49,7 +50,7 @@ if ($is_logged_in) {
         <h3>No submissions yet</h3>
         <p>When you submit a record, it will appear here with its review status.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="<?php echo esc_url(home_url('/submit/')); ?>">Submit a Record</a>
+          <a class="btn btn-primary" href="<?php echo esc_url($rk_link_submit); ?>">Submit a Record</a>
         </div>
       </div>
       <?php else: ?>

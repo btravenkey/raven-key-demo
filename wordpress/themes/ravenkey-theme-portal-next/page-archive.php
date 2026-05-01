@@ -1,6 +1,8 @@
 <?php
 /* Template Name: Archive Gateway */
 get_header();
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
 ?>
 <main class="site-shell rkx-public-main rkx-v3-shell rkx-archive-route">
   <section class="rkx-archive-utility-bar">
@@ -9,8 +11,8 @@ get_header();
       <h1><?php the_title(); ?></h1>
       <p class="rkx-page-copy">Search and browse live records with a cleaner, faster workflow.</p>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/')); ?>">Records</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Collections</a>
+        <a class="btn btn-primary" href="<?php echo esc_url($rk_link_archive_records); ?>">Records</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_archive_collections); ?>">Collections</a>
       </div>
     </article>
     <article class="rkx-archive-utility-search">

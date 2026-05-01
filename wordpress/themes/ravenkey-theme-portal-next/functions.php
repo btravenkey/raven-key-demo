@@ -317,11 +317,15 @@ function ravenkey_register_collection_taxonomy() {
 add_action('init', 'ravenkey_register_collection_taxonomy');
 
 function ravenkey_fallback_menu() {
+    $about_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('about') : home_url('/about/');
+    $contact_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
+    $submit_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
+    $request_access_url = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
     echo '<ul>';
-    echo '<li><a href="' . esc_url(home_url('/about/')) . '">About</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/contact/')) . '">Contact</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/submit/')) . '">Submit Idea</a></li>';
-    echo '<li><a href="' . esc_url(home_url('/request-access/')) . '">Request Access</a></li>';
+    echo '<li><a href="' . esc_url($about_url) . '">About</a></li>';
+    echo '<li><a href="' . esc_url($contact_url) . '">Contact</a></li>';
+    echo '<li><a href="' . esc_url($submit_url) . '">Submit Idea</a></li>';
+    echo '<li><a href="' . esc_url($request_access_url) . '">Request Access</a></li>';
     echo '</ul>';
 }
 

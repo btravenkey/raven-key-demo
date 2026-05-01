@@ -2,6 +2,11 @@
 <?php while (have_posts()) : the_post(); ?>
 <?php
 $slug = get_post_field('post_name', get_the_ID());
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rk_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
 $collection_map = [
     'oral-histories' => [
         'title' => 'Oral Histories',
@@ -51,8 +56,8 @@ $has_manual_archive_blocks = has_shortcode($raw_content, 'ravenkey_omeka_village
       <h1><?php echo esc_html($col['title']); ?></h1>
       <p class="rkx-page-copy"><?php echo esc_html($col['description']); ?></p>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive-items/?fulltext_search=' . urlencode($col['record_type']))); ?>">Browse matching archive records</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/archive/')); ?>">Open archive gateway</a>
+        <a class="btn btn-primary" href="<?php echo esc_url(add_query_arg('fulltext_search', (string) $col['record_type'], $rk_link_archive_records)); ?>">Browse matching archive records</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Open archive gateway</a>
       </div>
     </div>
     <aside class="rkx-command-panel rkx-command-panel-compact">
@@ -152,8 +157,8 @@ $has_manual_archive_blocks = has_shortcode($raw_content, 'ravenkey_omeka_village
       <h1><?php the_title(); ?></h1>
       <p class="rkx-page-copy"><?php echo esc_html(get_the_excerpt() ?: 'Portal page for Nulato history, collections, and archive materials.'); ?></p>
       <div class="rkx-home-actions">
-        <a class="btn btn-primary" href="<?php echo esc_url(home_url('/archive/')); ?>">Open Archive Gateway</a>
-        <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/villages/')); ?>">Back to Villages</a>
+        <a class="btn btn-primary" href="<?php echo esc_url($rk_link_archive_gateway); ?>">Open Archive Gateway</a>
+        <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_villages); ?>">Back to Villages</a>
       </div>
     </div>
     <aside class="rkx-command-panel rkx-command-panel-compact">
@@ -163,7 +168,7 @@ $has_manual_archive_blocks = has_shortcode($raw_content, 'ravenkey_omeka_village
         <a href="<?php echo esc_url(home_url('/oral-histories/')); ?>">Oral Histories</a>
         <a href="<?php echo esc_url(home_url('/photographs/')); ?>">Photographs</a>
         <a href="<?php echo esc_url(home_url('/documents/')); ?>">Documents</a>
-        <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+        <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
       </div>
     </aside>
   </section>
@@ -215,9 +220,9 @@ $has_manual_archive_blocks = has_shortcode($raw_content, 'ravenkey_omeka_village
       <p class="rkx-kicker">Quick Routes</p>
       <h2>Use the portal by pathway, not guesswork.</h2>
       <div class="rkx-link-column">
-        <a href="<?php echo esc_url(home_url('/villages/')); ?>">Villages</a>
-        <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive</a>
-        <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access</a>
+        <a href="<?php echo esc_url($rk_link_villages); ?>">Villages</a>
+        <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive</a>
+        <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
       </div>
     </aside>
   </section>

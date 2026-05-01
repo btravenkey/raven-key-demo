@@ -16,6 +16,12 @@ if (!$can_access_staff) {
     get_footer();
     return;
 }
+$rk_link_archive_collections = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_collections') : home_url('/archive-item-sets/');
+$rk_link_archive_records = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_records') : home_url('/archive-items/');
+$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
+$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
+$rk_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
+$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
 
 ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal governance, publishing tools, and archive bridge controls.', [
     ['label' => 'Back', 'url' => $back_url, 'primary' => true],
@@ -52,8 +58,8 @@ ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal gove
     <div class="rkx-side-stack">
       <a href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
       <a href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
-      <a href="<?php echo esc_url(home_url('/archive-item-sets/')); ?>">Public Collections View</a>
-      <a href="<?php echo esc_url(home_url('/archive-items/')); ?>">Public Records View</a>
+      <a href="<?php echo esc_url($rk_link_archive_collections); ?>">Public Collections View</a>
+      <a href="<?php echo esc_url($rk_link_archive_records); ?>">Public Records View</a>
     </div>
   </article>
   <article class="rkx-staff-panel">
@@ -62,7 +68,7 @@ ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal gove
     <div class="rkx-side-stack">
       <a href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Portal User Management</a>
       <a href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Access Queue</a>
-      <a href="<?php echo esc_url(home_url('/request-access/')); ?>">Request Access Page</a>
+      <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access Page</a>
       <a href="<?php echo esc_url(home_url('/my-submissions/')); ?>">My Submissions</a>
     </div>
   </article>
@@ -71,9 +77,9 @@ ravenkey_render_staff_workspace_start('staff-admin', 'Staff Admin', 'Portal gove
     <h3>What visitors see</h3>
     <div class="rkx-side-stack">
       <a href="<?php echo esc_url(home_url('/')); ?>">Homepage</a>
-      <a href="<?php echo esc_url(home_url('/archive/')); ?>">Archive Gateway</a>
-      <a href="<?php echo esc_url(home_url('/villages/')); ?>">Village Directory</a>
-      <a href="<?php echo esc_url(home_url('/submit/')); ?>">Submit Idea</a>
+      <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Archive Gateway</a>
+      <a href="<?php echo esc_url($rk_link_villages); ?>">Village Directory</a>
+      <a href="<?php echo esc_url($rk_link_submit); ?>">Submit Idea</a>
     </div>
   </article>
 </div>
