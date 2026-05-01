@@ -56,6 +56,7 @@
             <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
             <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>
             <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
+            <button type="button" class="rkx-footer-link-button" data-rk-cookie-open>Cookie Preferences</button>
           </div>
         </section>
       </div>
@@ -66,6 +67,28 @@
     </div>
     <?php endif; ?>
   </footer>
+  <?php if (!$is_staff_route): ?>
+  <section class="rkx-cookie-banner" data-rk-cookie-banner hidden>
+    <p>This site uses essential cookies for core functionality. Optional analytics stays off unless you allow it.</p>
+    <div class="rkx-cookie-actions">
+      <button type="button" class="btn btn-primary" data-rk-cookie-choice="essential">Essential Only</button>
+      <button type="button" class="btn btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
+      <button type="button" class="btn btn-ghost" data-rk-cookie-open>Preferences</button>
+    </div>
+  </section>
+  <div class="rkx-cookie-modal" data-rk-cookie-modal hidden>
+    <div class="rkx-cookie-modal-backdrop" data-rk-cookie-close></div>
+    <div class="rkx-cookie-modal-panel" role="dialog" aria-modal="true" aria-labelledby="rk-cookie-title">
+      <button type="button" class="rkx-cookie-close" aria-label="Close cookie settings" data-rk-cookie-close>&times;</button>
+      <h2 id="rk-cookie-title">Cookie Preferences</h2>
+      <p>We keep data collection minimal and site-related. Essential cookies support login and core experience. Optional analytics helps improve pages and is disabled by default.</p>
+      <div class="rkx-cookie-actions">
+        <button type="button" class="btn btn-primary" data-rk-cookie-choice="essential">Use Essential Only</button>
+        <button type="button" class="btn btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
 </div>
 <?php wp_footer(); ?>
 </body>

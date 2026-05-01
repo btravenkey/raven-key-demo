@@ -194,6 +194,21 @@ function ravenkey_managed_public_url(string $key): string {
     return home_url((string) $path);
 }
 
+function ravenkey_privacy_cookie_name(): string {
+    return 'rk_cookie_consent';
+}
+
+function ravenkey_get_cookie_consent_choice(): string {
+    $name = ravenkey_privacy_cookie_name();
+    $raw = isset($_COOKIE[$name]) ? wp_unslash((string) $_COOKIE[$name]) : '';
+    $choice = sanitize_key($raw);
+    return in_array($choice, ['essential', 'allow_analytics'], true) ? $choice : '';
+}
+
+function ravenkey_has_analytics_consent(): bool {
+    return ravenkey_get_cookie_consent_choice() === 'allow_analytics';
+}
+
 function ravenkey_logo_url() {
     return get_template_directory_uri() . '/assets/ravenkey-logo-raven-perch-digital-archive-transparent-cropped.png';
 }
@@ -728,6 +743,9 @@ function ravenkey_print_ga4() {
     }
     if ($ga4_id === '') {
         return; // No GA4 ID configured, skip
+    }
+    if (!ravenkey_has_analytics_consent()) {
+        return; // Privacy-minimal mode: analytics requires explicit consent
     }
     $ga4_id = esc_attr($ga4_id);
     echo '<!-- #15 Google Analytics 4 -->' . "\n";

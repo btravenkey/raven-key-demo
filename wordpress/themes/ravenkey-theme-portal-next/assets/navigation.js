@@ -243,4 +243,76 @@
     input.setAttribute('data-lpignore', 'true');
   });
 
+  var cookieBanner = document.querySelector('[data-rk-cookie-banner]');
+  var cookieModal = document.querySelector('[data-rk-cookie-modal]');
+  var cookieOpeners = document.querySelectorAll('[data-rk-cookie-open]');
+  var cookieClosers = document.querySelectorAll('[data-rk-cookie-close]');
+  var cookieChoices = document.querySelectorAll('[data-rk-cookie-choice]');
+
+  if (cookieBanner || cookieModal) {
+    var cookieName = 'rk_cookie_consent';
+    var maxAge = 60 * 60 * 24 * 180;
+    var getChoice = function () {
+      var match = document.cookie.match(new RegExp('(?:^|; )' + cookieName + '=([^;]+)'));
+      return match ? decodeURIComponent(match[1]) : '';
+    };
+    var setChoice = function (choice) {
+      if (choice !== 'essential' && choice !== 'allow_analytics') return;
+      document.cookie = cookieName + '=' + encodeURIComponent(choice) + '; path=/; max-age=' + String(maxAge) + '; SameSite=Lax';
+    };
+    var openCookieModal = function () {
+      if (!cookieModal) return;
+      cookieModal.removeAttribute('hidden');
+      document.body.classList.add('rk-cookie-modal-open');
+    };
+    var closeCookieModal = function () {
+      if (!cookieModal) return;
+      cookieModal.setAttribute('hidden', '');
+      document.body.classList.remove('rk-cookie-modal-open');
+    };
+    var hideCookieBanner = function () {
+      if (!cookieBanner) return;
+      cookieBanner.setAttribute('hidden', '');
+    };
+    var showCookieBanner = function () {
+      if (!cookieBanner) return;
+      cookieBanner.removeAttribute('hidden');
+    };
+    var applyChoice = function (choice) {
+      var previous = getChoice();
+      setChoice(choice);
+      hideCookieBanner();
+      closeCookieModal();
+      if (choice === 'allow_analytics' && previous !== 'allow_analytics') {
+        window.location.reload();
+      }
+    };
+
+    if (!getChoice()) {
+      showCookieBanner();
+    } else {
+      hideCookieBanner();
+    }
+
+    cookieOpeners.forEach(function (button) {
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        openCookieModal();
+      });
+    });
+    cookieClosers.forEach(function (button) {
+      button.addEventListener('click', closeCookieModal);
+    });
+    cookieChoices.forEach(function (button) {
+      button.addEventListener('click', function () {
+        applyChoice(String(button.getAttribute('data-rk-cookie-choice') || ''));
+      });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && cookieModal && !cookieModal.hasAttribute('hidden')) {
+        closeCookieModal();
+      }
+    });
+  }
+
 }());
