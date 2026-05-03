@@ -1,9 +1,6 @@
 <?php
 get_header();
 $rk_link_about = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('about') : home_url('/about/');
-$rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
-$rk_link_submit = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('submit') : home_url('/submit/');
-$rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
 ?>
 <?php while (have_posts()) : the_post(); ?>
 <main class="site-shell rkx-public-main rkx-v3-shell">
@@ -41,15 +38,6 @@ $rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? rave
       <div class="rkx-home-actions">
         <a class="btn btn-primary" href="mailto:info@ravenkey.org">Email RavenKey</a>
         <a class="btn btn-ghost" href="<?php echo esc_url($rk_link_about); ?>">Learn About RavenKey</a>
-      </div>
-    </article>
-
-    <article class="rkx-panel-card rkx-page-stack-card">
-      <p class="rkx-kicker">Related Pages</p>
-      <div class="rkx-link-column">
-        <a href="<?php echo esc_url($rk_link_request_access); ?>">Request account access</a>
-        <a href="<?php echo esc_url($rk_link_submit); ?>">Submit an idea or record</a>
-        <a href="<?php echo esc_url($rk_link_archive_gateway); ?>">Browse archive</a>
       </div>
     </article>
   </section>
