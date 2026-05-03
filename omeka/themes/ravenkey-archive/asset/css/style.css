@@ -17,7 +17,7 @@
   --rk-line-strong: rgba(42,110,169,.28);
   --rk-accent: #2a6ea9;
   --rk-accent-strong: #1f5f97;
-  --rk-warm: #cc9152;
+  --rk-warm: #117ea5;
   --rk-shadow: 0 16px 32px rgba(25, 67, 104, .1);
   --rk-radius: 24px;
   --rk-max: 1180px;
@@ -40,7 +40,7 @@ body {
   line-height: 1.65;
   background:
     radial-gradient(circle at 9% -6%, rgba(120,198,237,.26), transparent 44%),
-    radial-gradient(circle at 90% -4%, rgba(204,145,82,.17), transparent 34%),
+    radial-gradient(circle at 90% -4%, rgba(17,126,165,.17), transparent 34%),
     linear-gradient(180deg, #f7fbff 0%, var(--rk-bg-deep) 34%, var(--rk-bg) 70%, #f8fbff 100%);
   position: relative;
 }
@@ -445,7 +445,7 @@ img {
   padding: 28px;
   background:
     radial-gradient(circle at top right, rgba(78,220,243,.18), transparent 35%),
-    radial-gradient(circle at 90% -10%, rgba(204,145,82,.12), transparent 38%),
+    radial-gradient(circle at 90% -10%, rgba(17,126,165,.12), transparent 38%),
     linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
 }
 
