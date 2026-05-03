@@ -399,7 +399,7 @@ button.btn-ghost {
   padding: 36px;
   background:
     linear-gradient(135deg, rgba(247, 252, 255, 0.95), rgba(241, 248, 255, 0.92)),
-    radial-gradient(circle at 100% 0, rgba(159, 92, 54, 0.12), transparent 32%);
+    radial-gradient(circle at 100% 0, rgba(31, 103, 167, 0.12), transparent 32%);
 }
 
 .rkx-kicker,
@@ -1242,8 +1242,8 @@ textarea:focus,
 button:focus,
 a:focus {
   outline: none;
-  border-color: rgba(159, 92, 54, 0.45);
-  box-shadow: 0 0 0 4px rgba(159, 92, 54, 0.12);
+  border-color: rgba(31, 103, 167, 0.45);
+  box-shadow: 0 0 0 4px rgba(31, 103, 167, 0.12);
 }
 
 .rkx-table,

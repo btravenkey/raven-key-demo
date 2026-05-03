@@ -313,8 +313,8 @@ body.wp-admin.ravenkey-admin-portal .notice-success.inline {
 body.wp-admin.ravenkey-admin-portal .notice.notice-warning,
 body.wp-admin.ravenkey-admin-portal .notice-warning.inline,
 body.wp-admin.ravenkey-admin-portal .update-nag {
-  border-left-color: #cf9652 !important;
-  background: rgba(207,150,82,.12) !important;
+  border-left-color: #1f67a7 !important;
+  background: rgba(31,103,167,.12) !important;
 }
 
 body.wp-admin.ravenkey-admin-portal .notice.notice-error,
