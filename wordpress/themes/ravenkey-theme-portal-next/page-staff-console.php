@@ -80,16 +80,30 @@ ravenkey_render_staff_workspace_start('staff-console', 'Staff Console', 'Clear q
     <p class="rkx-kicker">Intake</p>
     <h3>Build archive records</h3>
     <p class="rkx-page-copy">Create collection shells and item records without jumping through generic admin screens.</p>
+    <div class="rkx-link-row">
+      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-create-item/')); ?>">Create Item</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-create-item-set/')); ?>">Create Collection</a>
+    </div>
   </article>
   <article class="rkx-staff-panel">
     <p class="rkx-kicker">Governance</p>
     <h3>Stay close to admin tools</h3>
     <p class="rkx-page-copy">Settings, menus, themes, and bridge configuration stay one click away, not buried above the queue.</p>
+    <div class="rkx-link-row">
+      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-settings/')); ?>">Open Settings</a>
+      <?php if ($can_open_admin_hub): ?>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-admin/')); ?>">Open Admin</a>
+      <?php endif; ?>
+    </div>
   </article>
   <article class="rkx-staff-panel">
     <p class="rkx-kicker">People</p>
     <h3>Provision and review</h3>
     <p class="rkx-page-copy">User management and access approvals now live in the same frame as the rest of staff operations.</p>
+    <div class="rkx-link-row">
+      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-manage-users/')); ?>">Manage Users</a>
+      <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">Review Access</a>
+    </div>
   </article>
 </div>
 <?php
