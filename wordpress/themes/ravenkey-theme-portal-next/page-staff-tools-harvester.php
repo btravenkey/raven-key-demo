@@ -33,6 +33,7 @@ $harvester_settings = function_exists('ravenkey_harvester_settings') ? ravenkey_
 ];
 
 $selected_meta = [];
+$run_now_nonce = wp_create_nonce('rk_harvester_run_now');
 if ($selected_packet instanceof WP_Post) {
     foreach ($keys as $name => $key) {
         $selected_meta[$name] = get_post_meta($packet_id, $key, true);
@@ -240,17 +241,23 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
     </div>
   </div>
   <div class="rkx-users-grid-wrap">
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="rk-harvester-run-now-form" hidden data-rk-confirm-form data-rk-confirm-title="Run packet now" data-rk-confirm-body="This runs the selected packet immediately.">
+      <input type="hidden" name="action" value="rk_harvester_run_now">
+      <input type="hidden" name="packet_id" value="">
+      <?php wp_nonce_field('rk_harvester_run_now', 'rk_harvester_run_now_nonce'); ?>
+      <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">Run now</button>
+    </form>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-bulk-delete-form data-rk-confirm-title="Delete selected packets" data-rk-confirm-body="This permanently deletes selected research packets.">
       <input type="hidden" name="action" value="rk_harvester_bulk_delete">
       <?php wp_nonce_field('rk_harvester_bulk_delete', 'rk_harvester_bulk_delete_nonce'); ?>
-      <div class="rkx-link-row" style="margin-bottom:10px;">
-        <label>
-          <span class="rk-staff-label">Confirm bulk delete</span>
-          <input type="text" name="bulk_delete_confirm" placeholder="Type DELETE" autocomplete="off">
-        </label>
-        <button type="submit" class="btn btn-ghost" data-rk-bulk-delete-submit disabled>Delete Selected</button>
-        <span class="small" data-rk-bulk-delete-count>0 selected</span>
-      </div>
+  <div class="rkx-link-row" style="margin-bottom:10px;">
+      <label>
+        <span class="rk-staff-label">Confirm bulk delete</span>
+        <input type="text" name="bulk_delete_confirm" placeholder="Type DELETE" autocomplete="off">
+      </label>
+      <button type="submit" class="btn btn-ghost" data-rk-bulk-delete-submit disabled>Delete Selected</button>
+      <span class="small" data-rk-bulk-delete-count>0 selected</span>
+    </div>
       <table class="rkx-users-grid-table" aria-label="Research packet table">
         <thead>
           <tr>
@@ -282,12 +289,7 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
               <div class="rkx-row-actions">
                 <a class="btn btn-ghost" href="<?php echo esc_url(add_query_arg('packet_id', $pid, home_url('/staff-tools-harvester/'))); ?>">Review</a>
                 <?php if (in_array($status ?: (string) $packet->post_status, ['queued', 'failed'], true)): ?>
-                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Run packet now" data-rk-confirm-body="This runs the selected packet immediately.">
-                  <input type="hidden" name="action" value="rk_harvester_run_now">
-                  <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $pid); ?>">
-                  <?php wp_nonce_field('rk_harvester_run_now', 'rk_harvester_run_now_nonce'); ?>
-                  <button type="submit" class="btn btn-ghost">Run Now</button>
-                </form>
+                <button type="button" class="btn btn-ghost" data-rk-harvester-run-now="<?php echo esc_attr((string) $pid); ?>">Run Now</button>
                 <?php endif; ?>
               </div>
             </td>
@@ -541,6 +543,7 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
   });
 
   var modal = document.querySelector('[data-rk-harvester-confirm-modal]');
+  var runNowForm = document.getElementById('rk-harvester-run-now-form');
   if (!modal) return;
   var title = document.getElementById('rk-harvester-confirm-title');
   var body = document.getElementById('rk-harvester-confirm-body');
@@ -580,6 +583,15 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
         form.setAttribute('data-rk-confirm-body', 'This will permanently delete ' + selected + ' selected research packet' + (selected === 1 ? '' : 's') + '.');
       }
       openModal(form);
+    });
+  });
+  document.querySelectorAll('[data-rk-harvester-run-now]').forEach(function(button){
+    button.addEventListener('click', function(){
+      var packetId = String(button.getAttribute('data-rk-harvester-run-now') || '').trim();
+      if (!packetId || !runNowForm) return;
+      var packetInput = runNowForm.querySelector('input[name="packet_id"]');
+      if (packetInput) packetInput.value = packetId;
+      runNowForm.requestSubmit();
     });
   });
   submit.addEventListener('click', function(){
