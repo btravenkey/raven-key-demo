@@ -7559,9 +7559,7 @@ html:has(.rkx-staff-shell-v3) {
 .page-template-page-submit .contact-form,
 .page-template-page-submit .my-submissions-card {
   border-color: rgba(34, 85, 138, 0.16) !important;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.12), transparent 34%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.94)) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.94)) !important;
   color: var(--rkx-theme-ink) !important;
 }
 
