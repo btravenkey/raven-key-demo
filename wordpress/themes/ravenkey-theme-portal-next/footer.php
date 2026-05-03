@@ -58,7 +58,7 @@
             <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
             <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>
             <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
-            <button type="button" class="rkx-footer-link-button" data-rk-cookie-open>Cookie Preferences</button>
+            <button type="button" class="rkx-footer-link-button" data-rk-cookie-open>Cookie Settings</button>
           </div>
         </section>
       </div>
@@ -70,12 +70,15 @@
     <?php endif; ?>
   </footer>
   <?php if (!$is_staff_route): ?>
-  <section class="rkx-cookie-banner" data-rk-cookie-banner hidden>
-    <p>This site uses essential cookies for core functionality. Optional analytics stays off unless you allow it.</p>
+  <section class="rkx-cookie-banner" data-rk-cookie-banner role="region" aria-label="Cookie notice" hidden>
+    <div class="rkx-cookie-copy">
+      <p class="rkx-cookie-kicker">Cookie notice</p>
+      <p>This site uses essential cookies for login and core functionality. Optional analytics stays off until you choose to allow it.</p>
+    </div>
     <div class="rkx-cookie-actions">
-      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-primary" data-rk-cookie-choice="essential">Essential Only</button>
-      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-choice="allow_analytics">Allow Analytics</button>
-      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-open>Preferences</button>
+      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-primary" data-rk-cookie-choice="essential">Essential only</button>
+      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-choice="allow_analytics">Allow analytics</button>
+      <button type="button" class="rkx-cookie-btn rkx-cookie-btn-ghost" data-rk-cookie-open>Manage settings</button>
     </div>
   </section>
   <div class="rkx-cookie-modal" data-rk-cookie-modal hidden>
