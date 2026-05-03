@@ -167,7 +167,7 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
       </div>
     </div>
     <aside class="rkx-access-editor-column">
-      <section class="rkx-staff-panel is-collapsed" id="rk-access-editor" aria-expanded="false">
+      <section class="rkx-access-editor-shell is-collapsed" id="rk-access-editor" aria-expanded="false">
         <div class="rk-staff-shell-head">
           <div>
             <p class="rkx-kicker">Selected Request</p>

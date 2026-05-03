@@ -6256,6 +6256,28 @@ html:has(.rkx-staff-shell-v3) {
   transition:padding .2s ease, opacity .2s ease, transform .2s ease;
 }
 
+#rk-access-editor.rkx-access-editor-shell{
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  overflow:visible;
+}
+
+#rk-access-editor.rkx-access-editor-shell::before{
+  display:none;
+}
+
+#rk-access-editor.rkx-access-editor-shell .rk-staff-shell-head{
+  padding:0 0 10px;
+}
+
+#rk-access-editor.rkx-access-editor-shell .rk-staff-shell-head h2{
+  margin:0 0 2px;
+}
+
 #rk-user-editor .rkx-user-editor-form,
 #rk-access-editor .rkx-access-editor-form{
   max-height:1200px;
@@ -6322,6 +6344,10 @@ html:has(.rkx-staff-shell-v3) {
 }
 
 .rkx-access-editor-column .rkx-staff-panel{
+  margin-top:0;
+}
+
+.rkx-access-editor-shell .rkx-access-editor-form{
   margin-top:0;
 }
 
