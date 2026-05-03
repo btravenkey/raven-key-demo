@@ -6203,7 +6203,29 @@ html:has(.rkx-staff-shell-v3) {
   display:flex;
   align-items:center;
   gap:8px;
-  white-space:nowrap;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  white-space:normal;
+}
+
+.rkx-row-inline-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.rkx-row-inline-action{
+  min-height:34px;
+  padding:6px 10px;
+  border:1px solid rgba(27, 96, 158, 0.18);
+  border-radius:999px;
+  background:linear-gradient(180deg, #fff, #eef6ff);
+  color:#15395a;
+  font-size:0.78rem;
+  font-weight:800;
+  cursor:pointer;
 }
 
 .rkx-quick-menu{
@@ -6334,9 +6356,38 @@ html:has(.rkx-staff-shell-v3) {
   min-width:920px;
 }
 
+.rkx-access-workspace{
+  display:grid;
+  grid-template-columns:minmax(0, 1.18fr) minmax(360px, .82fr);
+  gap:12px;
+  align-items:start;
+}
+
+.rkx-access-queue-column{
+  min-width:0;
+}
+
+.rkx-access-editor-column{
+  min-width:0;
+  position:sticky;
+  top:96px;
+}
+
+.rkx-access-editor-column .rkx-staff-panel{
+  margin-top:0;
+}
+
 @media (max-width: 980px){
   .rkx-access-review-grid{
     grid-template-columns:1fr;
+  }
+
+  .rkx-access-workspace{
+    grid-template-columns:1fr;
+  }
+
+  .rkx-access-editor-column{
+    position:static;
   }
 }
 

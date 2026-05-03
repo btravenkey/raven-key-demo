@@ -70,9 +70,10 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
   </div>
   <?php if (empty($rows)): ?>
   <p class="rkx-page-copy"><?php echo $include_resolved ? 'No access requests found for this view.' : 'Queue is clear. No pending or follow-up access requests.'; ?></p>
-  <?php else: ?>
-  <div class="rkx-users-grid-wrap rkx-access-grid-wrap">
-    <div class="rkx-user-bulk-toolbar">
+<?php else: ?>
+  <div class="rkx-access-workspace">
+    <div class="rkx-access-queue-column">
+      <div class="rkx-user-bulk-toolbar">
       <div class="rkx-user-grid-controls" aria-label="Access request table controls">
         <label class="rkx-user-grid-search">
           <span class="rk-staff-label">Search requests</span>
@@ -140,16 +141,13 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
             <td>
               <div class="rkx-row-actions">
                 <button type="button" class="btn btn-ghost rkx-access-select-btn">Review</button>
-                <details class="rkx-quick-menu">
-                  <summary aria-label="Open quick actions">⋯</summary>
-                  <div class="rkx-quick-menu-panel">
-                    <button type="button" data-rk-access-action="open">Open review</button>
-                    <button type="button" data-rk-access-action="pending_review">Mark pending</button>
-                    <button type="button" data-rk-access-action="needs_followup">Needs follow-up</button>
-                    <button type="button" data-rk-access-action="approved">Approve</button>
-                    <button type="button" data-rk-access-action="rejected">Reject</button>
-                  </div>
-                </details>
+                <div class="rkx-row-inline-actions" aria-label="Quick actions">
+                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="open">Open</button>
+                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="pending_review">Pending</button>
+                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="needs_followup">Follow-up</button>
+                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="approved">Approve</button>
+                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="rejected">Reject</button>
+                </div>
               </div>
             </td>
           </tr>
@@ -163,63 +161,66 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
           <button type="button" class="btn btn-ghost" id="rk-access-next-page">Next</button>
         </div>
       </div>
+      </div>
     </div>
+    <aside class="rkx-access-editor-column">
+      <section class="rkx-staff-panel is-collapsed" id="rk-access-editor" aria-expanded="false">
+        <div class="rk-staff-shell-head">
+          <div>
+            <p class="rkx-kicker">Selected Request</p>
+            <h2>Review access request</h2>
+            <p class="rkx-page-copy" id="rk-access-editor-hint">Select a request from the table above to review.</p>
+          </div>
+        </div>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card rkx-access-editor-form">
+          <input type="hidden" name="action" value="rk_staff_access_update">
+          <input type="hidden" name="request_id" id="rk-access-request-id" value="">
+          <input type="hidden" name="redirect_to" value="<?php echo esc_url($include_resolved ? add_query_arg('include_resolved', '1', home_url('/staff-review-access-requests/')) : home_url('/staff-review-access-requests/')); ?>">
+          <?php wp_nonce_field('rk_staff_access_update', 'rk_staff_access_nonce'); ?>
+          <div class="rkx-access-review-grid">
+            <article class="rkx-access-review-summary">
+              <p class="rkx-kicker">Requester</p>
+              <h3 id="rk-access-review-name">No request selected</h3>
+              <p class="rkx-page-copy" id="rk-access-review-email"></p>
+              <div class="rkx-record-meta-grid">
+                <div class="rkx-record-meta-pill"><span>Organization</span><strong id="rk-access-review-org">-</strong></div>
+                <div class="rkx-record-meta-pill"><span>Village</span><strong id="rk-access-review-village">-</strong></div>
+                <div class="rkx-record-meta-pill"><span>Phone</span><strong id="rk-access-review-phone">-</strong></div>
+                <div class="rkx-record-meta-pill"><span>Requested Access</span><strong id="rk-access-review-role">-</strong></div>
+                <div class="rkx-record-meta-pill"><span>Login</span><strong id="rk-access-review-login">-</strong></div>
+                <div class="rkx-record-meta-pill"><span>Provisioning</span><strong id="rk-access-review-provision">-</strong></div>
+              </div>
+            </article>
+            <article class="rkx-access-review-reason">
+              <p class="rkx-kicker">Reason</p>
+              <p id="rk-access-review-reason">Select a request to view the applicant context.</p>
+            </article>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="rk-staff-label" for="rk-access-status">Status</label>
+              <select class="rk-select" name="request_status" id="rk-access-status">
+                <?php foreach ($statuses as $slug => $label): ?>
+                <option value="<?php echo esc_attr((string) $slug); ?>"><?php echo esc_html((string) $label); ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="field field-full">
+              <label class="rk-staff-label" for="rk-access-review-notes">Review notes</label>
+              <textarea id="rk-access-review-notes" name="review_notes" rows="5" placeholder="Internal notes for this access request"></textarea>
+            </div>
+          </div>
+          <div class="cta-row">
+            <button type="submit" class="btn btn-primary" id="rk-access-submit" disabled>Save Request</button>
+            <button type="button" class="btn btn-ghost" data-rk-access-status="approved">Approve</button>
+            <button type="button" class="btn btn-ghost" data-rk-access-status="needs_followup">Needs Follow-Up</button>
+            <button type="button" class="btn btn-ghost" data-rk-access-status="rejected">Reject</button>
+          </div>
+        </form>
+      </section>
+    </aside>
   </div>
   <?php endif; ?>
-</section>
-<section class="rkx-staff-panel is-collapsed" id="rk-access-editor" aria-expanded="false">
-  <div class="rk-staff-shell-head">
-    <div>
-      <p class="rkx-kicker">Selected Request</p>
-      <h2>Review access request</h2>
-      <p class="rkx-page-copy" id="rk-access-editor-hint">Select a request from the table above to review.</p>
-    </div>
-  </div>
-  <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card rkx-access-editor-form">
-    <input type="hidden" name="action" value="rk_staff_access_update">
-    <input type="hidden" name="request_id" id="rk-access-request-id" value="">
-    <input type="hidden" name="redirect_to" value="<?php echo esc_url($include_resolved ? add_query_arg('include_resolved', '1', home_url('/staff-review-access-requests/')) : home_url('/staff-review-access-requests/')); ?>">
-    <?php wp_nonce_field('rk_staff_access_update', 'rk_staff_access_nonce'); ?>
-    <div class="rkx-access-review-grid">
-      <article class="rkx-access-review-summary">
-        <p class="rkx-kicker">Requester</p>
-        <h3 id="rk-access-review-name">No request selected</h3>
-        <p class="rkx-page-copy" id="rk-access-review-email"></p>
-        <div class="rkx-record-meta-grid">
-          <div class="rkx-record-meta-pill"><span>Organization</span><strong id="rk-access-review-org">-</strong></div>
-          <div class="rkx-record-meta-pill"><span>Village</span><strong id="rk-access-review-village">-</strong></div>
-          <div class="rkx-record-meta-pill"><span>Phone</span><strong id="rk-access-review-phone">-</strong></div>
-          <div class="rkx-record-meta-pill"><span>Requested Access</span><strong id="rk-access-review-role">-</strong></div>
-          <div class="rkx-record-meta-pill"><span>Login</span><strong id="rk-access-review-login">-</strong></div>
-          <div class="rkx-record-meta-pill"><span>Provisioning</span><strong id="rk-access-review-provision">-</strong></div>
-        </div>
-      </article>
-      <article class="rkx-access-review-reason">
-        <p class="rkx-kicker">Reason</p>
-        <p id="rk-access-review-reason">Select a request to view the applicant context.</p>
-      </article>
-    </div>
-    <div class="form-grid">
-      <div class="field">
-        <label class="rk-staff-label" for="rk-access-status">Status</label>
-        <select class="rk-select" name="request_status" id="rk-access-status">
-          <?php foreach ($statuses as $slug => $label): ?>
-          <option value="<?php echo esc_attr((string) $slug); ?>"><?php echo esc_html((string) $label); ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="field field-full">
-        <label class="rk-staff-label" for="rk-access-review-notes">Review notes</label>
-        <textarea id="rk-access-review-notes" name="review_notes" rows="5" placeholder="Internal notes for this access request"></textarea>
-      </div>
-    </div>
-    <div class="cta-row">
-      <button type="submit" class="btn btn-primary" id="rk-access-submit" disabled>Save Request</button>
-      <button type="button" class="btn btn-ghost" data-rk-access-status="approved">Approve</button>
-      <button type="button" class="btn btn-ghost" data-rk-access-status="needs_followup">Needs Follow-Up</button>
-      <button type="button" class="btn btn-ghost" data-rk-access-status="rejected">Reject</button>
-    </div>
-  </form>
 </section>
 <script>
 (function(){
