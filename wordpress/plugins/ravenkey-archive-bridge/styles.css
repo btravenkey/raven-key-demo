@@ -27,7 +27,7 @@
   overflow: hidden;
   border: 1px solid rgba(78, 220, 243, 0.18);
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.025));
+  background: rgba(248, 252, 255, 0.92);
   box-shadow: 0 16px 50px rgba(0, 0, 0, 0.28);
 }
 

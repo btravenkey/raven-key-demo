@@ -1466,3 +1466,28 @@ body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .edit-post-visu
   background:#ffffff !important;
   border-color:rgba(34,85,138,.16) !important;
 }
+
+/* Flat admin lock: remove visible gradients from the wp-admin bridge. */
+body.wp-admin.ravenkey-admin-portal,
+body.wp-admin.ravenkey-admin-portal #wpadminbar,
+body.wp-admin.ravenkey-admin-portal #adminmenuwrap,
+body.wp-admin.ravenkey-admin-portal #adminmenuback,
+body.wp-admin.ravenkey-admin-portal #wpbody-content > .wrap,
+body.wp-admin.ravenkey-admin-portal .wrap .postbox,
+body.wp-admin.ravenkey-admin-portal .wrap .stuffbox,
+body.wp-admin.ravenkey-admin-portal .widefat,
+body.wp-admin.ravenkey-admin-portal .wp-list-table,
+body.wp-admin.ravenkey-admin-portal .notice,
+body.wp-admin.ravenkey-admin-portal .plugin-card,
+body.wp-admin.ravenkey-admin-portal .dashboard-widget,
+body.wp-admin.ravenkey-admin-portal .metabox-holder .postbox .hndle,
+body.wp-admin.ravenkey-admin-portal .metabox-holder .postbox h2,
+body.wp-admin.ravenkey-admin-portal .dashboard-widget .widget-title,
+body.wp-admin.ravenkey-admin-portal .interface-interface-skeleton__header,
+body.wp-admin.ravenkey-admin-portal .interface-interface-skeleton__sidebar,
+body.wp-admin.ravenkey-admin-portal .components-panel,
+body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .components-panel,
+body.wp-admin.block-editor-page.ravenkey-admin-portal .edit-post-visual-editor__post-title-wrapper,
+body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .edit-post-visual-editor__post-title-wrapper{
+  background-image:none !important;
+}

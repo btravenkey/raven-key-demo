@@ -1152,3 +1152,48 @@ button {
     font-weight: bold;
   }
 }
+
+/* Flat archive lock: remove visible gradients from the Omeka theme. */
+body,
+.site-header,
+.site-footer,
+.archive-hero,
+.archive-hero-copy,
+.archive-shell,
+.archive-resource-shell,
+.archive-info-card,
+.resource-list .resource,
+.item-set,
+.item,
+.card,
+.panel,
+.block,
+.sidebar,
+.property,
+.metadata,
+.search-filters,
+form{
+  background-image:none !important;
+}
+
+body{
+  background:#edf4fc !important;
+}
+
+.archive-hero-copy,
+.archive-shell,
+.archive-resource-shell,
+.archive-info-card,
+.resource-list .resource,
+.item-set,
+.item,
+.card,
+.panel,
+.block,
+.sidebar,
+.property,
+.metadata,
+.search-filters,
+form{
+  background-color:#f8fcff !important;
+}
