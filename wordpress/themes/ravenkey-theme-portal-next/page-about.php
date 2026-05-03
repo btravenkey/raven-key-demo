@@ -29,7 +29,7 @@ $rk_link_request_access = function_exists('ravenkey_managed_public_url') ? raven
       <?php the_content(); ?>
     </article>
     <aside class="rkx-about-flow-side">
-      <article class="rkx-panel-card rkx-about-flow-card rkx-about-flow-card-accent">
+      <article class="rkx-panel-card rkx-about-flow-card rkx-about-flow-card-accent rkx-shape-host rkx-shape-antler">
         <p class="rkx-kicker">Platform Direction</p>
         <h2>Built for libraries, archives, and village knowledge holders.</h2>
         <ul class="rkx-bullet-list">

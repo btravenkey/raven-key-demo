@@ -30,7 +30,7 @@ $rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? rave
       <?php the_content(); ?>
     </article>
 
-    <article class="rkx-panel-card rkx-page-stack-card rkx-page-stack-card-accent">
+    <article class="rkx-panel-card rkx-page-stack-card rkx-page-stack-card-accent rkx-shape-host rkx-shape-fish">
       <p class="rkx-kicker">Good Reasons To Reach Out</p>
       <ul class="rkx-bullet-list">
         <li>Village onboarding and partnership planning.</li>
