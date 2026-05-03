@@ -861,6 +861,36 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   line-height: 1;
 }
 
+.rkx-staff-summary-link{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  text-decoration:none;
+  color:inherit;
+  cursor:pointer;
+}
+
+.rkx-staff-summary-link:hover,
+.rkx-staff-summary-link:focus-visible{
+  transform:translateY(-1px);
+  border-color:rgba(34,85,138,.28);
+  box-shadow:0 12px 22px rgba(20,68,112,.12);
+}
+
+.rkx-staff-summary-link:focus-visible{
+  outline:2px solid rgba(31,93,143,.4);
+  outline-offset:2px;
+}
+
+.rkx-staff-summary-cta{
+  margin-top:auto;
+  font-size:.76rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#1b659d;
+}
+
 .rkx-staff-panel h2,
 .rkx-staff-panel h3 {
   font-size: 0.98rem;

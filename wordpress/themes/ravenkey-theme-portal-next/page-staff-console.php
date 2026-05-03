@@ -29,26 +29,30 @@ if ($can_open_admin_hub) {
 ravenkey_render_staff_workspace_start('staff-console', 'Staff Console', 'Clear queues, launch intake work, and manage the portal from one compact workspace.', $actions);
 ?>
 <div class="rkx-staff-summary-grid">
-  <article class="rkx-staff-summary-card">
+  <a class="rkx-staff-summary-card rkx-staff-summary-link" href="<?php echo esc_url(home_url('/staff-review-submissions/')); ?>">
     <p class="rkx-kicker">Pending</p>
     <h2><?php echo esc_html((string) $counts['submission_pending']); ?></h2>
     <p class="rkx-page-copy">Submissions waiting for first review.</p>
-  </article>
-  <article class="rkx-staff-summary-card">
+    <span class="rkx-staff-summary-cta">Open submissions queue</span>
+  </a>
+  <a class="rkx-staff-summary-card rkx-staff-summary-link" href="<?php echo esc_url(home_url('/staff-review-submissions/')); ?>">
     <p class="rkx-kicker">Follow-Up</p>
     <h2><?php echo esc_html((string) $counts['submission_followup']); ?></h2>
     <p class="rkx-page-copy">Submissions needing staff follow-up.</p>
-  </article>
-  <article class="rkx-staff-summary-card">
+    <span class="rkx-staff-summary-cta">Open submissions queue</span>
+  </a>
+  <a class="rkx-staff-summary-card rkx-staff-summary-link" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">
     <p class="rkx-kicker">Access</p>
     <h2><?php echo esc_html((string) $counts['access_pending']); ?></h2>
     <p class="rkx-page-copy">Access requests awaiting approval.</p>
-  </article>
-  <article class="rkx-staff-summary-card">
+    <span class="rkx-staff-summary-cta">Open access queue</span>
+  </a>
+  <a class="rkx-staff-summary-card rkx-staff-summary-link" href="<?php echo esc_url(home_url('/staff-review-access-requests/')); ?>">
     <p class="rkx-kicker">Membership Follow-Up</p>
     <h2><?php echo esc_html((string) $counts['access_followup']); ?></h2>
     <p class="rkx-page-copy">Provisioning or response still needed.</p>
-  </article>
+    <span class="rkx-staff-summary-cta">Open access queue</span>
+  </a>
 </div>
 <div class="rkx-staff-content-grid">
   <article class="rkx-staff-panel rkx-staff-panel-wide">
