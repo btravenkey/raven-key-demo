@@ -3,11 +3,6 @@
 get_header();
 $can_access = function_exists('ravenkey_current_user_can_staff_console') && ravenkey_current_user_can_staff_console();
 $rest_nonce = wp_create_nonce('wp_rest');
-$research_packet_id = (int) ($_GET['research_packet'] ?? 0);
-$research_prefill = [];
-if ($research_packet_id > 0 && function_exists('ravenkey_current_user_can_manage_tools') && ravenkey_current_user_can_manage_tools() && function_exists('ravenkey_harvester_prefill_for_item')) {
-    $research_prefill = ravenkey_harvester_prefill_for_item($research_packet_id);
-}
 $creator_users = get_users([
     'orderby' => 'display_name',
     'order' => 'ASC',
@@ -187,8 +182,6 @@ ravenkey_render_staff_workspace_end();
   var identifierEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-item-identifier-preview')); ?>;
   var createEndpoint = <?php echo json_encode(rest_url('ravenkey/v1/staff/archive-items')); ?>;
   var nonce = <?php echo json_encode($rest_nonce); ?>;
-  var researchPrefill = <?php echo wp_json_encode($research_prefill); ?> || {};
-  var researchPacketId = <?php echo (int) $research_packet_id; ?>;
   var templateMap = {};
   var identifierRequestSerial = 0;
   var identifierDebounce = 0;
@@ -231,23 +224,6 @@ ravenkey_render_staff_workspace_end();
       map[key] = input.checked ? 1 : 0;
     });
     return map;
-  }
-  function applyResearchPrefill(){
-    if (!researchPrefill || !researchPrefill.packet_id) return;
-    var pairs = [
-      ['rk-item-title', 'title'],
-      ['rk-item-type', 'type'],
-      ['rk-item-community', 'community'],
-      ['rk-item-rights', 'rights'],
-      ['rk-item-source', 'source'],
-      ['rk-item-description', 'description']
-    ];
-    pairs.forEach(function(pair){
-      var input = document.getElementById(pair[0]);
-      if (input && researchPrefill[pair[1]]) input.value = researchPrefill[pair[1]];
-    });
-    identifierInput.value = '';
-    refreshIdentifier(true);
   }
   templateSelect.addEventListener('change', function(){ var template = templateMap[String(templateSelect.value || '')] || null; renderTemplateFields(template && Array.isArray(template.properties) ? template.properties : []); });
   ['rk-item-type', 'rk-item-community', 'rk-item-date'].forEach(function(id){ var input = document.getElementById(id); if (input) { input.addEventListener('input', function(){ identifierInput.value = ''; refreshIdentifier(true); }); input.addEventListener('change', function(){ identifierInput.value = ''; refreshIdentifier(true); }); } });
@@ -334,10 +310,7 @@ ravenkey_render_staff_workspace_end();
       modal.querySelectorAll('[data-rk-create-item-close]').forEach(function(el){ el.addEventListener('click', closeModal); });
     });
   });
-  loadTemplates(); loadClasses(); loadItemSets(); syncCreatorInputState(); applyResearchPrefill(); refreshIdentifier(true); closeModal();
-  if (researchPrefill && researchPrefill.packet_id && typeof window.rkStaffNotify === 'function') {
-    window.rkStaffNotify('success', 'Research packet ' + String(researchPacketId) + ' loaded. Draft metadata was prefilled.');
-  }
+  loadTemplates(); loadClasses(); loadItemSets(); syncCreatorInputState(); refreshIdentifier(true); closeModal();
 })();
 </script>
 <?php get_footer(); ?>

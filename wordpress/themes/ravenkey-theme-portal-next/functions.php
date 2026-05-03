@@ -39,10 +39,6 @@ $ravenkey_staff_workflow = get_template_directory() . '/inc/staff-workflows.php'
 if (file_exists($ravenkey_staff_workflow)) {
     require_once $ravenkey_staff_workflow;
 }
-$ravenkey_staff_harvester = get_template_directory() . '/inc/staff-harvester.php';
-if (file_exists($ravenkey_staff_harvester)) {
-    require_once $ravenkey_staff_harvester;
-}
 $ravenkey_admin_portal = get_template_directory() . '/inc/admin-portal.php';
 if (file_exists($ravenkey_admin_portal)) {
     require_once $ravenkey_admin_portal;
@@ -96,6 +92,16 @@ function ravenkey_handle_portal_login(): void {
     exit;
 }
 add_action('init', 'ravenkey_handle_portal_login');
+
+function ravenkey_redirect_retired_staff_tools(): void {
+    $path = (string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $path = trim($path, '/');
+    if ($path === 'staff-tools-harvester') {
+        wp_safe_redirect(home_url('/staff-tools/'), 301);
+        exit;
+    }
+}
+add_action('template_redirect', 'ravenkey_redirect_retired_staff_tools', 1);
 
 function ravenkey_assets() {
     $style_file = get_stylesheet_directory() . '/style.css';

@@ -12,18 +12,16 @@ if (!$can_access) {
 }
 
 ravenkey_render_staff_workspace_start('staff-tools', 'Staff Tools', 'Guarded utilities for research, review, and archive preparation.', [
-    ['label' => 'Harvester', 'url' => home_url('/staff-tools-harvester/'), 'primary' => true],
     ['label' => 'Settings', 'url' => home_url('/staff-settings/')],
     ['label' => 'Console', 'url' => home_url('/staff-console/')],
 ]);
 ?>
 <div class="rkx-staff-content-grid">
   <article class="rkx-staff-panel rkx-staff-panel-wide">
-    <p class="rkx-kicker">Research</p>
-    <h2>Village Intelligence Harvester</h2>
-    <p class="rkx-page-copy">Create staff-reviewed research packets from approved public sources before any content reaches the public archive.</p>
+    <p class="rkx-kicker">Tools</p>
+    <h2>Staff utilities</h2>
+    <p class="rkx-page-copy">Use the staff workspace for guarded archive support work, settings, and review lanes.</p>
     <div class="rkx-link-row">
-      <a class="btn btn-primary" href="<?php echo esc_url(home_url('/staff-tools-harvester/')); ?>">Open Harvester</a>
       <a class="btn btn-ghost" href="<?php echo esc_url(home_url('/staff-archive-review/')); ?>">Archive Review</a>
     </div>
   </article>

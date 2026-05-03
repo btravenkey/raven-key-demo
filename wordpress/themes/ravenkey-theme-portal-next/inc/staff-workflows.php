@@ -98,15 +98,6 @@ function ravenkey_staff_workspace_items(): array {
             'url' => home_url('/staff-tools/'),
             'mark' => 'TL',
         ];
-        $items[] = [
-            'slug' => 'staff-tools-harvester',
-            'label' => 'Harvester',
-            'title' => 'Village Intelligence Harvester',
-            'summary' => 'Create staff-reviewed village research packets from approved public sources.',
-            'desc' => 'Village research',
-            'url' => home_url('/staff-tools-harvester/'),
-            'mark' => 'VH',
-        ];
     }
 
     if ($can_open_admin_hub) {
@@ -161,7 +152,6 @@ function ravenkey_staff_workspace_sections(): array {
             'title' => 'Tools',
             'items' => [
                 $by_slug['staff-tools'] ?? null,
-                $by_slug['staff-tools-harvester'] ?? null,
             ],
         ],
         [
@@ -230,7 +220,6 @@ function ravenkey_staff_workspace_glyph(string $slug): string {
         'staff-create-item' => '📄',
         'staff-settings' => '⚙',
         'staff-tools' => '⌁',
-        'staff-tools-harvester' => '⌕',
         'staff-admin' => '🧭',
         'staff-manage-users' => '👥',
     ];
