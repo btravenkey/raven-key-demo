@@ -7556,6 +7556,12 @@ html:has(.rkx-staff-shell-v3) {
   ) !important;
 }
 
+.site-footer .rkx-footer-stage{
+  gap:12px !important;
+  padding:14px 0 12px !important;
+  align-items:start !important;
+}
+
 .site-footer .rkx-footer-stage,
 .site-footer .rkx-footer-meta{
   background:transparent !important;
@@ -7563,16 +7569,47 @@ html:has(.rkx-staff-shell-v3) {
 
 .site-footer .rkx-footer-marquee h2{
   font-family:var(--rkx-font-display) !important;
-  font-size:clamp(1.72rem, 2.45vw, 2.4rem) !important;
-  line-height:1.06 !important;
+  font-size:clamp(1.32rem, 1.9vw, 1.9rem) !important;
+  line-height:1.04 !important;
   letter-spacing:0 !important;
   font-weight:700 !important;
-  max-width:22ch !important;
+  max-width:24ch !important;
 }
 
 .site-footer .rkx-footer-marquee .rkx-page-copy{
-  font-size:clamp(1rem, 1.08vw, 1.08rem) !important;
-  line-height:1.58 !important;
+  font-size:clamp(.88rem, .98vw, .98rem) !important;
+  line-height:1.42 !important;
+  max-width:58ch !important;
+}
+
+.site-footer .rkx-footer-grid{
+  gap:10px !important;
+}
+
+.site-footer .rkx-footer-card{
+  padding:12px 12px 10px !important;
+}
+
+.site-footer .rkx-footer-card h3{
+  margin:0 0 7px !important;
+  font-size:.88rem !important;
+  line-height:1.08 !important;
+}
+
+.site-footer .rkx-footer-links{
+  gap:6px !important;
+}
+
+.site-footer .rkx-footer-links a,
+.site-footer .rkx-footer-meta p{
+  font-size:.78rem !important;
+  line-height:1.24 !important;
+}
+
+.site-footer .rkx-footer-meta{
+  padding:0 0 12px !important;
+  gap:8px !important;
+  flex-wrap:wrap !important;
 }
 
 .rkx-footer-link-button{

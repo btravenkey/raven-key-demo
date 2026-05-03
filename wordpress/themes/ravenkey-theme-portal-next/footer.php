@@ -6,11 +6,13 @@
       $current_slug = (string) ($queried->post_name ?? '');
   }
   $is_staff_route = $current_slug !== '' && str_starts_with($current_slug, 'staff-');
+  $is_staff_console = $current_slug === 'staff-console';
   $rk_link_villages = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('villages') : home_url('/villages/');
   $rk_link_archive_gateway = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('archive_gateway') : home_url('/archive/');
   $rk_link_request_access = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('request_access') : home_url('/request-access/');
   $rk_link_contact = function_exists('ravenkey_managed_public_url') ? ravenkey_managed_public_url('contact') : home_url('/contact/');
   ?>
+  <?php if (!$is_staff_console): ?>
   <footer class="site-footer<?php echo $is_staff_route ? ' site-footer-staff-compact' : ''; ?>">
     <?php if ($is_staff_route): ?>
     <div class="site-shell rkx-footer-staff-compact-inner">
@@ -88,6 +90,7 @@
       </div>
     </div>
   </div>
+  <?php endif; ?>
   <?php endif; ?>
 </div>
 <?php wp_footer(); ?>
