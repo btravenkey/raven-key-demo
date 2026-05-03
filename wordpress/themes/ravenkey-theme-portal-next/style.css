@@ -2364,7 +2364,7 @@ button.btn.btn-ghost:hover {
   --rkx-home-ink: #192d46;
   --rkx-home-ink-soft: #4b6382;
   --rkx-home-accent: #256eab;
-  --rkx-home-accent-warm: #1f67a7;
+  --rkx-home-accent-cool: #1f67a7;
   --rkx-home-accent-soft: rgba(37, 110, 171, 0.14);
   gap: 18px;
 }
