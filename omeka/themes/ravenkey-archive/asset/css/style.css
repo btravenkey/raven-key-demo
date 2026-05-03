@@ -8,7 +8,7 @@
   --rk-bg: #edf4fc;
   --rk-bg-deep: #d9e9fb;
   --rk-bg-soft: #f6faff;
-  --rk-surface: linear-gradient(180deg, rgba(255,255,255,.95), rgba(248,252,255,.9));
+  --rk-surface: #f8fcff;
   --rk-surface-strong: rgba(244, 250, 255, 0.98);
   --rk-panel: rgba(255, 255, 255, 0.82);
   --rk-text: #1b2e46;
@@ -39,9 +39,7 @@ body {
   font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.65;
   background:
-    radial-gradient(circle at 9% -6%, rgba(120,198,237,.26), transparent 44%),
-    radial-gradient(circle at 90% -4%, rgba(17,126,165,.17), transparent 34%),
-    linear-gradient(180deg, #f7fbff 0%, var(--rk-bg-deep) 34%, var(--rk-bg) 70%, #f8fbff 100%);
+    #f8fcff;
   position: relative;
 }
 
@@ -57,16 +55,14 @@ body {
 
 body{
   background:
-    radial-gradient(circle at 8% -4%, rgba(20,184,166,.22), transparent 32%),
-    radial-gradient(circle at 92% 0%, rgba(14,116,144,.16), transparent 30%),
-    linear-gradient(180deg, var(--rkx-bg-a) 0%, var(--rkx-bg-b) 58%, #eaf3ff 100%);
+    #f8fcff;
   color:var(--rkx-text);
 }
 
 #header,
 .site-header,
 .top-bar{
-  background:linear-gradient(180deg, rgba(252,254,255,.95), rgba(246,250,255,.88)) !important;
+  background:#f8fcff !important;
   border-bottom:1px solid var(--rkx-line) !important;
   box-shadow:0 8px 20px rgba(20,68,112,.08);
 }
@@ -82,7 +78,7 @@ body{
 .menu{
   border:1px solid rgba(16,92,154,.2) !important;
   border-radius:12px !important;
-  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+  background:#f8fcff !important;
 }
 
 .navigation a,
@@ -94,7 +90,7 @@ body{
 .navigation a:hover,
 #top-nav a:hover,
 .menu a:hover{
-  background:linear-gradient(180deg, #f8fcff, #e3f0ff) !important;
+  color:#1f5f97 !important;
 }
 
 .resource-list .resource,
@@ -111,8 +107,7 @@ form{
   border:1px solid var(--rkx-line) !important;
   border-radius:14px !important;
   background:
-    radial-gradient(circle at 100% 0%, rgba(103,232,249,.1), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.92)) !important;
+    #f8fcff !important;
   box-shadow:0 10px 20px rgba(20,68,112,.08);
 }
 
@@ -129,14 +124,15 @@ button,
 input[type="submit"]{
   border-radius:10px !important;
   border:1px solid rgba(16,92,154,.24) !important;
-  background:linear-gradient(180deg,#fff,#eaf4ff) !important;
+  background:#f8fcff !important;
   color:#1a5e93 !important;
 }
 
 .button:hover,
-button:hover,
-input[type="submit"]:hover{
-  background:linear-gradient(180deg,#f7fcff,#deeeff) !important;
+.button:focus-visible{
+  background:#e5f0fc !important;
+  border-color:#1f5f97 !important;
+  color:#1a5e93 !important;
 }
 
 body::before {
@@ -146,9 +142,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 16% 24%, rgba(255, 255, 255, 0.3), transparent 34%),
-    radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.24), transparent 30%),
-    radial-gradient(circle at 56% 84%, rgba(255, 255, 255, 0.18), transparent 38%);
+    #f8fcff;
   animation: rkMeshDrift 28s linear infinite alternate;
 }
 
@@ -212,7 +206,7 @@ img {
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--rk-accent), var(--rk-accent-strong));
+  background: #f8fcff;
   color: #07131c;
   font-size: 1.25rem;
   font-weight: 800;
@@ -294,15 +288,14 @@ img {
 
 .portal-link,
 .archive-btn-primary {
-  background: linear-gradient(135deg, #2a6ea9, #1f5f97);
-  color: #f4f9ff;
+  background: #f8fcff;
+  color: #133551;
   border: 1px solid transparent;
 }
 
 .portal-link:hover,
-.archive-btn-primary:hover {
-  background: linear-gradient(135deg, #3278b5, #256ba7);
-  color: #ffffff;
+.portal-link:focus-visible{
+  color:#1f5f97;
 }
 
 .archive-btn-secondary {
@@ -388,7 +381,7 @@ img {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(160deg, rgba(255,255,255,.52), transparent 42%);
+  background: #f8fcff;
   opacity: .42;
 }
 
@@ -436,17 +429,14 @@ img {
   border: 1px solid rgba(34, 85, 138, .14);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120,198,237,.14), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.97), rgba(245,251,255,.94));
+    #f8fcff;
   box-shadow: 0 10px 22px rgba(24, 64, 97, .08);
 }
 
 .archive-hero-copy {
   padding: 28px;
   background:
-    radial-gradient(circle at top right, rgba(78,220,243,.18), transparent 35%),
-    radial-gradient(circle at 90% -10%, rgba(17,126,165,.12), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    #f8fcff;
 }
 
 .archive-hero-copy h1 {
@@ -478,7 +468,7 @@ img {
   height: 100%;
   padding: 20px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(78,220,243,.12), rgba(78,220,243,.04));
+  background: #f8fcff;
   border: 1px solid var(--rk-line-strong);
 }
 
@@ -498,7 +488,7 @@ img {
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--rk-line-strong);
-  background: linear-gradient(180deg, rgba(78,220,243,.12), rgba(78,220,243,.04));
+  background: #f8fcff;
 }
 
 .archive-item-visual img {
@@ -533,7 +523,7 @@ img {
 }
 
 .archive-info-card-accent {
-  background: linear-gradient(180deg, rgba(78,220,243,.12), rgba(255,255,255,.03));
+  background: #f8fcff;
   border-color: var(--rk-line-strong);
 }
 
@@ -543,8 +533,7 @@ img {
   border: 1px solid rgba(34, 85, 138, .14);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120,198,237,.14), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.97), rgba(245,251,255,.94));
+    #f8fcff;
   box-shadow: 0 10px 22px rgba(24, 64, 97, .08);
 }
 
@@ -640,7 +629,7 @@ img {
 .archive-card-media {
   display: block;
   aspect-ratio: 4 / 3;
-  background: linear-gradient(180deg, rgba(120,198,237,.14), rgba(255,255,255,.75));
+  background: #f8fcff;
 }
 
 .archive-card-media img {
@@ -784,12 +773,10 @@ dd {
 
 .site-footer {
   padding: 24px 0 32px;
-  color: #eaf3ff;
+  color: #133551;
   border-top: 0;
   background:
-    radial-gradient(circle at 10% 0%, rgba(120, 198, 237, 0.2), transparent 42%),
-    radial-gradient(circle at 92% 0%, rgba(239, 190, 130, 0.16), transparent 36%),
-    linear-gradient(180deg, #17324a, #12283b 62%, #0f2233);
+    #f8fcff;
 }
 
 .footer-grid {
@@ -809,7 +796,7 @@ dd {
   margin: 0 0 10px;
   font-size: 1.15rem;
   font-weight: 700;
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .footer-heading {
@@ -817,7 +804,7 @@ dd {
   font-size: .82rem;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .footer-list {
@@ -830,7 +817,7 @@ dd {
 
 .footer-list a,
 .footer-contact a {
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .footer-list a:hover,
@@ -1153,7 +1140,7 @@ button {
   }
 }
 
-/* Flat archive lock: remove visible gradients from the Omeka theme. */
+/* Flat archive lock: keep the Omeka theme flat. */
 body,
 .site-header,
 .site-footer,

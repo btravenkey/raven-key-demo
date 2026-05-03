@@ -14,16 +14,13 @@ body {
 
 body {
   background:
-    radial-gradient(circle at 9% -6%, rgba(120, 198, 237, 0.26), transparent 44%),
-    radial-gradient(circle at 90% -4%, rgba(204, 145, 82, 0.18), transparent 34%),
-    linear-gradient(180deg, #f7fbff 0%, #ebf4fe 58%, #e5f0fc 100%) !important;
+    #f8fcff !important;
   color: var(--rk-text) !important;
 }
 
 .flex > header {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(244, 249, 255, 0.54)),
-    #dfeeff !important;
+    #f8fcff !important;
   border-right: 1px solid var(--rk-border) !important;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.65);
 }
@@ -58,7 +55,7 @@ body {
   border-radius: 12px !important;
   margin: 3px 8px !important;
   border: 1px solid transparent !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(242, 249, 255, 0.76)) !important;
+  background: #f8fcff !important;
   color: #28486b !important;
   font-weight: 600 !important;
 }
@@ -74,7 +71,7 @@ body {
 #menu ul.navigation li.active > a,
 #menu ul.navigation li.current > a,
 #menu ul.navigation li.active > ul > li.active > a {
-  background: linear-gradient(180deg, rgba(230, 243, 255, 0.96), rgba(221, 237, 252, 0.96)) !important;
+  background: #f8fcff !important;
   border-color: rgba(34, 85, 138, 0.3) !important;
   box-shadow: inset 3px 0 0 #2a6ea9;
 }
@@ -101,7 +98,7 @@ body {
 #content .batch-edit,
 #content .batch-delete-confirm {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 251, 255, 0.87)) !important;
+    #f8fcff !important;
   border: 1px solid var(--rk-border-soft) !important;
   border-radius: 14px !important;
   box-shadow: 0 12px 26px rgba(28, 76, 122, 0.09);
@@ -124,7 +121,7 @@ body.site.browse.front #content > h1 a {
 body.site.browse.front #content .site-list,
 body.site.browse.front #content nav.pagination,
 body.site.browse.front #content form.sitewide-search-form {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 251, 255, 0.86)) !important;
+  background: #f8fcff !important;
   border: 1px solid var(--rk-border-soft) !important;
   border-radius: 14px !important;
   box-shadow: 0 10px 20px rgba(28, 76, 122, 0.08);
@@ -136,7 +133,7 @@ button,
 input[type="submit"] {
   border-radius: 10px !important;
   border: 1px solid var(--rk-border) !important;
-  background: linear-gradient(180deg, #f5faff, #e9f3ff) !important;
+  background: #f8fcff !important;
   color: #203a58 !important;
 }
 
@@ -162,7 +159,7 @@ a:focus {
 
 table.tablesaw thead th,
 table.tablesaw tfoot th {
-  background: linear-gradient(180deg, #edf6ff, #e3efff) !important;
+  background: #f8fcff !important;
   color: #244465 !important;
 }
 
@@ -193,8 +190,7 @@ select:focus {
 
 footer {
   background:
-    radial-gradient(circle at 100% -20%, rgba(204, 145, 82, 0.12), transparent 46%),
-    linear-gradient(180deg, #e8f3ff, #deedfd) !important;
+    #f8fcff !important;
   border-top: 1px solid var(--rk-border) !important;
   color: var(--rk-text-muted) !important;
 }
@@ -208,8 +204,7 @@ footer {
   border: 1px solid rgba(34, 85, 138, 0.18);
   border-radius: 14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.18), transparent 44%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 251, 255, 0.88));
+    #f8fcff;
   box-shadow: 0 8px 18px rgba(28, 76, 122, 0.08);
 }
 
@@ -240,16 +235,16 @@ footer {
 }
 
 .rk-omeka-admin-quick-links a.is-primary {
-  background: linear-gradient(135deg, #2a6ea9, #1f5f97);
+  background: #f8fcff;
   border-color: #1f5f97;
-  color: #f4f9ff;
+  color: #133551;
 }
 
 .rk-omeka-admin-quick-links a.is-primary:hover,
-.rk-omeka-admin-quick-links a.is-primary:focus {
-  background: linear-gradient(135deg, #3278b5, #256ba7);
-  border-color: #256ba7;
-  color: #ffffff;
+.rk-omeka-admin-quick-links a.is-primary:focus-visible{
+  background:#1f5f97;
+  border-color:#256ba7;
+  color:#ffffff;
 }
 
 @media (max-width: 1024px) {

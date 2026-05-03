@@ -135,7 +135,7 @@ final class Ravenkey_Archive_Bridge {
   <title><?php echo esc_html(get_bloginfo('name') . ' | BETA Access'); ?></title>
   <style>
     :root{--rk-bg:#071019;--rk-bg-soft:#10202f;--rk-card:rgba(11,21,32,.92);--rk-text:#ecf2f9;--rk-muted:#b2c2d6;--rk-accent:#4edcf3;--rk-accent-strong:#81e9ff;--rk-line:rgba(255,255,255,.12);--rk-danger:#ffb3b3;}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 0%,rgba(78,220,243,.14),transparent 32%),linear-gradient(180deg,var(--rk-bg) 0%,var(--rk-bg-soft) 100%);font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--rk-text)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8fcff;font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--rk-text)}
     .rk-card{width:min(100%,470px);border:1px solid var(--rk-line);background:var(--rk-card);backdrop-filter:blur(12px);border-radius:18px;padding:28px;box-shadow:0 22px 48px rgba(0,0,0,.35)}
     .rk-logo{display:block;width:min(100%,260px);margin:0 0 22px}
     .rk-kicker{margin:0 0 8px;color:var(--rk-accent);font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}

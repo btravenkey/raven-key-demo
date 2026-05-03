@@ -64,10 +64,7 @@ body {
   margin: 0;
   min-width: 320px;
   background:
-    radial-gradient(circle at 10% 0%, var(--rkx-mesh-a), transparent 34%),
-    radial-gradient(circle at 90% 8%, var(--rkx-mesh-c), transparent 30%),
-    radial-gradient(circle at 48% 100%, var(--rkx-mesh-b), transparent 40%),
-    linear-gradient(180deg, var(--rkx-theme-bg-a) 0%, var(--rkx-theme-bg-b) 56%, var(--rkx-theme-bg-c) 100%);
+    #f8fcff;
   color: var(--rkx-ink);
   font-family: var(--rkx-font-body);
   line-height: 1.6;
@@ -81,9 +78,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 16% 24%, rgba(255, 255, 255, 0.3), transparent 34%),
-    radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.24), transparent 30%),
-    radial-gradient(circle at 56% 84%, rgba(255, 255, 255, 0.18), transparent 38%);
+    #f8fcff;
   animation: rkxMeshDrift 28s linear infinite alternate;
 }
 
@@ -298,8 +293,8 @@ main {
 button.btn-primary,
 input[type="submit"],
 .wp-element-button {
-  background: linear-gradient(135deg, var(--rkx-accent) 0%, var(--rkx-accent-strong) 100%);
-  color: #f4f9ff;
+  background: #f8fcff;
+  color: #133551;
   border: 0;
   box-shadow: 0 14px 26px rgba(127, 69, 35, 0.22);
 }
@@ -386,7 +381,7 @@ button.btn-ghost {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(160deg, var(--rkx-glass-edge), transparent 42%);
+  background: #f8fcff;
   opacity: 0.42;
 }
 
@@ -398,8 +393,7 @@ button.btn-ghost {
   gap: 28px;
   padding: 36px;
   background:
-    linear-gradient(135deg, rgba(247, 252, 255, 0.95), rgba(241, 248, 255, 0.92)),
-    radial-gradient(circle at 100% 0, rgba(31, 103, 167, 0.12), transparent 32%);
+    #f8fcff;
 }
 
 .rkx-kicker,
@@ -601,7 +595,7 @@ h4 {
   padding: 16px 18px;
   border: 1px solid var(--rkx-line);
   border-radius: var(--rkx-radius-md);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(242, 249, 255, 0.9));
+  background: #f8fcff;
 }
 
 .rkx-staff-layout {
@@ -627,8 +621,7 @@ body.rkx-rail-collapsed .rkx-staff-layout {
   border: 1px solid rgba(37, 110, 171, 0.14);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 8% 8%, rgba(120, 198, 237, 0.22), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(245, 250, 255, 0.9));
+    #f8fcff;
   box-shadow: none;
 }
 
@@ -753,8 +746,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   border: 1px solid rgba(37, 110, 171, 0.16);
   border-radius: var(--rkx-radius-lg);
   background:
-    radial-gradient(circle at 100% 0%, rgba(120, 198, 237, 0.14), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(247, 252, 255, 0.9));
+    #f8fcff;
   box-shadow: none;
 }
 
@@ -782,7 +774,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   padding: 8px 10px;
   border: 1px solid rgba(37, 110, 171, 0.14);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(243, 249, 255, 0.86));
+  background: #f8fcff;
 }
 
 .rkx-staff-content-grid,
@@ -809,7 +801,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   padding: 10px 12px;
   border: 1px solid rgba(37, 110, 171, 0.12);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 252, 255, 0.88));
+  background: #f8fcff;
 }
 
 .rkx-recent-grid {
@@ -915,7 +907,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   padding: 0 9px;
   border: 1px solid rgba(34, 85, 138, 0.2);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.94));
+  background: #f8fcff;
   color: var(--rkx-theme-ink, var(--rkx-theme-ink));
   font-size: 0.68rem;
   font-weight: 800;
@@ -1019,7 +1011,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   max-width: min(460px, calc(100vw - 36px));
   border: 1px solid rgba(12, 73, 102, 0.28);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(241,248,252,0.96));
+  background: #f8fcff;
   color: #173640;
   box-shadow: 0 16px 34px rgba(7, 51, 76, 0.2);
   padding: 12px 42px 12px 12px;
@@ -1038,13 +1030,13 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
 
 .rkx-staff-toast-success {
   border-color: rgba(53, 91, 58, 0.3);
-  background: linear-gradient(180deg, rgba(248, 255, 250, 0.98), rgba(238, 251, 241, 0.96));
+  background: #f8fcff;
   color: #244932;
 }
 
 .rkx-staff-toast-error {
   border-color: rgba(145, 41, 41, 0.32);
-  background: linear-gradient(180deg, rgba(255, 250, 250, 0.98), rgba(252, 238, 238, 0.96));
+  background: #f8fcff;
   color: #5d1f1f;
 }
 
@@ -1080,7 +1072,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   max-width: min(460px, calc(100vw - 36px));
   border: 1px solid rgba(12, 73, 102, 0.28);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(241,248,252,0.96));
+  background: #f8fcff;
   color: #173640;
   box-shadow: 0 16px 34px rgba(7, 51, 76, 0.2);
   padding: 12px 42px 12px 12px;
@@ -1099,13 +1091,13 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
 
 .rkx-app-toast-success {
   border-color: rgba(53, 91, 58, 0.3);
-  background: linear-gradient(180deg, rgba(248, 255, 250, 0.98), rgba(238, 251, 241, 0.96));
+  background: #f8fcff;
   color: #244932;
 }
 
 .rkx-app-toast-error {
   border-color: rgba(145, 41, 41, 0.32);
-  background: linear-gradient(180deg, rgba(255, 250, 250, 0.98), rgba(252, 238, 238, 0.96));
+  background: #f8fcff;
   color: #5d1f1f;
 }
 
@@ -1189,7 +1181,7 @@ body.rkx-rail-collapsed .rkx-staff-shortcut {
   padding: 10px 12px;
   border: 1px solid var(--rkx-line);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.93), rgba(241, 248, 255, 0.9));
+  background: #f8fcff;
 }
 
 .form-grid {
@@ -1283,8 +1275,7 @@ td {
   border: 1px solid rgba(34, 85, 138, 0.18);
   border-radius: 20px;
   background:
-    radial-gradient(circle at 92% 0%, rgba(120, 198, 237, 0.16), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(245, 251, 255, 0.95));
+    #f8fcff;
   box-shadow: 0 24px 52px rgba(26, 54, 86, 0.2);
 }
 
@@ -1543,8 +1534,7 @@ td {
   border: 1px solid rgba(34, 85, 138, 0.12);
   border-radius: 32px;
   background:
-    radial-gradient(circle at 15% 18%, rgba(255,255,255,0.88), transparent 42%),
-    linear-gradient(135deg, rgba(255,250,242,0.96), rgba(243,234,220,0.94) 48%, rgba(236,223,207,0.92) 100%);
+    #f8fcff;
   box-shadow: 0 24px 60px rgba(51, 35, 20, 0.12);
 }
 
@@ -1556,7 +1546,7 @@ td {
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(159,92,54,0.13), transparent 66%);
+  background: #f8fcff;
   pointer-events: none;
 }
 
@@ -1607,7 +1597,7 @@ td {
 
 .rkx-signal-card-lead {
   min-height: 138px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(241,248,255,0.94));
+  background: #f8fcff;
 }
 
 .rkx-signal-card-lead h2 {
@@ -1693,11 +1683,11 @@ td {
 }
 
 .rkx-editorial-panel-quote {
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(241,248,255,0.9));
+  background: #f8fcff;
 }
 
 .rkx-editorial-panel-story {
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(241,248,255,0.9));
+  background: #f8fcff;
 }
 
 .rkx-bullet-list {
@@ -1712,12 +1702,12 @@ td {
   align-items: end;
   gap: 20px;
   padding: 24px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(233,245,255,0.9));
+  background: #f8fcff;
 }
 
 .rkx-search-lab {
   padding: 22px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(241,248,255,0.92));
+  background: #f8fcff;
 }
 
 .rkx-search-lab form,
@@ -1780,7 +1770,7 @@ td {
 
 .rkx-record-stage-media {
   min-height: 100%;
-  background: linear-gradient(180deg, rgba(236,223,207,0.88), rgba(249,242,233,0.96));
+  background: #f8fcff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1860,7 +1850,7 @@ td {
   padding: 24px;
   border: 1px solid rgba(34, 85, 138, 0.12);
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(241,248,255,0.92));
+  background: #f8fcff;
   box-shadow: 0 18px 40px rgba(24,64,97,0.08);
 }
 
@@ -1872,7 +1862,7 @@ td {
 
 .rab-card {
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(241,248,255,0.93));
+  background: #f8fcff;
 }
 
 .rab-card-image {
@@ -2032,9 +2022,7 @@ td {
 
 body {
   background:
-    radial-gradient(circle at top left, rgba(201, 169, 91, 0.12), transparent 22%),
-    radial-gradient(circle at 85% 10%, rgba(31, 90, 122, 0.12), transparent 18%),
-    linear-gradient(180deg, #f7fafc 0%, #eff4f8 48%, #e7eef4 100%);
+    #f8fcff;
   color: var(--rkx-ink);
 }
 
@@ -2047,7 +2035,7 @@ body:not(.wp-admin) {
   top: 0;
   z-index: 100;
   border-bottom: 0;
-  background: linear-gradient(180deg, rgba(245, 249, 252, 0.94), rgba(245, 249, 252, 0.76));
+  background: #f8fcff;
   backdrop-filter: blur(22px);
 }
 
@@ -2227,7 +2215,7 @@ body:not(.wp-admin) {
   padding: 10px;
   border: 1px solid rgba(22, 44, 66, 0.1);
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 247, 250, 0.98));
+  background: #f8fcff;
 }
 
 .rkx-mega-nav-card strong {
@@ -2287,7 +2275,7 @@ body:not(.wp-admin) {
 .btn.btn-primary,
 button.btn.btn-primary,
 .rab-search-form button {
-  background: linear-gradient(135deg, #123b58, #1a4f71 55%, #2b6f93 100%);
+  background: #f8fcff;
   color: var(--rkx-theme-bg-a);
   border: 1px solid rgba(219, 232, 242, 0.24);
   box-shadow: 0 16px 34px rgba(16, 33, 54, 0.18);
@@ -2297,7 +2285,7 @@ button.btn.btn-primary,
 .btn.btn-primary:hover,
 button.btn.btn-primary:hover,
 .rab-search-form button:hover {
-  color: #f4f9ff;
+  color: #133551;
   transform: translateY(-1px);
 }
 
@@ -2377,9 +2365,7 @@ button.btn.btn-ghost:hover {
   padding: 2px;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.2), transparent 44%),
-    radial-gradient(circle at 100% 0%, rgba(103, 232, 249, 0.14), transparent 42%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
+    #f8fcff;
 }
 
 .rkx-home-reading-room-intro,
@@ -2387,10 +2373,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid var(--rkx-home-line);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(122, 194, 233, 0.2), transparent 42%),
-    radial-gradient(circle at 100% 100%, rgba(147, 178, 229, 0.18), transparent 46%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 34px),
-    var(--rkx-home-panel-strong);
+    #f8fcff;
   box-shadow: 0 12px 26px rgba(24, 64, 97, 0.08);
 }
 
@@ -2407,12 +2390,9 @@ button.btn.btn-ghost:hover {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(rgba(31, 109, 160, 0.06) 1px, transparent 1px),
-    linear-gradient(rgba(31, 109, 160, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 109, 160, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 109, 160, 0.06) 1px, transparent 1px);
+    #f8fcff;
   background-size: 20px 20px;
-  mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.22), transparent 72%);
+  mask-image: #f8fcff;
   pointer-events: none;
 }
 
@@ -2457,7 +2437,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid var(--rkx-home-line);
   border-radius: 14px;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.93), rgba(233, 245, 255, 0.84) 60%, rgba(255, 236, 211, 0.74));
+    #f8fcff;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -2500,8 +2480,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-home-intro {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 38%),
-    linear-gradient(135deg, #eaf5ff 0%, #d8ecff 28%, #8eb5d6 100%);
+    #f8fcff;
   box-shadow: 0 18px 36px rgba(30, 25, 18, 0.09);
 }
 
@@ -2510,10 +2489,9 @@ button.btn.btn-ghost:hover {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(rgba(31, 109, 160, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 109, 160, 0.08) 1px, transparent 1px);
+    #f8fcff;
   background-size: 18px 18px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 82%);
+  mask-image: #f8fcff;
   pointer-events: none;
 }
 
@@ -2523,7 +2501,7 @@ button.btn.btn-ghost:hover {
   inset: 0 auto 0 0;
   width: clamp(120px, 18vw, 190px);
   border-right: 1px solid rgba(246, 242, 234, 0.42);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+  background: #f8fcff;
   pointer-events: none;
 }
 
@@ -2581,9 +2559,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid var(--rkx-home-line);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 90% 18%, rgba(120, 198, 237, 0.16), transparent 34%),
-    radial-gradient(circle at 12% 10%, rgba(124, 189, 230, 0.22), transparent 38%),
-    linear-gradient(150deg, rgba(255, 255, 255, 1), rgba(233, 245, 255, 0.95));
+    #f8fcff;
   box-shadow: 0 10px 22px rgba(24, 64, 97, 0.06);
 }
 
@@ -2622,9 +2598,7 @@ button.btn.btn-ghost:hover {
 .rkx-home-recent {
   padding: 16px;
   background:
-    radial-gradient(circle at 16% 0%, rgba(120, 198, 237, 0.14), transparent 32%),
-    radial-gradient(circle at 100% 0%, rgba(134, 197, 234, 0.16), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(240, 248, 255, 0.9));
+    #f8fcff;
   box-shadow: 0 12px 24px rgba(24, 64, 97, 0.07);
 }
 
@@ -2635,7 +2609,7 @@ button.btn.btn-ghost:hover {
   inset: 0 auto auto 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, rgba(31, 109, 160, 0.95), rgba(104, 177, 219, 0.75) 62%, rgba(120, 198, 237, 0.86));
+  background: #f8fcff;
 }
 
 .rkx-home-feature-copy > *,
@@ -2666,16 +2640,14 @@ button.btn.btn-ghost:hover {
   border: 1px solid var(--rkx-home-line);
   border-radius: 18px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 28px),
-    var(--rkx-home-panel-strong);
+    #f8fcff;
 }
 
 .rkx-portal-hero-home {
   border-color: var(--rkx-home-line-strong);
   border-radius: 24px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 36%),
-    linear-gradient(135deg, #2e353a 0%, #3b4348 54%, #555d62 100%);
+    #f8fcff;
   box-shadow: 0 16px 34px rgba(24, 22, 20, 0.14);
 }
 
@@ -2683,7 +2655,7 @@ button.btn.btn-ghost:hover {
   inset: auto -4% -22% auto;
   width: 220px;
   height: 220px;
-  background: radial-gradient(circle, rgba(242, 235, 224, 0.14) 0%, transparent 70%);
+  background: #f8fcff;
 }
 
 .rkx-portal-hero-home .rkx-hero-column-copy {
@@ -2728,9 +2700,7 @@ button.btn.btn-ghost:hover {
   border-color: var(--rkx-home-line);
   border-radius: 16px;
   background:
-    radial-gradient(circle at 14% 0%, rgba(120, 198, 237, 0.12), transparent 30%),
-    radial-gradient(circle at 100% 0%, rgba(135, 196, 233, 0.14), transparent 40%),
-    linear-gradient(175deg, rgba(255, 255, 255, 1), rgba(238, 248, 255, 0.96));
+    #f8fcff;
   box-shadow: 0 10px 20px rgba(24, 64, 97, 0.06);
 }
 
@@ -2776,8 +2746,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(22, 44, 66, 0.12);
   border-radius: 38px;
   background:
-    radial-gradient(circle at top right, rgba(201, 169, 91, 0.16), transparent 28%),
-    linear-gradient(160deg, rgba(13, 24, 40, 0.98) 0%, rgba(19, 38, 60, 0.97) 50%, rgba(29, 69, 96, 0.96) 100%);
+    #f8fcff;
   box-shadow: var(--rkx-shadow-lg);
   overflow: hidden;
 }
@@ -2789,7 +2758,7 @@ button.btn.btn-ghost:hover {
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--rkx-hero-glow) 0%, transparent 66%);
+  background: #f8fcff;
   pointer-events: none;
 }
 
@@ -2841,7 +2810,7 @@ button.btn.btn-ghost:hover {
 .rkx-hero-column-copy h1 {
   margin: 0;
   max-width: 10.5ch;
-  color: #f4f9ff;
+  color: #133551;
   font-size: clamp(1.34rem, 2.15vw, 2rem);
 }
 
@@ -2918,13 +2887,13 @@ button.btn.btn-ghost:hover {
   gap: 6px;
   padding: 10px;
   border: 1px solid rgba(219, 232, 242, 0.14);
-  background: linear-gradient(180deg, rgba(247, 252, 255, 0.08), rgba(248, 252, 255, 0.04));
+  background: #f8fcff;
 }
 
 .rkx-story-panel h2,
 .rkx-command-panel h2 {
   margin: 0;
-  color: #eaf3ff;
+  color: #133551;
   font-size: clamp(0.94rem, 1.2vw, 1.08rem);
 }
 
@@ -2946,14 +2915,13 @@ button.btn.btn-ghost:hover {
   min-height: 116px;
   padding: 12px;
   border: 1px solid rgba(22, 44, 66, 0.1);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 247, 251, 0.98));
+  background: #f8fcff;
   box-shadow: var(--rkx-shadow-md);
 }
 
 .rkx-route-card-feature {
   background:
-    radial-gradient(circle at top right, rgba(201, 169, 91, 0.16), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(236, 243, 248, 0.99));
+    #f8fcff;
 }
 
 .rkx-route-card h2,
@@ -2998,7 +2966,7 @@ button.btn.btn-ghost:hover {
 .rkx-panel-card {
   padding: 12px;
   border: 1px solid rgba(22, 44, 66, 0.1);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 247, 250, 0.98));
+  background: #f8fcff;
   box-shadow: var(--rkx-shadow-md);
 }
 
@@ -3068,7 +3036,7 @@ button.btn.btn-ghost:hover {
   gap: 10px;
   padding: 16px;
   border: 1px solid rgba(34, 85, 138, 0.14);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 248, 255, 0.94));
+  background: #f8fcff;
   box-shadow: var(--rkx-shadow-md);
 }
 
@@ -3076,8 +3044,7 @@ button.btn.btn-ghost:hover {
   grid-column: span 8;
   min-height: 180px;
   background:
-    radial-gradient(circle at top right, rgba(120, 198, 237, 0.18), transparent 34%),
-    linear-gradient(135deg, rgba(18, 31, 49, 0.98), rgba(16, 41, 66, 0.96));
+    #f8fcff;
 }
 
 .rkx-village-runway-card-feature h2,
@@ -3085,7 +3052,7 @@ button.btn.btn-ghost:hover {
 .rkx-village-runway-card-feature .rkx-meta-line,
 .rkx-village-runway-card-feature a,
 .rkx-village-runway-card-feature .rkx-chip {
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .rkx-village-runway-top,
@@ -3118,7 +3085,7 @@ button.btn.btn-ghost:hover {
 .rab-card-record-type,
 .rab-card-date {
   border: 1px solid rgba(34, 85, 138, 0.2);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 249, 255, 0.94));
+  background: #f8fcff;
   color: var(--rkx-theme-ink, var(--rkx-theme-ink));
 }
 
@@ -3143,7 +3110,7 @@ button.btn.btn-ghost:hover {
   padding: 12px;
   overflow: hidden;
   border: 1px solid rgba(22, 44, 66, 0.1);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 246, 250, 0.98));
+  background: #f8fcff;
   box-shadow: var(--rkx-shadow-md);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
@@ -3154,7 +3121,7 @@ button.btn.btn-ghost:hover {
 
 .rab-card-image-link {
   display: block;
-  background: linear-gradient(180deg, rgba(59, 37, 26, 0.08), rgba(59, 37, 26, 0.02));
+  background: #f8fcff;
 }
 
 .rab-card-image-link.is-image-missing {
@@ -3246,7 +3213,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(219, 232, 242, 0.18);
   border-radius: 16px;
   background: rgba(247, 252, 255, 0.08);
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .rkx-command-panel-compact .rab-search-form input,
@@ -3329,7 +3296,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.12);
   border-radius: 16px;
   background: rgba(234, 243, 255, 0.05);
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .entry-content,
@@ -3350,10 +3317,8 @@ button.btn.btn-ghost:hover {
 .site-footer {
   border-top: 0;
   background:
-    radial-gradient(circle at 10% 0%, rgba(120, 198, 237, 0.2), transparent 42%),
-    radial-gradient(circle at 92% 0%, rgba(103, 232, 249, 0.14), transparent 36%),
-    linear-gradient(180deg, #17324a, #12283b 62%, #0f2233);
-  color: #eaf3ff;
+    #f8fcff;
+  color: #133551;
 }
 
 .rkx-footer-stage {
@@ -3375,7 +3340,7 @@ button.btn.btn-ghost:hover {
 .rkx-footer-card a,
 .rkx-footer-marquee p,
 .rkx-footer-card .rkx-page-copy {
-  color: #eaf3ff;
+  color: #133551;
 }
 
 .rkx-footer-grid {
@@ -3427,7 +3392,7 @@ button.btn.btn-ghost:hover {
 .rkx-record-stage {
   overflow: hidden;
   border: 1px solid rgba(34, 85, 138, 0.12);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 248, 255, 0.96));
+  background: #f8fcff;
   box-shadow: var(--rkx-shadow-md);
 }
 
@@ -3502,9 +3467,7 @@ button.btn.btn-ghost:hover {
   margin-bottom: 6px;
   border-color: var(--rkx-home-line, rgba(34, 85, 138, 0.16));
   background:
-    radial-gradient(circle at 10% 0%, rgba(120, 198, 237, 0.2), transparent 42%),
-    radial-gradient(circle at 92% 0%, rgba(103, 232, 249, 0.14), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 249, 255, 0.94));
+    #f8fcff;
 }
 
 .rkx-public-main .card,
@@ -3514,8 +3477,7 @@ button.btn.btn-ghost:hover {
 .rkx-public-main .entry-content {
   border-color: var(--rkx-home-line, rgba(34, 85, 138, 0.16));
   background:
-    radial-gradient(circle at 100% 0%, rgba(103, 232, 249, 0.12), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(243, 249, 255, 0.92));
+    #f8fcff;
 }
 
 .rkx-public-main .kicker {
@@ -3816,7 +3778,7 @@ button.btn.btn-ghost:hover {
 .rkx-public-main .card,
 .rkx-public-main .entry-content,
 .rkx-public-main .page-content {
-  background: linear-gradient(180deg, var(--rkx-theme-surface), var(--rkx-theme-surface-soft)) !important;
+  background: #f8fcff !important;
   border-color: var(--rkx-theme-line) !important;
   color: var(--rkx-theme-ink) !important;
 }
@@ -3891,8 +3853,8 @@ button.btn.btn-ghost:hover {
 .rkx-public-main .btn-primary,
 .rkx-public-main button.btn-primary,
 .rkx-public-main input[type="submit"] {
-  background: linear-gradient(135deg, var(--rkx-theme-accent), var(--rkx-theme-accent-strong)) !important;
-  color: #f4f9ff !important;
+  background: #f8fcff !important;
+  color: #133551 !important;
   border-color: transparent !important;
 }
 
@@ -3916,7 +3878,7 @@ button.btn.btn-ghost:hover {
 .rkx-public-main .rkx-submit-help-card {
   border: 1px solid rgba(34, 85, 138, 0.18) !important;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.93)) !important;
+  background: #f8fcff !important;
   box-shadow: 0 12px 24px rgba(24, 64, 97, 0.08);
 }
 
@@ -3936,13 +3898,13 @@ button.btn.btn-ghost:hover {
 
 .rkx-public-main .rkx-submit-help-card-soft {
   border-color: rgba(34, 85, 138, 0.22) !important;
-  background: linear-gradient(180deg, rgba(247, 252, 255, 0.97), rgba(239, 247, 255, 0.94)) !important;
+  background: #f8fcff !important;
 }
 
 .rkx-public-main .rkx-request-help-card {
   border: 1px solid rgba(34, 85, 138, 0.18) !important;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.93)) !important;
+  background: #f8fcff !important;
   box-shadow: 0 12px 24px rgba(24, 64, 97, 0.08);
 }
 
@@ -3971,8 +3933,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.16);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120, 198, 237, 0.16), transparent 36%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(245, 251, 255, 0.93));
+    #f8fcff;
   box-shadow: 0 10px 20px rgba(24, 64, 97, 0.08);
 }
 
@@ -3989,12 +3950,12 @@ button.btn.btn-ghost:hover {
 
 .rkx-marquee-shell::before {
   left: 0;
-  background: linear-gradient(90deg, rgba(248, 252, 255, 0.95), rgba(248, 252, 255, 0));
+  background: #f8fcff;
 }
 
 .rkx-marquee-shell::after {
   right: 0;
-  background: linear-gradient(270deg, rgba(248, 252, 255, 0.95), rgba(248, 252, 255, 0));
+  background: #f8fcff;
 }
 
 .rkx-marquee-track {
@@ -4081,7 +4042,7 @@ button.btn.btn-ghost:hover {
   object-fit: cover;
   border-radius: 10px;
   border: 1px solid rgba(34, 85, 138, 0.12);
-  background: #f4f9ff;
+  background: #133551;
 }
 
 .rkx-public-main .rkx-marquee-card,
@@ -4141,8 +4102,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.14);
   border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120, 198, 237, 0.14), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(245, 251, 255, 0.94));
+    #f8fcff;
   box-shadow: 0 10px 22px rgba(24, 64, 97, 0.08);
 }
 
@@ -4196,7 +4156,7 @@ button.btn.btn-ghost:hover {
 .rkx-page-stack-card {
   border: 1px solid rgba(34, 85, 138, 0.16);
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.95));
+  background: #f8fcff;
   box-shadow: 0 10px 20px rgba(24, 64, 97, 0.08);
 }
 
@@ -4293,7 +4253,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-page-stack-card-accent {
   border-color: rgba(34, 85, 138, 0.18);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.94));
+  background: #f8fcff;
 }
 
 @media (max-width: 1000px) {
@@ -4329,7 +4289,7 @@ button.btn.btn-ghost:hover {
 .rkx-about-flow-card {
   border: 1px solid rgba(34, 85, 138, 0.16);
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.95));
+  background: #f8fcff;
   box-shadow: 0 10px 20px rgba(24, 64, 97, 0.08);
 }
 
@@ -4398,7 +4358,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-about-flow-card-accent {
   border-color: rgba(34, 85, 138, 0.18);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.94));
+  background: #f8fcff;
 }
 
 @media (max-width: 1000px) {
@@ -4413,24 +4373,21 @@ button.btn.btn-ghost:hover {
 .rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-panel,
 .rkx-staff-layout > :not(.rkx-settings-shell) .rkx-staff-summary-card {
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.08), transparent 42%),
-    linear-gradient(180deg, rgba(251,253,255,.99), rgba(239,246,252,.95)) !important;
+    #f8fcff !important;
   border-color: rgba(34, 85, 138, 0.18) !important;
   color: var(--rkx-theme-ink) !important;
 }
 
 .site-footer {
   background:
-    radial-gradient(circle at 10% 0%, rgba(120, 198, 237, 0.2), transparent 42%),
-    radial-gradient(circle at 92% 0%, rgba(103, 232, 249, 0.14), transparent 36%),
-    linear-gradient(180deg, #17324a, #12283b 62%, #0f2233) !important;
-  color: #eaf3ff !important;
+    #f8fcff !important;
+  color: #133551 !important;
 }
 
 .rkx-footer-marquee,
 .rkx-footer-card {
-  background: rgba(234, 245, 255, 0.06) !important;
-  border-color: rgba(149, 192, 232, 0.16) !important;
+  background: #ffffff !important;
+  border-color: rgba(34, 85, 138, 0.14) !important;
 }
 
 .rkx-footer-marquee h2,
@@ -4438,7 +4395,7 @@ button.btn.btn-ghost:hover {
 .rkx-footer-links a,
 .rkx-footer-meta p,
 .rkx-footer-marquee .rkx-page-copy {
-  color: #eaf3ff !important;
+  color: #133551 !important;
 }
 
 /* Archive utility bar: low profile, horizontal, minimal */
@@ -4451,8 +4408,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.14);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.14), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 251, 255, 0.9));
+    #f8fcff;
   box-shadow: 0 8px 18px rgba(28, 76, 122, 0.06);
 }
 
@@ -4516,8 +4472,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.14);
   border-radius: 14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.14), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 251, 255, 0.9));
+    #f8fcff;
   box-shadow: 0 8px 18px rgba(28, 76, 122, 0.06);
 }
 
@@ -4551,7 +4506,7 @@ button.btn.btn-ghost:hover {
   gap: 6px;
   padding: 8px;
   border: 1px solid rgba(34, 85, 138, 0.14);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(245, 251, 255, 0.93));
+  background: #f8fcff;
 }
 
 .rkx-portal-hero-record-detail .rkx-link-column a,
@@ -4591,8 +4546,7 @@ button.btn.btn-ghost:hover {
   border: 1px solid rgba(34, 85, 138, 0.14);
   border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120, 198, 237, 0.14), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(245, 251, 255, 0.94));
+    #f8fcff;
   box-shadow: 0 10px 22px rgba(24, 64, 97, 0.08);
 }
 
@@ -4695,7 +4649,7 @@ button.btn.btn-ghost:hover {
   min-height:36px;
 }
 
-/* Visual pass: brighter gradient system + compact modern surfaces */
+/* Visual pass: compact modern surfaces */
 :root{
   --rkx-bg:var(--rkx-theme-bg-a);
   --rkx-bg-strong:#edf4ff;
@@ -4714,14 +4668,11 @@ button.btn.btn-ghost:hover {
 
 body{
   background:
-    radial-gradient(circle at 5% 0%, rgba(111,221,255,.26), transparent 32%),
-    radial-gradient(circle at 95% 2%, rgba(20,184,166,.22), transparent 31%),
-    radial-gradient(circle at 50% 100%, rgba(29,78,216,.17), transparent 42%),
-    linear-gradient(180deg, #fbfdff 0%, #f1f7ff 54%, #eaf3ff 100%);
+    #f8fcff;
 }
 
 .site-header{
-  background:linear-gradient(180deg, rgba(252,254,255,.95), rgba(246,250,255,.88));
+  background:#f8fcff;
   border-bottom:1px solid rgba(28,98,167,.14);
   box-shadow:0 8px 24px rgba(24,74,129,.08);
 }
@@ -4730,9 +4681,7 @@ body{
   border-radius:999px;
   border:1px solid rgba(31,103,167,.18);
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.2), transparent 38%),
-    radial-gradient(circle at 100% 50%, rgba(147,197,253,.2), transparent 35%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(245,250,255,.94));
+    #f8fcff;
   box-shadow:0 10px 24px rgba(20,78,140,.1);
 }
 
@@ -4752,9 +4701,7 @@ body{
   border-radius:18px;
   padding:14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.13), transparent 42%),
-    radial-gradient(circle at 100% 0%, rgba(147,197,253,.13), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(246,250,255,.94));
+    #f8fcff;
   box-shadow:0 10px 22px rgba(24,74,129,.09);
 }
 
@@ -4764,7 +4711,7 @@ body{
 .rab-card,
 .archive-card{
   border:1px solid rgba(31,103,167,.14);
-  background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(247,251,255,.93));
+  background:#f8fcff;
   box-shadow:0 8px 18px rgba(24,74,129,.08);
 }
 
@@ -4780,19 +4727,20 @@ body{
 
 .rkx-record-meta-pill{
   border:1px solid rgba(26,108,174,.18);
-  background:linear-gradient(180deg, rgba(233,246,255,.95), rgba(224,241,255,.9));
+  background:#f8fcff;
 }
 
 .rkx-record-actions .rkx-link-pill,
 .rkx-link-pill{
-  background:linear-gradient(180deg, #ffffff, #edf6ff);
+  background:#f8fcff;
   border:1px solid rgba(27,102,169,.2);
   color:#1a5b96;
 }
 
 .rkx-record-actions .rkx-link-pill:hover,
-.rkx-link-pill:hover{
-  background:linear-gradient(180deg, #f5fbff, #e4f1ff);
+.rkx-record-actions .rkx-link-pill:focus-visible,
+.rkx-link-pill:hover,
+.rkx-link-pill:focus-visible{
   border-color:rgba(27,102,169,.34);
 }
 
@@ -4803,10 +4751,7 @@ body{
   font-family:"Manrope","Segoe UI",sans-serif;
   color:#10253a;
   background:
-    radial-gradient(circle at 8% -4%, rgba(20,184,166,.26), transparent 32%),
-    radial-gradient(circle at 92% 0%, rgba(14,116,144,.22), transparent 30%),
-    radial-gradient(circle at 50% 100%, rgba(59,130,246,.2), transparent 42%),
-    linear-gradient(180deg, #f8fcff 0%, #eef6ff 50%, #e8f2ff 100%);
+    #f8fcff;
 }
 
 .site-header{
@@ -4836,8 +4781,7 @@ body{
   opacity:.2;
   border-radius:120px 40px 160px 36px;
   background:
-    linear-gradient(130deg, rgba(19,106,168,.1), rgba(19,150,146,.04)),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.12), rgba(255,255,255,.12) 6px, transparent 6px, transparent 14px);
+    #f8fcff;
   filter: blur(2px);
 }
 
@@ -4854,8 +4798,7 @@ body{
   border:1px solid rgba(14,93,153,.17);
   border-radius:16px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(125,211,252,.18), transparent 42%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.92));
+    #f8fcff;
   box-shadow:0 12px 26px rgba(20,68,112,.1);
 }
 
@@ -4882,7 +4825,7 @@ body{
   border-radius:40px;
   transform:rotate(24deg);
   opacity:.35;
-  background:linear-gradient(135deg, rgba(37,99,235,.12), rgba(20,184,166,.08));
+  background:#f8fcff;
   pointer-events:none;
   z-index:0;
 }
@@ -4906,7 +4849,7 @@ body{
   bottom: -54px;
   transform: rotate(18deg);
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  background: linear-gradient(145deg, rgba(31,114,171,.12), rgba(17,126,165,.09));
+  background: #f8fcff;
 }
 
 .rkx-v3-shape-arc::after,
@@ -4929,7 +4872,7 @@ body{
   transform:none;
   border-radius:16px;
   clip-path:polygon(0% 100%, 10% 82%, 21% 88%, 35% 58%, 48% 76%, 61% 38%, 77% 68%, 90% 52%, 100% 100%);
-  background:linear-gradient(145deg, rgba(31,114,171,.3), rgba(17,126,165,.12));
+  background:#f8fcff;
   opacity:.58;
 }
 
@@ -4941,7 +4884,7 @@ body{
   height:clamp(150px, 35%, 260px);
   transform:none;
   border-radius:0;
-  background:linear-gradient(145deg, rgba(31,114,171,.28), rgba(17,126,165,.11));
+  background:#f8fcff;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 180' fill='black'%3E%3Cpath d='M111 163c-4-10-6-22-6-32 0-13 3-24 7-36 4 12 7 23 7 36 0 10-2 22-6 32z'/%3E%3Cpath d='M101 94c-6-8-13-17-18-28-7 16-8 31-5 45 3 12 10 23 18 31l-10 6c-10-10-18-25-21-42-4-19 0-40 10-58 7-12 16-20 26-24 4 12 5 26 3 40-1 11-2 21-3 30z'/%3E%3Cpath d='M119 94c6-8 13-17 18-28 7 16 8 31 5 45-3 12-10 23-18 31l10 6c10-10 18-25 21-42 4-19 0-40-10-58-7-12-16-20-26-24-4 12-5 26-3 40 1 11 2 21 3 30z'/%3E%3Cpath d='M91 64 74 47c2-8 6-15 11-21 5 9 8 18 9 29l-3 9z'/%3E%3Cpath d='M129 64l3-9c1-11 4-20 9-29 5 6 9 13 11 21l-17 17-6 0z'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 180' fill='black'%3E%3Cpath d='M111 163c-4-10-6-22-6-32 0-13 3-24 7-36 4 12 7 23 7 36 0 10-2 22-6 32z'/%3E%3Cpath d='M101 94c-6-8-13-17-18-28-7 16-8 31-5 45 3 12 10 23 18 31l-10 6c-10-10-18-25-21-42-4-19 0-40 10-58 7-12 16-20 26-24 4 12 5 26 3 40-1 11-2 21-3 30z'/%3E%3Cpath d='M119 94c6-8 13-17 18-28 7 16 8 31 5 45-3 12-10 23-18 31l10 6c10-10 18-25 21-42 4-19 0-40-10-58-7-12-16-20-26-24-4 12-5 26-3 40 1 11 2 21 3 30z'/%3E%3Cpath d='M91 64 74 47c2-8 6-15 11-21 5 9 8 18 9 29l-3 9z'/%3E%3Cpath d='M129 64l3-9c1-11 4-20 9-29 5 6 9 13 11 21l-17 17-6 0z'/%3E%3C/svg%3E");
   -webkit-mask-repeat:no-repeat;
@@ -4961,7 +4904,7 @@ body{
   height:clamp(150px, 35%, 260px);
   transform:none;
   border-radius:0;
-  background:linear-gradient(145deg, rgba(31,114,171,.29), rgba(17,126,165,.11));
+  background:#f8fcff;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170' fill='black'%3E%3Cpath d='M30 85c0-33 27-60 62-60 29 0 53 13 74 33l31-19-11 41 11 41-31-19c-21 20-45 33-74 33-35 0-62-27-62-60zm40-5c0-11 9-20 20-20s20 9 20 20-9 20-20 20-20-9-20-20z'/%3E%3Cpath d='M64 75 16 48l18 37-18 37 48-27z'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170' fill='black'%3E%3Cpath d='M30 85c0-33 27-60 62-60 29 0 53 13 74 33l31-19-11 41 11 41-31-19c-21 20-45 33-74 33-35 0-62-27-62-60zm40-5c0-11 9-20 20-20s20 9 20 20-9 20-20 20-20-9-20-20z'/%3E%3Cpath d='M64 75 16 48l18 37-18 37 48-27z'/%3E%3C/svg%3E");
   -webkit-mask-repeat:no-repeat;
@@ -5017,29 +4960,17 @@ body{
 
 .rkx-v3-btn-primary{
   color:#fff;
-  background:linear-gradient(
-    135deg,
-    var(--rkx-theme-accent, var(--rkx-accent)),
-    var(--rkx-theme-accent-strong, var(--rkx-accent-strong))
-  );
+  background:#f8fcff;
 }
 
 .rkx-v3-btn-primary:hover{
   color:#fff;
-  background:linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--rkx-theme-accent, var(--rkx-accent)) 88%, #000 12%),
-    color-mix(in srgb, var(--rkx-theme-accent-strong, var(--rkx-accent-strong)) 88%, #000 12%)
-  );
+  background:#f8fcff;
 }
 
 .rkx-v3-btn-ghost{
   color:var(--rkx-theme-accent-strong, var(--rkx-accent-strong));
-  background:linear-gradient(
-    180deg,
-    var(--rkx-theme-surface, var(--rkx-surface-strong)),
-    var(--rkx-theme-surface-soft, var(--rkx-surface-quiet))
-  );
+  background:#f8fcff;
 }
 
 .rkx-v3-hero-panel{
@@ -5175,8 +5106,7 @@ body{
   border:1px solid rgba(14,93,153,.14);
   border-radius:14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(125,211,252,.14), transparent 40%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.93));
+    #f8fcff;
   box-shadow:0 10px 22px rgba(20,68,112,.08);
 }
 
@@ -5211,7 +5141,7 @@ body{
 .rkx-v3-shell .rkx-record-media-card{
   border:1px solid rgba(14,93,153,.14);
   border-radius:12px;
-  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(244,250,255,.9));
+  background:#f8fcff;
   box-shadow:0 8px 16px rgba(20,68,112,.08);
 }
 
@@ -5248,14 +5178,14 @@ body{
 }
 
 .rkx-v3-shell .rkx-record-meta-pill{
-  background:linear-gradient(180deg, #f2f9ff, #e9f4ff);
+  background:#f8fcff;
   border:1px solid rgba(15,99,161,.18);
 }
 
 /* V3 QA normalization layer (route-by-route consistency pass) */
 .rkx-v3-shell{
   --v3-panel-border:rgba(10, 80, 138, .2);
-  --v3-panel-bg:linear-gradient(180deg, rgba(255,255,255,.98), rgba(241,248,255,.93));
+  --v3-panel-bg:#f8fcff;
   --v3-text:#163452;
   --v3-text-soft:#4a6784;
 }
@@ -5311,7 +5241,7 @@ body{
 .rkx-v3-shell .village-card{
   border:1px solid var(--v3-panel-border) !important;
   border-radius:12px !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(243,249,255,.92)) !important;
+  background:#f8fcff !important;
   box-shadow:0 8px 18px rgba(20,68,112,.08) !important;
 }
 
@@ -5375,18 +5305,17 @@ body{
 .rkx-v3-shell .rkx-record-media-card{
   border:1px solid var(--v3-panel-border) !important;
   border-radius:12px !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(241,248,255,.93)) !important;
+  background:#f8fcff !important;
 }
 
 .rkx-v3-shell .rkx-record-meta-pill{
   border:1px solid rgba(14,92,151,.22) !important;
-  background:linear-gradient(180deg, #f2f8ff, #e6f2ff) !important;
+  background:#f8fcff !important;
 }
 
 .site-footer{
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.13), transparent 36%),
-    linear-gradient(180deg, rgba(244,250,255,.95), rgba(236,246,255,.95)) !important;
+    #f8fcff !important;
   border-top:1px solid rgba(13,86,145,.16) !important;
 }
 
@@ -5421,9 +5350,7 @@ body{
   --rkx-surface-strong: rgba(248, 252, 255, 0.99);
   --rkx-surface-quiet: rgba(240, 247, 253, 0.93);
   background:
-    radial-gradient(circle at 8% 0%, rgba(120, 198, 237, 0.12), transparent 28%),
-    radial-gradient(circle at 94% 6%, rgba(42, 110, 169, 0.09), transparent 30%),
-    linear-gradient(180deg, rgba(247, 252, 255, 0.99), rgba(234, 244, 252, 0.97)) !important;
+    #f8fcff !important;
 }
 
 .rkx-staff-shell-v3 [id],
@@ -5448,8 +5375,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(34,85,138,.2);
   border-radius:14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.12), transparent 44%),
-    linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.96));
+    #f8fcff;
   box-shadow:0 10px 22px rgba(20,68,112,.08);
   padding:10px;
   gap:8px;
@@ -5473,13 +5399,13 @@ html:has(.rkx-staff-shell-v3) {
   padding:7px 9px;
   border:1px solid rgba(16,92,154,.16);
   border-radius:11px;
-  background:linear-gradient(180deg, #fff, #edf6ff);
+  background:#f8fcff;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-nav-item:hover,
 .rkx-staff-shell-v3 .rkx-staff-nav-item.is-active{
   border-color:rgba(16,92,154,.34);
-  background:linear-gradient(180deg, #f8fcff, #e2f0ff);
+  background:#f8fcff;
   box-shadow:0 8px 16px rgba(20,68,112,.11);
 }
 
@@ -5506,8 +5432,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(34,85,138,.18);
   border-radius:14px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(103,232,249,.1), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.99), rgba(239,246,252,.96));
+    #f8fcff;
   box-shadow:0 10px 20px rgba(20,68,112,.08);
 }
 
@@ -5519,16 +5444,14 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell{
   background:
-    radial-gradient(circle at 0% 0%, rgba(120, 198, 237, 0.12), transparent 24%),
-    radial-gradient(circle at 100% 0%, rgba(42, 110, 169, 0.1), transparent 28%),
-    linear-gradient(180deg, rgba(249, 253, 255, 0.99), rgba(236, 244, 252, 0.98)) !important;
+    #f8fcff !important;
   border-color: rgba(34, 85, 138, 0.18) !important;
   box-shadow: 0 10px 20px rgba(20, 68, 112, 0.08) !important;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-staff-panel,
 .rkx-staff-shell-v3 .rkx-staff-main > .rkx-settings-shell .rkx-settings-disclosure{
-  background: linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.97)) !important;
+  background: #f8fcff !important;
   border-color: rgba(34,85,138,.16) !important;
 }
 
@@ -5605,7 +5528,7 @@ html:has(.rkx-staff-shell-v3) {
 }
 
 .rkx-staff-shell-v3 .btn.btn-primary{
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,243,252,.98));
+  background:#f8fcff;
   border-color:rgba(34,85,138,.2);
   color:#1a5f95;
 }
@@ -5625,8 +5548,7 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-staff-shell-v3 .rkx-staff-panel-grid > .rkx-staff-panel{
   padding:14px 16px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.08), transparent 42%),
-    linear-gradient(180deg, rgba(255,255,255,.99), rgba(240,247,253,.96));
+    #f8fcff;
 }
 
 .rkx-staff-shell-v3 .rkx-staff-panel h2,
@@ -5644,8 +5566,7 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-staff-shell-v3 .rkx-staff-summary-card{
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.07), transparent 45%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(242,248,254,.94));
+    #f8fcff;
 }
 
 .rkx-staff-shell-v3 .contact-form{
@@ -5655,8 +5576,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(34,85,138,.16);
   border-radius:14px;
   background:
-    radial-gradient(circle at 0% 0%, rgba(103,232,249,.06), transparent 45%),
-    linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.96));
+    #f8fcff;
 }
 
 .rkx-staff-shell-v3 .contact-form .field,
@@ -6027,7 +5947,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:14px;
   border:1px solid rgba(34,85,138,.16);
   border-radius:12px;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(243,248,253,.96));
+  background:#f8fcff;
 }
 
 .rk-template-catalog-create-head{
@@ -6115,7 +6035,7 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-users-grid-table thead th{
   position:sticky;
   top:0;
-  background:linear-gradient(180deg, var(--rkx-theme-bg-a), #edf6ff);
+  background:#f8fcff;
   color:#15395a;
   font-weight:700;
   z-index:1;
@@ -6149,7 +6069,7 @@ html:has(.rkx-staff-shell-v3) {
   margin:0 0 12px;
   padding:10px;
   border-bottom:1px solid rgba(27, 96, 158, 0.12);
-  background:linear-gradient(180deg, rgba(248,252,255,.96), rgba(239,247,255,.76));
+  background:#f8fcff;
 }
 
 .rkx-user-grid-controls label{
@@ -6175,7 +6095,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:8px 34px 8px 12px;
   border:1px solid rgba(27, 96, 158, 0.22);
   border-radius:10px;
-  background:linear-gradient(180deg, #f9fcff, #eaf4ff);
+  background:#f8fcff;
   color:#15395a;
 }
 
@@ -6230,7 +6150,7 @@ html:has(.rkx-staff-shell-v3) {
   height:36px;
   border:1px solid rgba(27, 96, 158, 0.18);
   border-radius:10px;
-  background:linear-gradient(180deg, #fff, #eef6ff);
+  background:#f8fcff;
   color:#15395a;
   cursor:pointer;
   list-style:none;
@@ -6271,7 +6191,7 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-quick-menu[open] summary{
   border-color:rgba(22, 79, 132, 0.34);
-  background:linear-gradient(180deg, #f7fbff, #e6f2ff);
+  background:#f8fcff;
   box-shadow:0 8px 16px rgba(21, 74, 126, 0.12);
 }
 
@@ -6364,7 +6284,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:12px;
   border:1px solid rgba(27,96,158,.14);
   border-radius:12px;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.94));
+  background:#f8fcff;
 }
 
 .rkx-access-review-summary h3{
@@ -6467,7 +6387,7 @@ html:has(.rkx-staff-shell-v3) {
   border-radius:14px !important;
   border:1px solid rgba(17,90,151,.24) !important;
   background:
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(238,247,255,.92)) !important;
+    #f8fcff !important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.9),
     0 10px 22px rgba(17,79,137,.14) !important;
@@ -6481,14 +6401,12 @@ html:has(.rkx-staff-shell-v3) {
   font-size:.9rem !important;
   border:1px solid rgba(16,92,154,.22) !important;
   border-radius:11px !important;
-  background:linear-gradient(180deg, #ffffff, #eaf4ff) !important;
+  background:#f8fcff !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
 }
 
 .rkx-mega-nav-summary:hover,
-.rkx-header-action:hover,
-.nav-login-summary:hover{
-  background:linear-gradient(180deg, #f9fcff, #dfefff) !important;
+.rkx-mega-nav-summary:focus-visible{
   border-color:rgba(16,92,154,.34) !important;
 }
 
@@ -6605,8 +6523,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(14,93,153,.14) !important;
   border-radius:14px !important;
   background:
-    radial-gradient(circle at 100% 0%, rgba(103,232,249,.12), transparent 38%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.93)) !important;
+    #f8fcff !important;
   box-shadow:0 10px 20px rgba(20,68,112,.08) !important;
 }
 
@@ -6649,7 +6566,7 @@ html:has(.rkx-staff-shell-v3) {
   overflow:hidden !important;
   border:1px solid rgba(14,93,153,.16) !important;
   border-radius:14px !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(241,248,255,.93)) !important;
+  background:#f8fcff !important;
   box-shadow:0 10px 22px rgba(20,68,112,.1) !important;
 }
 
@@ -6660,7 +6577,7 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-archive-route .rkx-record-stage-media{
   min-height:0 !important;
   padding:14px !important;
-  background:linear-gradient(180deg, #f8fcff, #e9f4ff) !important;
+  background:#f8fcff !important;
 }
 
 .rkx-archive-route .rk-item-thumb{
@@ -6693,7 +6610,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:12px 13px !important;
   border:1px solid rgba(14,92,151,.18) !important;
   border-radius:10px !important;
-  background:linear-gradient(180deg, #f8fcff, #e9f4ff) !important;
+  background:#f8fcff !important;
 }
 
 .rkx-archive-route .rkx-record-meta-pill span{
@@ -6717,7 +6634,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:16px !important;
   border:1px solid rgba(14,93,153,.16) !important;
   border-radius:14px !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.93)) !important;
+  background:#f8fcff !important;
   box-shadow:0 8px 18px rgba(20,68,112,.08) !important;
 }
 
@@ -6829,12 +6746,12 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-v3-gallery-marquee::before{
   left:0;
-  background:linear-gradient(90deg, rgba(238,248,255,.95), rgba(238,248,255,0));
+  background:#f8fcff;
 }
 
 .rkx-v3-gallery-marquee::after{
   right:0;
-  background:linear-gradient(270deg, rgba(238,248,255,.95), rgba(238,248,255,0));
+  background:#f8fcff;
 }
 
 .rkx-archive-route .rkx-record-media-card h3{
@@ -6850,7 +6767,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:10px 12px;
   border:1px solid rgba(14,93,153,.16);
   border-radius:12px;
-  background:linear-gradient(180deg, #f8fcff, #e9f4ff);
+  background:#f8fcff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
 }
 
@@ -6864,14 +6781,14 @@ html:has(.rkx-staff-shell-v3) {
   padding:0 14px;
   border:0;
   border-radius:10px;
-  background:linear-gradient(135deg, #0f6094, #1598ad);
+  background:#f8fcff;
   color:#fff;
   font-weight:800;
   cursor:pointer;
 }
 
 .rk-audio-player.is-playing .rk-audio-play{
-  background:linear-gradient(135deg, #123b58, #1a4f71);
+  background:#f8fcff;
 }
 
 .rk-audio-meter{
@@ -6918,7 +6835,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:0 14px !important;
   border:1px solid rgba(15, 96, 148, .22) !important;
   border-radius:10px !important;
-  background:linear-gradient(180deg, #ffffff, #edf6ff) !important;
+  background:#f8fcff !important;
   color:#164f80 !important;
   font-size:.86rem !important;
   font-weight:800 !important;
@@ -6932,7 +6849,7 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-archive-route .rkx-record-media-card > a[href]:hover,
 .rkx-archive-route .rkx-record-media-card > a[href]:focus-visible{
   border-color:rgba(15, 96, 148, .38) !important;
-  background:linear-gradient(180deg, var(--rkx-theme-bg-a), #dfefff) !important;
+  background:#f8fcff !important;
   color:#0f3f68 !important;
 }
 
@@ -6996,7 +6913,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:10px !important;
   border:1px solid rgba(24, 85, 140, 0.18) !important;
   border-radius:12px !important;
-  background:linear-gradient(180deg, #ffffff, #f6fbff) !important;
+  background:#f8fcff !important;
   box-shadow:0 14px 30px rgba(17, 82, 138, 0.16) !important;
   max-height:320px !important;
   overflow:auto !important;
@@ -7092,8 +7009,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(24, 85, 140, 0.16) !important;
   border-radius:18px !important;
   background:
-    radial-gradient(circle at 100% 0%, rgba(120, 198, 237, 0.15), transparent 36%),
-    linear-gradient(180deg, rgba(255,255,255,.97), rgba(244,250,255,.94)) !important;
+    #f8fcff !important;
   box-shadow:0 12px 26px rgba(17, 74, 124, 0.09) !important;
 }
 
@@ -7150,7 +7066,7 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-app-page .rkx-home-card{
   border:1px solid rgba(24, 85, 140, 0.14) !important;
   border-radius:14px !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(247,252,255,.94)) !important;
+  background:#f8fcff !important;
   box-shadow:none !important;
 }
 
@@ -7358,9 +7274,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(24,85,140,.16) !important;
   border-radius:18px !important;
   background:
-    radial-gradient(circle at 0% 0%, rgba(17,126,165,.13), transparent 38%),
-    radial-gradient(circle at 100% 0%, rgba(20,184,166,.13), transparent 36%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(245,250,255,.94)) !important;
+    #f8fcff !important;
   box-shadow:0 12px 26px rgba(17,74,124,.09) !important;
 }
 
@@ -7409,8 +7323,7 @@ html:has(.rkx-staff-shell-v3) {
   border:1px solid rgba(24,85,140,.16) !important;
   border-radius:18px !important;
   background:
-    radial-gradient(circle at 100% 0%, rgba(17,126,165,.14), transparent 34%),
-    linear-gradient(180deg, rgba(255,255,255,.98), rgba(245,250,255,.94)) !important;
+    #f8fcff !important;
   box-shadow:0 12px 26px rgba(17,74,124,.09) !important;
 }
 
@@ -7481,7 +7394,7 @@ html:has(.rkx-staff-shell-v3) {
   margin-top:10px;
   padding:10px 0 12px;
   border-top:1px solid rgba(17,86,145,.16);
-  background:linear-gradient(180deg, rgba(247,252,255,.96), rgba(238,247,255,.92));
+  background:#f8fcff;
 }
 
 .site-footer-staff-compact .rkx-footer-staff-compact-inner{
@@ -7559,7 +7472,7 @@ html:has(.rkx-staff-shell-v3) {
 .page-template-page-submit .contact-form,
 .page-template-page-submit .my-submissions-card {
   border-color: rgba(34, 85, 138, 0.16) !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 255, 0.94)) !important;
+  background: #f8fcff !important;
   color: var(--rkx-theme-ink) !important;
 }
 
@@ -7601,7 +7514,7 @@ html:has(.rkx-staff-shell-v3) {
 .page-template-page-villages .rkx-village-directory-card:focus-within{
   transform:none !important;
   border-color:rgba(16, 93, 152, .34) !important;
-  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(235,246,255,.95)) !important;
+  background:#f8fcff !important;
   box-shadow:0 10px 20px rgba(20,68,112,.1) !important;
 }
 
@@ -7648,13 +7561,7 @@ html:has(.rkx-staff-shell-v3) {
 }
 
 
-/* Footer color lock: keep one stable footer background across all routes. */
-.site-footer{
-  background:linear-gradient(
-    180deg,
-    var(--rkx-theme-bg-a),
-    var(--rkx-theme-bg-b)
-  ) !important;
+/* Footer color lock: #f8fcff !important;
 }
 
 .site-footer .rkx-footer-stage{
@@ -7752,7 +7659,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:14px 16px;
   border:1px solid color-mix(in srgb, var(--rkx-theme-line) 78%, transparent);
   border-radius:14px;
-  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(241,248,255,.96));
+  background:#f8fcff;
   box-shadow:0 16px 28px rgba(20,68,112,.16);
   backdrop-filter:blur(4px);
 }
@@ -7805,13 +7712,13 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-cookie-btn-primary{
   color:#fff;
   border-color:var(--rkx-theme-accent-strong);
-  background:linear-gradient(135deg, var(--rkx-theme-accent), var(--rkx-theme-accent-strong));
+  background:#f8fcff;
 }
 
 .rkx-cookie-btn-ghost{
   color:var(--rkx-theme-accent-strong);
   border-color:var(--rkx-theme-line);
-  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(237,246,255,.92));
+  background:#f8fcff;
 }
 
 .rkx-cookie-btn:hover,
@@ -7824,18 +7731,14 @@ html:has(.rkx-staff-shell-v3) {
 .rkx-cookie-btn-primary:focus-visible{
   color:#fff;
   border-color:color-mix(in srgb, var(--rkx-theme-accent-strong) 84%, #000 16%);
-  background:linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--rkx-theme-accent) 90%, #000 10%),
-    color-mix(in srgb, var(--rkx-theme-accent-strong) 88%, #000 12%)
-  );
+  background:#f8fcff;
 }
 
 .rkx-cookie-btn-ghost:hover,
 .rkx-cookie-btn-ghost:focus-visible{
   color:var(--rkx-theme-ink);
   border-color:color-mix(in srgb, var(--rkx-theme-line) 75%, var(--rkx-theme-accent) 25%);
-  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(231,243,255,.94));
+  background:#f8fcff;
 }
 
 .rkx-cookie-modal[hidden],
@@ -7866,7 +7769,7 @@ body.rk-cookie-modal-open{
   padding:18px;
   border-radius:14px;
   border:1px solid var(--rkx-theme-line);
-  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.95));
+  background:#f8fcff;
   box-shadow:var(--rkx-shadow-lg);
 }
 
@@ -7917,7 +7820,7 @@ body.rk-cookie-modal-open{
 .rkx-v3-btn-primary, .rk-login-form .btn.btn-primary, .rkx-home-hero-primary{
   color:#133551 !important;
   border:1px solid rgba(16,92,154,.16) !important;
-  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+  background:#f8fcff !important;
   box-shadow:none !important;
 }
 
@@ -7930,7 +7833,7 @@ body.rk-cookie-modal-open{
 .rkx-home-hero-primary:hover, .rkx-home-hero-primary:focus-visible{
   color:#133551 !important;
   border-color:rgba(16,92,154,.34) !important;
-  background:linear-gradient(180deg, #f8fcff, #e2f0ff) !important;
+  background:#f8fcff !important;
   box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
 }
 
@@ -7939,7 +7842,7 @@ body.rk-cookie-modal-open{
 .rkx-v3-btn-ghost, .rkx-home-hero-ghost{
   color:#133551 !important;
   border:1px solid rgba(16,92,154,.16) !important;
-  background:linear-gradient(180deg, #fff, #edf6ff) !important;
+  background:#f8fcff !important;
   box-shadow:none !important;
 }
 
@@ -7951,11 +7854,11 @@ body.rk-cookie-modal-open{
 .rkx-home-hero-ghost:hover, .rkx-home-hero-ghost:focus-visible{
   color:#133551 !important;
   border-color:rgba(16,92,154,.34) !important;
-  background:linear-gradient(180deg, #f8fcff, #e2f0ff) !important;
+  background:#f8fcff !important;
   box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
 }
 
-/* Flat surface lock: remove visible gradients from public/staff pages. */
+/* Flat surface lock: keep public/staff pages flat. */
 body,
 .site-header,
 .site-footer,

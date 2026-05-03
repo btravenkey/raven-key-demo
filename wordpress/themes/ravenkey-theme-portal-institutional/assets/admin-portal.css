@@ -1,15 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450;9..144,600&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
 :root{
-  --rk-admin-bg-0:#fbf7f0;
-  --rk-admin-bg-1:#f1e7d8;
-  --rk-admin-panel:#fffaf1;
-  --rk-admin-panel-soft:#f5e8d4;
+  --rk-admin-bg-0:#f8fcff;
+  --rk-admin-bg-1:#f8fcff;
+  --rk-admin-panel:#f8fcff;
+  --rk-admin-panel-soft:#e8f1fc;
   --rk-admin-border:rgba(109,82,42,.22);
   --rk-admin-text:#2f2a22;
   --rk-admin-muted:#6d6458;
-  --rk-admin-accent:#9a6b2f;
-  --rk-admin-accent-strong:#b9833d;
+  --rk-admin-accent:#1f5f97;
+  --rk-admin-accent-strong:#1f5f97;
   --rk-login-logo-url:none;
 }
 
@@ -21,8 +21,7 @@ body.login{
 
 body.wp-admin{
   background:
-    radial-gradient(circle at top right, rgba(78,220,243,.11), transparent 35%),
-    linear-gradient(180deg, var(--rk-admin-bg-0), var(--rk-admin-bg-1));
+    #f8fcff;
 }
 
 body.wp-admin h1,
@@ -49,9 +48,7 @@ body.wp-admin.ravenkey-admin-portal #wpbody-content{
 body.wp-admin.ravenkey-admin-portal #adminmenuwrap,
 body.wp-admin.ravenkey-admin-portal #adminmenuback{
   background:
-    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
-    radial-gradient(circle at top right, rgba(78,220,243,.16), rgba(78,220,243,0)),
-    #07131f !important;
+    #f8fcff !important;
   border-right:1px solid rgba(78,220,243,.18) !important;
 }
 
@@ -143,7 +140,7 @@ body.wp-admin.ravenkey-admin-portal #wpadminbar .ab-top-menu > li > .ab-item:foc
 }
 
 body.wp-admin.ravenkey-admin-portal #wpbody-content > .wrap{
-  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)) !important;
+  background:#f8fcff !important;
   border:1px solid rgba(157,205,242,.2) !important;
   border-radius:16px !important;
   margin-top:14px !important;
@@ -154,9 +151,7 @@ body.wp-admin #adminmenuwrap,
 body.wp-admin #adminmenu,
 body.wp-admin #adminmenuback{
   background:
-    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
-    radial-gradient(circle at top right, rgba(78,220,243,.16), rgba(78,220,243,0)),
-    #07131f;
+    #f8fcff;
   border-right:1px solid rgba(78,220,243,.18);
 }
 
@@ -271,7 +266,7 @@ body.wp-admin .wrap .stuffbox,
 body.wp-admin .widefat,
 body.wp-admin .wp-list-table,
 body.wp-admin .notice{
-  background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025));
+  background:#f8fcff;
   border-color:var(--rk-admin-border);
   color:var(--rk-admin-text);
 }
@@ -368,7 +363,7 @@ body.wp-admin .plugins .active th{
 }
 
 body.wp-admin #wpbody-content > .wrap{
-  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  background:#f8fcff;
   border:1px solid rgba(157,205,242,.2);
   border-radius:16px;
   margin-top:14px;
@@ -465,7 +460,7 @@ body.wp-admin .wrap a:hover{
 
 body.wp-admin .plugin-card{
   border-color:rgba(157,205,242,.24);
-  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  background:#f8fcff;
 }
 
 body.wp-admin .plugin-card .desc,
@@ -547,7 +542,7 @@ body.wp-admin .rk-bridge-admin-header{
   border:1px solid rgba(157,205,242,.2);
   border-radius:14px;
   padding:14px 16px;
-  background:linear-gradient(180deg, rgba(87,217,246,.14), rgba(87,217,246,.05));
+  background:#f8fcff;
 }
 
 body.wp-admin .rk-bridge-admin-kicker{
@@ -578,7 +573,7 @@ body.wp-admin .rk-bridge-admin-card{
   border:1px solid rgba(157,205,242,.2);
   border-radius:14px;
   padding:14px;
-  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  background:#f8fcff;
 }
 
 body.wp-admin .rk-bridge-admin-card h2{
@@ -625,8 +620,7 @@ body.wp-admin .rk-bridge-admin-list code{
 body.wp-admin.block-editor-page,
 body.wp-admin.rk-admin-screen-block-editor{
   background:
-    radial-gradient(circle at top right, rgba(87,217,246,.15), transparent 35%),
-    linear-gradient(180deg, #050d17, #0b1724);
+    #f8fcff;
 }
 
 body.wp-admin.block-editor-page .interface-interface-skeleton__header,
@@ -673,19 +667,17 @@ body.wp-admin.rk-admin-screen-block-editor .editor-styles-wrapper{
   color:#e8f5ff;
 }
 
-/* Final cream institutional overrides for wp-admin parity. */
+/* Final cool institutional overrides for wp-admin parity. */
 body.wp-admin.ravenkey-admin-portal{
   background:
-    radial-gradient(circle at top right, rgba(154,107,47,.12), transparent 36%),
-    linear-gradient(180deg, #fbf7f0, #f1e7d8) !important;
+    #f8fcff !important;
   color:#2f2a22 !important;
 }
 
 body.wp-admin.ravenkey-admin-portal #adminmenuwrap,
 body.wp-admin.ravenkey-admin-portal #adminmenuback{
   background:
-    linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.38)),
-    #efe4d2 !important;
+    #f8fcff !important;
   border-right:1px solid rgba(109,82,42,.22) !important;
 }
 
@@ -706,7 +698,7 @@ body.wp-admin.ravenkey-admin-portal #adminmenu li.menu-top > a.menu-top{
   margin:3px 0 !important;
   border-radius:14px !important;
   border:1px solid transparent !important;
-  background:rgba(255,250,242,.34) !important;
+  background:rgba(248,252,255,.34) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45) !important;
   transition:transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
 }
@@ -719,7 +711,7 @@ body.wp-admin.ravenkey-admin-portal #adminmenu a:focus{
 body.wp-admin.ravenkey-admin-portal #adminmenu li.opensub > a.menu-top,
 body.wp-admin.ravenkey-admin-portal #adminmenu li.menu-top:hover > a.menu-top,
 body.wp-admin.ravenkey-admin-portal #adminmenu li > a.menu-top:focus{
-  background:#fff8ee !important;
+  background:#f8fcff !important;
   border-color:rgba(109,82,42,.24) !important;
   color:#2b2117 !important;
   box-shadow:0 6px 16px rgba(76,51,20,.12), inset 0 1px 0 rgba(255,255,255,.7) !important;
@@ -728,11 +720,11 @@ body.wp-admin.ravenkey-admin-portal #adminmenu li > a.menu-top:focus{
 
 body.wp-admin.ravenkey-admin-portal #adminmenu li.current > a.menu-top,
 body.wp-admin.ravenkey-admin-portal #adminmenu li.wp-has-current-submenu > a.menu-top{
-  background:#f2e1c9 !important;
+  background:#e5f0fc !important;
   border-color:rgba(109,82,42,.34) !important;
   color:#241b13 !important;
   box-shadow:
-    inset 3px 0 0 #b9833d,
+    inset 3px 0 0 #1f5f97,
     inset 0 1px 0 rgba(255,255,255,.68),
     0 6px 14px rgba(76,51,20,.13) !important;
 }
@@ -757,7 +749,7 @@ body.wp-admin.ravenkey-admin-portal #adminmenu .wp-submenu a{
 
 body.wp-admin.ravenkey-admin-portal #adminmenu .wp-submenu a:hover,
 body.wp-admin.ravenkey-admin-portal #adminmenu .wp-submenu a:focus{
-  background:#f4e4cd !important;
+  background:#e5f0fc !important;
   color:#2f261c !important;
   border-color:rgba(109,82,42,.2) !important;
   box-shadow:0 4px 10px rgba(70,49,20,.1) !important;
@@ -765,10 +757,10 @@ body.wp-admin.ravenkey-admin-portal #adminmenu .wp-submenu a:focus{
 }
 
 body.wp-admin.ravenkey-admin-portal #adminmenu .wp-submenu .current{
-  background:#ecd8bb !important;
+  background:#dfeefe !important;
   color:#2f261c !important;
   border-color:rgba(109,82,42,.28) !important;
-  box-shadow:inset 2px 0 0 #b9833d, inset 0 1px 0 rgba(255,255,255,.6) !important;
+  box-shadow:inset 2px 0 0 #1f5f97, inset 0 1px 0 rgba(255,255,255,.6) !important;
 }
 
 body.wp-admin.ravenkey-admin-portal ul#adminmenu a.wp-has-current-submenu:after,
@@ -787,7 +779,7 @@ body.wp-admin.ravenkey-admin-portal .folded #adminmenu .wp-has-current-submenu .
 }
 
 body.wp-admin.ravenkey-admin-portal #wpadminbar{
-  background:#ede2cf !important;
+  background:#e8f1fc !important;
   border-bottom:1px solid rgba(109,82,42,.22) !important;
 }
 
@@ -799,12 +791,12 @@ body.wp-admin.ravenkey-admin-portal #wpadminbar .ab-icon{
 body.wp-admin.ravenkey-admin-portal #wpadminbar .ab-top-menu > li.hover > .ab-item,
 body.wp-admin.ravenkey-admin-portal #wpadminbar .ab-top-menu > li:hover > .ab-item,
 body.wp-admin.ravenkey-admin-portal #wpadminbar .ab-top-menu > li > .ab-item:focus{
-  background:#e2ceb2 !important;
+  background:#dfeefe !important;
   color:#2f2418 !important;
 }
 
 body.wp-admin.ravenkey-admin-portal #wpbody-content > .wrap{
-  background:#fffdf8 !important;
+  background:#f8fcff !important;
   border:1px solid rgba(109,82,42,.2) !important;
 }
 
@@ -832,8 +824,8 @@ body.wp-admin.ravenkey-admin-portal .wp-core-ui .button-secondary{
 }
 
 body.wp-admin.ravenkey-admin-portal .wp-core-ui .button-primary{
-  background:#b9833d !important;
-  border-color:#9a6b2f !important;
+  background:#1f5f97 !important;
+  border-color:#1f5f97 !important;
   color:#1f1409 !important;
 }
 
@@ -853,7 +845,7 @@ body.wp-admin.ravenkey-admin-portal .wp-core-ui input[type="number"],
 body.wp-admin.ravenkey-admin-portal .wp-core-ui input[type="url"],
 body.wp-admin.ravenkey-admin-portal .wp-core-ui textarea,
 body.wp-admin.ravenkey-admin-portal .wp-core-ui select{
-  background:#fffaf0 !important;
+  background:#f8fcff !important;
   border-color:rgba(109,82,42,.3) !important;
   color:#2f261c !important;
 }
@@ -882,7 +874,7 @@ body.wp-admin.ravenkey-admin-portal #adminmenu div.wp-menu-image:before{
 
 body.wp-admin.ravenkey-admin-portal #adminmenu .awaiting-mod,
 body.wp-admin.ravenkey-admin-portal #adminmenu .update-plugins{
-  background:#b9833d !important;
+  background:#1f5f97 !important;
   color:#1f1409 !important;
 }
 
@@ -893,7 +885,7 @@ body.wp-admin.ravenkey-admin-portal .wp-list-table,
 body.wp-admin.ravenkey-admin-portal .notice,
 body.wp-admin.ravenkey-admin-portal .plugin-card,
 body.wp-admin.ravenkey-admin-portal .dashboard-widget{
-  background:#fffaf2 !important;
+  background:#f8fcff !important;
   border-color:rgba(109,82,42,.2) !important;
   color:#2f2a22 !important;
 }
@@ -901,7 +893,7 @@ body.wp-admin.ravenkey-admin-portal .dashboard-widget{
 body.wp-admin.ravenkey-admin-portal .metabox-holder .postbox .hndle,
 body.wp-admin.ravenkey-admin-portal .metabox-holder .postbox h2,
 body.wp-admin.ravenkey-admin-portal .dashboard-widget .widget-title{
-  background:#f3e7d4 !important;
+  background:#e8f1fc !important;
   border-bottom:1px solid rgba(109,82,42,.2) !important;
   color:#2f261c !important;
 }
@@ -910,7 +902,7 @@ body.wp-admin.ravenkey-admin-portal .widefat thead td,
 body.wp-admin.ravenkey-admin-portal .widefat thead th,
 body.wp-admin.ravenkey-admin-portal .widefat tfoot td,
 body.wp-admin.ravenkey-admin-portal .widefat tfoot th{
-  background:#f0e2cd !important;
+  background:#e8f1fc !important;
   color:#2f261c !important;
 }
 
@@ -939,8 +931,8 @@ body.wp-admin.ravenkey-admin-portal .notice-success.inline{
 body.wp-admin.ravenkey-admin-portal .notice.notice-warning,
 body.wp-admin.ravenkey-admin-portal .notice-warning.inline,
 body.wp-admin.ravenkey-admin-portal .update-nag{
-  background:#fff5e6 !important;
-  border-left-color:#b9833d !important;
+  background:#f8fcff !important;
+  border-left-color:#1f5f97 !important;
   color:#4b3317 !important;
 }
 
@@ -977,7 +969,7 @@ body.wp-admin.ravenkey-admin-portal .nav-tab-active:focus{
 body.wp-admin.ravenkey-admin-portal .page-title-action{
   border-radius:999px !important;
   border:1px solid rgba(109,82,42,.28) !important;
-  background:#f7ecdd !important;
+  background:#e8f1fc !important;
   color:#382b1f !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.68) !important;
 }
@@ -992,7 +984,7 @@ body.wp-admin.ravenkey-admin-portal .page-title-action:focus{
 body.wp-admin.ravenkey-admin-portal .tablenav-pages .button,
 body.wp-admin.ravenkey-admin-portal .tablenav-pages .button:disabled,
 body.wp-admin.ravenkey-admin-portal .tablenav-pages-navspan.button{
-  background:#f8efe3 !important;
+  background:#edf4fc !important;
   color:#3a2d20 !important;
   border-color:rgba(109,82,42,.28) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.62) !important;
@@ -1006,7 +998,7 @@ body.wp-admin.ravenkey-admin-portal .tablenav-pages .button:focus:not(:disabled)
 }
 
 body.wp-admin.ravenkey-admin-portal .tablenav-pages .tablenav-pages-navspan.button.disabled{
-  background:#f3eadc !important;
+  background:#edf4fc !important;
   color:#7d6c58 !important;
   border-color:rgba(109,82,42,.18) !important;
   box-shadow:none !important;
@@ -1014,7 +1006,7 @@ body.wp-admin.ravenkey-admin-portal .tablenav-pages .tablenav-pages-navspan.butt
 
 body.wp-admin.ravenkey-admin-portal #screen-meta-links .button.show-settings,
 body.wp-admin.ravenkey-admin-portal #screen-meta-links .button{
-  background:#f8eee0 !important;
+  background:#edf4fc !important;
   color:#382b1f !important;
   border-color:rgba(109,82,42,.26) !important;
   border-radius:10px !important;
@@ -1032,7 +1024,7 @@ body.wp-admin.ravenkey-admin-portal #screen-meta-links .button:focus{
 
 body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-header{
   border-color:rgba(109,82,42,.22) !important;
-  background:linear-gradient(180deg, #f8efe3, #f1e3cf) !important;
+  background:#f8fcff !important;
 }
 
 body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-kicker{
@@ -1045,7 +1037,7 @@ body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-header p{
 
 body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-card{
   border-color:rgba(109,82,42,.2) !important;
-  background:#fffaf2 !important;
+  background:#f8fcff !important;
 }
 
 body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-list code{
@@ -1057,13 +1049,12 @@ body.wp-admin.ravenkey-admin-portal .rk-bridge-admin-list code{
 body.wp-admin.block-editor-page.ravenkey-admin-portal,
 body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal{
   background:
-    radial-gradient(circle at top right, rgba(154,107,47,.08), transparent 38%),
-    linear-gradient(180deg, #f8f1e6, #f1e7d8) !important;
+    #f8fcff !important;
 }
 
 body.wp-admin.block-editor-page.ravenkey-admin-portal .interface-interface-skeleton__header,
 body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .interface-interface-skeleton__header{
-  background:#ede2cf !important;
+  background:#e8f1fc !important;
   border-bottom:1px solid rgba(109,82,42,.2) !important;
 }
 
@@ -1075,7 +1066,7 @@ body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .interface-inte
 
 body.wp-admin.block-editor-page.ravenkey-admin-portal .components-panel,
 body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .components-panel{
-  background:#fffaf2 !important;
+  background:#f8fcff !important;
   border-color:rgba(109,82,42,.22) !important;
 }
 
@@ -1086,7 +1077,7 @@ body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .components-but
 
 body.wp-admin.block-editor-page.ravenkey-admin-portal .edit-post-visual-editor__post-title-wrapper,
 body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .edit-post-visual-editor__post-title-wrapper{
-  background:#fffaf2 !important;
+  background:#f8fcff !important;
 }
 
 body.wp-admin.block-editor-page.ravenkey-admin-portal .editor-styles-wrapper,
@@ -1096,8 +1087,7 @@ body.wp-admin.rk-admin-screen-block-editor.ravenkey-admin-portal .editor-styles-
 
 body.login{
   background:
-    radial-gradient(circle at top right, rgba(87,217,246,.18), transparent 36%),
-    linear-gradient(180deg, #050b14, #0a1626 58%, #0d1f31);
+    #f8fcff;
 }
 
 body.login #login{
@@ -1120,7 +1110,7 @@ body.login #login h1 a{
 body.login #loginform,
 body.login #registerform,
 body.login #lostpasswordform{
-  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+  background:#f8fcff;
   border:1px solid var(--rk-admin-border);
   border-radius:18px;
   box-shadow:0 22px 52px rgba(0,0,0,.36);
