@@ -106,6 +106,7 @@ function ravenkey_harvester_meta_keys(): array {
         'max_pages' => '_rk_harvester_max_pages',
         'max_runtime' => '_rk_harvester_max_runtime',
         'pii_minimization' => '_rk_harvester_pii_minimization',
+        'included_fact_ids' => '_rk_harvester_included_fact_ids',
     ];
 }
 
@@ -333,6 +334,44 @@ function ravenkey_harvester_clean_text($value): string {
     return trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $value)));
 }
 
+function ravenkey_harvester_normalize_terms(string $value): array {
+    $terms = preg_split('/[^a-z0-9]+/i', strtolower($value));
+    $terms = array_values(array_filter(array_map('trim', (array) $terms), static fn($term) => $term !== '' && strlen($term) > 2));
+    return array_values(array_unique($terms));
+}
+
+function ravenkey_harvester_context_terms(string $village, string $region): array {
+    $base = ravenkey_harvester_normalize_terms($village);
+    $region_terms = ravenkey_harvester_normalize_terms($region);
+    $alaska_terms = ['alaska', 'alaskan', 'yukon', 'koyukuk', 'arctic', 'bush', 'northwest', 'arctic', 'bering', 'aleutian', 'ak'];
+    return array_values(array_unique(array_merge($base, $region_terms, $alaska_terms)));
+}
+
+function ravenkey_harvester_has_any_term(string $text, array $terms): bool {
+    $haystack = strtolower($text);
+    foreach ($terms as $term) {
+        $term = strtolower(trim((string) $term));
+        if ($term !== '' && str_contains($haystack, $term)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function ravenkey_harvester_result_is_relevant(string $text, string $village, string $region): bool {
+    $text = strtolower($text);
+    $village_terms = ravenkey_harvester_normalize_terms($village);
+    $region_terms = ravenkey_harvester_normalize_terms($region);
+    $alaska_terms = ['alaska', 'alaskan', 'yukon', 'koyukuk', 'arctic', 'bush', 'northwest', 'bering', 'aleutian', 'ak'];
+    $has_village = ravenkey_harvester_has_any_term($text, $village_terms);
+    $has_region = ravenkey_harvester_has_any_term($text, $region_terms);
+    $has_alaska = ravenkey_harvester_has_any_term($text, $alaska_terms);
+    if (!$has_village) {
+        return false;
+    }
+    return $has_alaska || $has_region;
+}
+
 function ravenkey_harvester_append_audit(int $packet_id, string $action, array $meta = []): void {
     $keys = ravenkey_harvester_meta_keys();
     $entries = get_post_meta($packet_id, $keys['audit_log'], true);
@@ -351,7 +390,9 @@ function ravenkey_harvester_append_audit(int $packet_id, string $action, array $
 }
 
 function ravenkey_harvester_source_record(string $section, string $fact, string $source_url, string $publisher, string $retrieved_at): array {
+    $fact_id = substr(hash('sha1', $section . '|' . $fact . '|' . $source_url . '|' . $retrieved_at), 0, 16);
     return [
+        'fact_id' => $fact_id,
         'section' => $section,
         'fact' => ravenkey_harvester_clean_text($fact),
         'source_url' => esc_url_raw($source_url),
@@ -420,7 +461,7 @@ function ravenkey_harvester_discover_loc(string $village, string $region, int $l
         $title = ravenkey_harvester_clean_text($row['title'] ?? '');
         $description = ravenkey_harvester_clean_text($row['description'] ?? '');
         $combined = trim($title . ' ' . $description . ' ' . ravenkey_harvester_clean_text($row['subject'] ?? ''));
-        if (stripos($combined, $village) === false) {
+        if (!ravenkey_harvester_result_is_relevant($combined, $village, $region)) {
             continue;
         }
         $source_url = esc_url_raw((string) ($row['url'] ?? $row['id'] ?? 'https://www.loc.gov/'));
@@ -431,7 +472,7 @@ function ravenkey_harvester_discover_loc(string $village, string $region, int $l
     }
 }
 
-function ravenkey_harvester_discover_internet_archive(string $village, int $limit, array &$findings, array &$sources, array &$risk_flags): void {
+function ravenkey_harvester_discover_internet_archive(string $village, string $region, int $limit, array &$findings, array &$sources, array &$risk_flags): void {
     $query_args = [
         'q' => '(title:"' . $village . '" OR description:"' . $village . '" OR subject:"' . $village . '" OR text:"' . $village . '")',
         'rows' => (string) min(25, max(1, $limit)),
@@ -457,7 +498,7 @@ function ravenkey_harvester_discover_internet_archive(string $village, int $limi
         $description = ravenkey_harvester_clean_text($row['description'] ?? '');
         $subject = ravenkey_harvester_clean_text($row['subject'] ?? '');
         $combined = trim($title . ' ' . $description . ' ' . $subject);
-        if (stripos($combined, $village) === false) {
+        if (!ravenkey_harvester_result_is_relevant($combined, $village, trim($region . ' Alaska'))) {
             continue;
         }
         $sources[] = ['publisher' => 'Internet Archive', 'url' => $source_url, 'retrieved_at' => $retrieved];
@@ -517,7 +558,7 @@ function ravenkey_harvester_run_packet(int $packet_id): void {
             ravenkey_harvester_discover_loc($village, $region, $max_pages, $findings, $sources, $risk_flags);
         }
         if (in_array('internet_archive', $run_sources, true) && (time() - $started) < $max_runtime) {
-            ravenkey_harvester_discover_internet_archive($village, $max_pages, $findings, $sources, $risk_flags);
+            ravenkey_harvester_discover_internet_archive($village, $region, $max_pages, $findings, $sources, $risk_flags);
         }
         if (in_array('census', $run_sources, true) && (time() - $started) < $max_runtime) {
             ravenkey_harvester_discover_census($village, $findings, $sources, $risk_flags);
@@ -824,6 +865,9 @@ function ravenkey_staff_handle_harvester_sections(): void {
     $selected = isset($_POST['included_sections']) && is_array($_POST['included_sections']) ? $_POST['included_sections'] : [];
     $selected = array_values(array_intersect($allowed, array_map('sanitize_text_field', $selected)));
     update_post_meta($packet_id, $keys['included_sections'], $selected);
+    $selected_fact_ids = isset($_POST['included_fact_ids']) && is_array($_POST['included_fact_ids']) ? $_POST['included_fact_ids'] : [];
+    $selected_fact_ids = array_values(array_unique(array_filter(array_map('sanitize_text_field', $selected_fact_ids))));
+    update_post_meta($packet_id, $keys['included_fact_ids'], $selected_fact_ids);
     ravenkey_harvester_append_audit($packet_id, 'included_sections_updated', ['included_sections' => $selected]);
     ravenkey_harvester_redirect('success', 'Metadata sections updated.', ['packet_id' => $packet_id]);
 }
@@ -947,6 +991,9 @@ function ravenkey_harvester_build_draft_metadata(int $packet_id): array {
     $findings = is_array($findings) ? $findings : ravenkey_harvester_empty_findings();
     $included_sections = get_post_meta($packet_id, $keys['included_sections'], true);
     $included_sections = is_array($included_sections) ? array_values(array_filter(array_map('strval', $included_sections))) : [];
+    $has_included_fact_ids_meta = metadata_exists('post', $packet_id, $keys['included_fact_ids']);
+    $included_fact_ids = get_post_meta($packet_id, $keys['included_fact_ids'], true);
+    $included_fact_ids = is_array($included_fact_ids) ? array_values(array_map('strval', $included_fact_ids)) : [];
     if (empty($included_sections)) {
         $included_sections = ['Overview', 'Governance/Tribal entities', 'History', 'Language/Culture', 'Education/Health/Infrastructure'];
     }
@@ -956,6 +1003,10 @@ function ravenkey_harvester_build_draft_metadata(int $packet_id): array {
             continue;
         }
         foreach ((array) ($findings[$section] ?? []) as $fact) {
+            $fact_id = (string) ($fact['fact_id'] ?? '');
+            if ($has_included_fact_ids_meta && $fact_id !== '' && !in_array($fact_id, $included_fact_ids, true)) {
+                continue;
+            }
             if (!empty($fact['fact'])) {
                 $summary_bits[] = (string) $fact['fact'];
             }
@@ -971,6 +1022,7 @@ function ravenkey_harvester_build_draft_metadata(int $packet_id): array {
             'spatial' => $village,
             'identifier' => sanitize_title($village),
             'subject' => 'Village research packet',
+            'selected_fact_ids' => $included_fact_ids,
         ],
         'items' => [
             [
@@ -980,6 +1032,7 @@ function ravenkey_harvester_build_draft_metadata(int $packet_id): array {
                 'rights' => 'Staff draft. Requires editorial review before public reuse.',
                 'source_packet_id' => $packet_id,
                 'included_sections' => $included_sections,
+                'selected_fact_ids' => $included_fact_ids,
             ],
         ],
     ];

@@ -311,6 +311,8 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
   $audit_log = is_array($selected_meta['audit_log'] ?? null) ? $selected_meta['audit_log'] : [];
   $draft_metadata = is_array($selected_meta['draft_metadata'] ?? null) ? $selected_meta['draft_metadata'] : [];
   $included_sections = is_array($selected_meta['included_sections'] ?? null) ? array_map('strval', $selected_meta['included_sections']) : [];
+  $has_included_fact_ids_meta = array_key_exists('included_fact_ids', $selected_meta);
+  $included_fact_ids = is_array($selected_meta['included_fact_ids'] ?? null) ? array_values(array_filter(array_map('strval', $selected_meta['included_fact_ids']))) : [];
   if (empty($included_sections)) {
       $included_sections = array_values(array_filter(array_keys($findings), static fn($section) => $section !== 'Citations'));
   }
@@ -340,6 +342,20 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
       <h2><?php echo esc_html(get_the_title($selected_packet)); ?></h2>
       <p class="rkx-page-copy">Run ID: <?php echo esc_html((string) ($selected_meta['run_id'] ?? '')); ?></p>
     </div>
+  </div>
+
+  <div class="rkx-harvester-action-rail">
+    <div class="rkx-harvester-action-rail-main">
+      <button type="submit" form="rk-harvester-selections-form" class="btn btn-primary">Save Selection</button>
+      <button type="submit" form="rk-harvester-refresh-form" class="btn btn-ghost">Refresh Draft Metadata</button>
+      <a class="btn btn-primary" href="<?php echo esc_url(add_query_arg('research_packet', $packet_id, home_url('/staff-create-item-set/'))); ?>">Use In Collection Form</a>
+      <a class="btn btn-primary" href="<?php echo esc_url(add_query_arg('research_packet', $packet_id, home_url('/staff-create-item/'))); ?>">Use In Item Form</a>
+      <button type="submit" form="rk-harvester-attach-form" class="btn btn-ghost">Attach To Village</button>
+      <button type="submit" form="rk-harvester-review-form" class="btn btn-ghost">Mark Reviewed</button>
+      <button type="submit" form="rk-harvester-delete-form" class="btn btn-ghost">Delete Packet</button>
+      <a class="btn btn-ghost" href="<?php echo esc_url(wp_nonce_url(add_query_arg(['action' => 'rk_harvester_export_packet', 'packet_id' => $packet_id], admin_url('admin-post.php')), 'rk_harvester_export_' . $packet_id)); ?>">Export Summary</a>
+    </div>
+    <p class="small">Select the findings you trust, then save the selection before refreshing draft metadata.</p>
   </div>
 
   <div class="rkx-review-overview">
@@ -380,22 +396,19 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
       <h3>Use this packet</h3>
     </div>
     <div class="rkx-link-row">
-      <a class="btn btn-primary" href="<?php echo esc_url(add_query_arg('research_packet', $packet_id, home_url('/staff-create-item-set/'))); ?>">Use In Collection Form</a>
-      <a class="btn btn-primary" href="<?php echo esc_url(add_query_arg('research_packet', $packet_id, home_url('/staff-create-item/'))); ?>">Use In Item Form</a>
-      <a class="btn btn-ghost" href="<?php echo esc_url(wp_nonce_url(add_query_arg(['action' => 'rk_harvester_export_packet', 'packet_id' => $packet_id], admin_url('admin-post.php')), 'rk_harvester_export_' . $packet_id)); ?>">Export Summary</a>
-      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Create draft metadata" data-rk-confirm-body="This creates private draft collection and item metadata from the selected sections.">
+      <form id="rk-harvester-refresh-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Create draft metadata" data-rk-confirm-body="This creates private draft collection and item metadata from the selected sections and findings.">
         <input type="hidden" name="action" value="rk_harvester_create_metadata">
         <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $packet_id); ?>">
         <?php wp_nonce_field('rk_harvester_metadata', 'rk_harvester_metadata_nonce'); ?>
         <button type="submit" class="btn btn-ghost">Refresh Draft Metadata</button>
       </form>
-      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Attach to village" data-rk-confirm-body="This attaches the packet to the matching village page review queue.">
+      <form id="rk-harvester-attach-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Attach to village" data-rk-confirm-body="This attaches the packet to the matching village page review queue.">
         <input type="hidden" name="action" value="rk_harvester_attach_village">
         <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $packet_id); ?>">
         <?php wp_nonce_field('rk_harvester_attach', 'rk_harvester_attach_nonce'); ?>
         <button type="submit" class="btn btn-ghost">Attach To Village</button>
       </form>
-      <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Delete research packet" data-rk-confirm-body="This permanently deletes this research packet.">
+      <form id="rk-harvester-delete-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-rk-confirm-form data-rk-confirm-title="Delete research packet" data-rk-confirm-body="This permanently deletes this research packet.">
         <input type="hidden" name="action" value="rk_harvester_delete_packet">
         <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $packet_id); ?>">
         <?php wp_nonce_field('rk_harvester_delete', 'rk_harvester_delete_nonce'); ?>
@@ -426,21 +439,27 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
       </div>
       <?php if ($section !== 'Citations'): ?>
       <label class="rkx-section-toggle">
-        <input form="rk-harvester-sections-form" type="checkbox" name="included_sections[]" value="<?php echo esc_attr((string) $section); ?>" <?php checked(in_array((string) $section, $included_sections, true)); ?>>
+        <input form="rk-harvester-selections-form" type="checkbox" name="included_sections[]" value="<?php echo esc_attr((string) $section); ?>" <?php checked(in_array((string) $section, $included_sections, true)); ?>>
         Include in draft metadata
       </label>
       <?php endif; ?>
       <?php if (empty($items)): ?>
       <p class="rkx-page-copy">No findings yet.</p>
       <?php else: ?>
-      <ul class="rkx-citation-list">
+      <ul class="rkx-finding-list">
         <?php foreach ((array) $items as $item): ?>
-        <li>
-          <strong><?php echo esc_html((string) ($item['fact'] ?? $item['source_url'] ?? 'Source')); ?></strong>
-          <?php if (!empty($item['source_url'])): ?>
-          <br><a href="<?php echo esc_url((string) $item['source_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html((string) ($item['publisher'] ?? 'Source')); ?></a>
-          <span class="small">Retrieved <?php echo esc_html((string) ($item['retrieved_at'] ?? '')); ?></span>
-          <?php endif; ?>
+        <?php $fact_id = (string) ($item['fact_id'] ?? ''); ?>
+        <li class="rkx-finding-row">
+          <label class="rkx-finding-toggle">
+            <input form="rk-harvester-selections-form" type="checkbox" name="included_fact_ids[]" value="<?php echo esc_attr($fact_id); ?>" <?php checked($fact_id === '' || !$has_included_fact_ids_meta || in_array($fact_id, $included_fact_ids, true)); ?>>
+            <span class="rkx-finding-copy">
+              <strong><?php echo esc_html((string) ($item['fact'] ?? $item['source_url'] ?? 'Source')); ?></strong>
+              <?php if (!empty($item['source_url'])): ?>
+              <span class="small"><?php echo esc_html((string) ($item['publisher'] ?? 'Source')); ?> · Retrieved <?php echo esc_html((string) ($item['retrieved_at'] ?? '')); ?></span>
+              <span class="small"><a href="<?php echo esc_url((string) $item['source_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html((string) $item['source_url']); ?></a></span>
+              <?php endif; ?>
+            </span>
+          </label>
         </li>
         <?php endforeach; ?>
       </ul>
@@ -449,12 +468,12 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
     <?php endforeach; ?>
   </div>
 
-  <form id="rk-harvester-sections-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card" data-rk-confirm-form data-rk-confirm-title="Save section choices" data-rk-confirm-body="Draft metadata will use only the selected review sections.">
+  <form id="rk-harvester-selections-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card" data-rk-confirm-form data-rk-confirm-title="Save selection choices" data-rk-confirm-body="Draft metadata will use only the selected review sections and findings.">
     <input type="hidden" name="action" value="rk_harvester_update_sections">
     <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $packet_id); ?>">
     <?php wp_nonce_field('rk_harvester_sections', 'rk_harvester_sections_nonce'); ?>
     <div class="cta-row">
-      <button type="submit" class="btn btn-primary">Save Section Choices</button>
+      <button type="submit" class="btn btn-primary">Save Selection</button>
     </div>
   </form>
   </section>
@@ -480,7 +499,7 @@ ravenkey_render_staff_workspace_start('staff-tools-harvester', 'Village Intellig
   </article>
   <?php endif; ?>
 
-  <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card" data-rk-confirm-form data-rk-confirm-title="Mark packet reviewed" data-rk-confirm-body="This marks the packet reviewed for staff workflow tracking.">
+  <form id="rk-harvester-review-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card" data-rk-confirm-form data-rk-confirm-title="Mark packet reviewed" data-rk-confirm-body="This marks the packet reviewed for staff workflow tracking.">
     <input type="hidden" name="action" value="rk_harvester_review_packet">
     <input type="hidden" name="packet_id" value="<?php echo esc_attr((string) $packet_id); ?>">
     <?php wp_nonce_field('rk_harvester_review', 'rk_harvester_review_nonce'); ?>
