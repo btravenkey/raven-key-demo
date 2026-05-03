@@ -50,6 +50,7 @@ ravenkey_render_staff_workspace_start('staff-create-item', 'Create Item', 'Direc
         <select id="rk-item-template-id" name="resource_template_id">
           <option value="">No template</option>
         </select>
+        <p class="small">Need a different template? <a href="<?php echo esc_url(home_url('/staff-settings/#rk-settings-templates')); ?>">Manage templates</a>.</p>
       </div>
       <div class="field" id="rk-item-class-row" hidden>
         <label for="rk-item-class-id">Resource class</label>

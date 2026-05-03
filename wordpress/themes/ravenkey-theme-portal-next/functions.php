@@ -302,15 +302,17 @@ function ravenkey_template_catalog_management_view(array $templates): array {
         }
         $entry = $catalog[$id] ?? null;
         if (is_array($entry)) {
+            $template['catalog_exists'] = true;
             $template['catalog_enabled'] = !empty($entry['enabled']);
             $template['catalog_items'] = !empty($entry['items']);
             $template['catalog_collections'] = !empty($entry['collections']);
             $template['catalog_label'] = (string) ($entry['label'] ?? '');
             $template['catalog_notes'] = (string) ($entry['notes'] ?? '');
         } else {
-            $template['catalog_enabled'] = true;
-            $template['catalog_items'] = true;
-            $template['catalog_collections'] = true;
+            $template['catalog_exists'] = false;
+            $template['catalog_enabled'] = false;
+            $template['catalog_items'] = false;
+            $template['catalog_collections'] = false;
             $template['catalog_label'] = '';
             $template['catalog_notes'] = '';
         }

@@ -159,6 +159,39 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
             <div class="small" id="rk-template-catalog-status">Loading archive templates…</div>
             <button type="button" class="btn btn-ghost" id="rk-template-catalog-reload">Reload archive templates</button>
           </div>
+          <div class="rk-template-catalog-create">
+            <div class="rk-template-catalog-create-head">
+              <div>
+                <p class="rkx-kicker">Add to catalog</p>
+                <h4>Bring an archive template into intake</h4>
+              </div>
+              <p class="small">Select a source template from Omeka, stage it here, then save so it appears in village intake.</p>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="rk-template-catalog-source">Archive template</label>
+                <select id="rk-template-catalog-source">
+                  <option value="">Select a template</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rk-template-catalog-new-label">Catalog label</label>
+                <input id="rk-template-catalog-new-label" type="text" placeholder="Use archive label">
+              </div>
+              <div class="field">
+                <label for="rk-template-catalog-new-notes">Notes</label>
+                <input id="rk-template-catalog-new-notes" type="text" placeholder="Optional note for staff">
+              </div>
+            </div>
+            <div class="rk-template-catalog-flags">
+              <label><input id="rk-template-catalog-new-items" type="checkbox" checked> Items</label>
+              <label><input id="rk-template-catalog-new-collections" type="checkbox" checked> Collections</label>
+              <label><input id="rk-template-catalog-new-enabled" type="checkbox" checked> Enabled</label>
+            </div>
+            <div class="cta-row">
+              <button type="button" class="btn btn-ghost" id="rk-template-catalog-add">Add to catalog</button>
+            </div>
+          </div>
           <div id="rk-template-catalog-root" data-endpoint="<?php echo esc_attr(rest_url('ravenkey/v1/staff/archive-resource-templates?context=management')); ?>" data-nonce="<?php echo esc_attr($rest_nonce); ?>"></div>
           <div class="cta-row">
             <button type="submit" class="btn btn-primary">Save Template Catalog</button>
@@ -244,52 +277,181 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
   var root = document.getElementById('rk-template-catalog-root');
   var status = document.getElementById('rk-template-catalog-status');
   var reloadBtn = document.getElementById('rk-template-catalog-reload');
+  var sourceSelect = document.getElementById('rk-template-catalog-source');
+  var addBtn = document.getElementById('rk-template-catalog-add');
+  var newLabelInput = document.getElementById('rk-template-catalog-new-label');
+  var newNotesInput = document.getElementById('rk-template-catalog-new-notes');
+  var newItemsInput = document.getElementById('rk-template-catalog-new-items');
+  var newCollectionsInput = document.getElementById('rk-template-catalog-new-collections');
+  var newEnabledInput = document.getElementById('rk-template-catalog-new-enabled');
   if (!root || !status) return;
   var endpoint = String(root.getAttribute('data-endpoint') || '');
   var nonce = String(root.getAttribute('data-nonce') || '');
   var form = document.getElementById('rk-template-catalog-form');
+  var catalogedBody = null;
+  var allTemplates = [];
+  var promotedTemplateIds = {};
   function esc(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(String(s||''))); return d.innerHTML; }
   function setStatus(text, ok){ status.textContent = text; status.style.color = ok ? 'var(--rkx-success)' : 'var(--rkx-ink-soft)'; }
   function makeInput(name, value, placeholder){ var input = document.createElement('input'); input.type = 'text'; input.name = name; input.value = String(value || ''); input.placeholder = placeholder || ''; return input; }
   function makeCheckbox(name, checked, labelText){ var label = document.createElement('label'); label.className = 'rk-template-catalog-check'; var input = document.createElement('input'); input.type = 'checkbox'; input.name = name; input.value = '1'; input.checked = !!checked; label.appendChild(input); label.appendChild(document.createTextNode(' ' + labelText)); return label; }
+  function makeCatalogRow(template, includeAction){
+    var templateId = String(template.id || '');
+    var archiveLabel = String(template.label || 'Template');
+    var catalogLabel = String(template.catalog_label || '');
+    var enabled = !!template.catalog_enabled;
+    var items = template.catalog_items !== false;
+    var collections = template.catalog_collections !== false;
+    var exists = !!template.catalog_exists;
+    var row = document.createElement('tr');
+    row.setAttribute('data-template-id', templateId);
+    row.innerHTML = ''
+      + '<td><strong>' + esc(templateId) + '</strong><input type="hidden" name="template_catalog[' + esc(templateId) + '][id]" value="' + esc(templateId) + '"></td>'
+      + '<td>' + esc(archiveLabel) + '</td>'
+      + '<td></td>'
+      + '<td></td>'
+      + '<td></td>'
+      + '<td></td>'
+      + (includeAction ? '<td></td>' : '');
+    var cells = row.querySelectorAll('td');
+    cells[2].appendChild(makeInput('template_catalog[' + templateId + '][label]', catalogLabel || archiveLabel, archiveLabel));
+    cells[3].appendChild(makeCheckbox('template_catalog[' + templateId + '][items]', items || !exists, 'Items'));
+    cells[4].appendChild(makeCheckbox('template_catalog[' + templateId + '][collections]', collections || !exists, 'Collections'));
+    cells[5].appendChild(makeCheckbox('template_catalog[' + templateId + '][enabled]', enabled || !exists, 'Enabled'));
+    if (includeAction) {
+      var actionCell = cells[6];
+      if (exists) {
+        actionCell.innerHTML = '<span class="small">In catalog</span>';
+      } else {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-ghost';
+        button.textContent = 'Add to catalog';
+        button.addEventListener('click', function(){ promoteTemplate(template); });
+        actionCell.appendChild(button);
+      }
+    }
+    return row;
+  }
+  function syncSourceDefaults(){
+    if (!sourceSelect) return;
+    var templateId = String(sourceSelect.value || '');
+    var selected = null;
+    for (var i = 0; i < allTemplates.length; i += 1) {
+      if (String(allTemplates[i].id || '') === templateId) {
+        selected = allTemplates[i];
+        break;
+      }
+    }
+    if (selected && newLabelInput && !String(newLabelInput.value || '').trim()) {
+      newLabelInput.value = String(selected.label || '');
+    }
+    if (selected) {
+      setStatus('Ready to add "' + String(selected.label || 'Template') + '".', true);
+    }
+  }
+  function promoteTemplate(template){
+    if (!template || !template.id) return;
+    var templateId = String(template.id);
+    if (promotedTemplateIds[templateId]) {
+      var existing = root.querySelector('tr[data-template-id="' + templateId.replace(/"/g, '\\"') + '"]');
+      if (existing) {
+        existing.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      setStatus('That template is already staged in the catalog.', true);
+      return;
+    }
+    if (!catalogedBody) return;
+    var staged = {
+      id: template.id,
+      label: template.label,
+      catalog_label: (newLabelInput && String(newLabelInput.value || '').trim()) || String(template.label || 'Template'),
+      catalog_enabled: newEnabledInput ? !!newEnabledInput.checked : true,
+      catalog_items: newItemsInput ? !!newItemsInput.checked : true,
+      catalog_collections: newCollectionsInput ? !!newCollectionsInput.checked : true,
+      catalog_notes: newNotesInput ? String(newNotesInput.value || '') : '',
+      catalog_exists: true
+    };
+    catalogedBody.appendChild(makeCatalogRow(staged, false));
+    promotedTemplateIds[templateId] = true;
+    setStatus('Template staged in the catalog. Save Template Catalog to apply it.', true);
+    var row = root.querySelector('tr[data-template-id="' + templateId.replace(/"/g, '\\"') + '"]');
+    if (row) {
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
   function renderTable(templates){
     root.innerHTML = '';
-    if (!templates.length) {
+    catalogedBody = null;
+    promotedTemplateIds = {};
+    allTemplates = Array.isArray(templates) ? templates.slice() : [];
+    if (!allTemplates.length) {
       root.innerHTML = '<p class="small">No archive templates were returned. The villages will fall back to the live archive list until a catalog is saved.</p>';
       setStatus('No archive templates found.', false);
       return;
     }
-    var table = document.createElement('table');
-    table.className = 'rkx-table rk-template-catalog-table';
-    var thead = document.createElement('thead');
-    thead.innerHTML = '<tr><th>ID</th><th>Archive label</th><th>Catalog label</th><th>Item</th><th>Collection</th><th>Enabled</th></tr>';
-    table.appendChild(thead);
-    var tbody = document.createElement('tbody');
-    templates.forEach(function(template){
-      var row = document.createElement('tr');
-      var templateId = String(template.id || '');
-      var archiveLabel = String(template.label || 'Template');
-      var catalogLabel = String(template.catalog_label || '');
-      var enabled = !!template.catalog_enabled;
-      var items = template.catalog_items !== false;
-      var collections = template.catalog_collections !== false;
-      row.innerHTML = ''
-        + '<td><strong>' + esc(templateId) + '</strong><input type="hidden" name="template_catalog[' + esc(templateId) + '][id]" value="' + esc(templateId) + '"></td>'
-        + '<td>' + esc(archiveLabel) + '</td>'
-        + '<td></td>'
-        + '<td></td>'
-        + '<td></td>'
-        + '<td></td>';
-      var cells = row.querySelectorAll('td');
-      cells[2].appendChild(makeInput('template_catalog[' + templateId + '][label]', catalogLabel, archiveLabel));
-      cells[3].appendChild(makeCheckbox('template_catalog[' + templateId + '][items]', items, 'Items'));
-      cells[4].appendChild(makeCheckbox('template_catalog[' + templateId + '][collections]', collections, 'Collections'));
-      cells[5].appendChild(makeCheckbox('template_catalog[' + templateId + '][enabled]', enabled, 'Enabled'));
-      tbody.appendChild(row);
+
+    var cataloged = [];
+    var available = [];
+    allTemplates.forEach(function(template){
+      if (template && template.catalog_exists) {
+        cataloged.push(template);
+      } else {
+        available.push(template);
+      }
     });
-    table.appendChild(tbody);
-    root.appendChild(table);
-    setStatus('Archive templates loaded.', true);
+
+    if (sourceSelect) {
+      sourceSelect.innerHTML = '<option value="">Select a template</option>';
+      available.forEach(function(template){
+        var option = document.createElement('option');
+        option.value = String(template.id || '');
+        option.textContent = String(template.label || 'Template');
+        sourceSelect.appendChild(option);
+      });
+    }
+
+    var catalogedWrap = document.createElement('section');
+    catalogedWrap.className = 'rk-template-catalog-group';
+    catalogedWrap.innerHTML = '<h4>Cataloged templates</h4><p class="small">These are already staged for village intake.</p>';
+    var catalogedTable = document.createElement('table');
+    catalogedTable.className = 'rkx-table rk-template-catalog-table';
+    catalogedTable.innerHTML = '<thead><tr><th>ID</th><th>Archive label</th><th>Catalog label</th><th>Item</th><th>Collection</th><th>Enabled</th></tr></thead>';
+    catalogedBody = document.createElement('tbody');
+    cataloged.forEach(function(template){ catalogedBody.appendChild(makeCatalogRow(template, false)); });
+    catalogedTable.appendChild(catalogedBody);
+    catalogedWrap.appendChild(catalogedTable);
+    root.appendChild(catalogedWrap);
+
+    var availableWrap = document.createElement('section');
+    availableWrap.className = 'rk-template-catalog-group';
+    availableWrap.innerHTML = '<h4>Available archive templates</h4><p class="small">These exist in Omeka but are not yet added to the intake catalog.</p>';
+    var availableTable = document.createElement('table');
+    availableTable.className = 'rkx-table rk-template-catalog-table';
+    availableTable.innerHTML = '<thead><tr><th>ID</th><th>Archive label</th><th>Preview</th><th>Action</th></tr></thead>';
+    var availableBody = document.createElement('tbody');
+    available.forEach(function(template){
+      var templateId = String(template.id || '');
+      var row = document.createElement('tr');
+      row.innerHTML = ''
+        + '<td><strong>' + esc(templateId) + '</strong></td>'
+        + '<td>' + esc(String(template.label || 'Template')) + '</td>'
+        + '<td><span class="small">Will be staged with default intake settings</span></td>'
+        + '<td></td>';
+      var actionCell = row.querySelectorAll('td')[3];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-ghost';
+      button.textContent = 'Add to catalog';
+      button.addEventListener('click', function(){ promoteTemplate(template); });
+      actionCell.appendChild(button);
+      availableBody.appendChild(row);
+    });
+    availableTable.appendChild(availableBody);
+    availableWrap.appendChild(availableTable);
+    root.appendChild(availableWrap);
+
+    setStatus('Archive templates loaded. Add any available template into the catalog below.', true);
   }
   function loadTemplates(){
     setStatus('Loading archive templates…', false);
@@ -301,6 +463,21 @@ ravenkey_render_staff_workspace_start('staff-settings', 'Settings', 'Configure p
     });
   }
   if (reloadBtn) reloadBtn.addEventListener('click', loadTemplates);
+  if (sourceSelect) sourceSelect.addEventListener('change', syncSourceDefaults);
+  if (addBtn) addBtn.addEventListener('click', function(){
+    var templateId = String(sourceSelect && sourceSelect.value ? sourceSelect.value : '');
+    if (!templateId) {
+      setStatus('Pick a template to add first.', false);
+      return;
+    }
+    for (var i = 0; i < allTemplates.length; i += 1) {
+      if (String(allTemplates[i].id || '') === templateId) {
+        promoteTemplate(allTemplates[i]);
+        return;
+      }
+    }
+    setStatus('That template could not be found. Reload the list and try again.', false);
+  });
   if (form) form.addEventListener('submit', function(){ setStatus('Saving template catalog…', false); });
   loadTemplates();
 })();

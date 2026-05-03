@@ -37,6 +37,7 @@ ravenkey_render_staff_workspace_start('staff-create-item-set', 'Create Collectio
         <select id="rk-item-set-template" name="resource_template_id">
           <option value="">No template</option>
         </select>
+        <p class="small">Need a different template? <a href="<?php echo esc_url(home_url('/staff-settings/#rk-settings-templates')); ?>">Manage templates</a>.</p>
       </div>
       <div class="field field-full" id="rk-item-set-template-fields" hidden>
         <label>Template fields</label>
