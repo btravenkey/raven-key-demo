@@ -7894,9 +7894,7 @@ body{
   background:var(--rkx-theme-bg-a) !important;
 }
 
-body::before,
-.rkx-shape-host::after,
-.rkx-v3-shape-host::after{
+body::before{
   background:none !important;
 }
 
@@ -7916,4 +7914,28 @@ body::before,
 .rkx-footer-marquee,
 .rkx-footer-card{
   background-color:#f8fcff !important;
+}
+
+/* Restore page emblems after the flat lock, but keep them subtle. */
+.rkx-v3-shape-host::after,
+.rkx-shape-host::after{
+  background: rgba(31, 103, 167, 0.14) !important;
+  opacity: .22 !important;
+}
+
+.rkx-v3-shape-mountain::after,
+.rkx-shape-mountain::after{
+  width: clamp(240px, 36%, 380px) !important;
+  height: clamp(170px, 33%, 280px) !important;
+  opacity: .24 !important;
+}
+
+.rkx-v3-shape-antler::after,
+.rkx-shape-antler::after,
+.rkx-v3-shape-fish::after,
+.rkx-shape-fish::after{
+  width: clamp(220px, 34%, 350px) !important;
+  height: clamp(160px, 31%, 260px) !important;
+  opacity: .18 !important;
+  background: rgba(31, 103, 167, 0.13) !important;
 }
