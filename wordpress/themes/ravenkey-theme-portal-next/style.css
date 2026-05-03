@@ -4386,7 +4386,7 @@ button.btn.btn-ghost:hover {
 
 .rkx-footer-marquee,
 .rkx-footer-card {
-  background: #ffffff !important;
+  background: #f8fcff !important;
   border-color: rgba(34, 85, 138, 0.14) !important;
 }
 
@@ -7479,7 +7479,7 @@ html:has(.rkx-staff-shell-v3) {
 .page-template-page-about .rkx-about-flow-main,
 .page-template-page-about .rkx-about-flow-card,
 .page-template-page-about .rkx-about-flow-card-accent{
-  background: rgba(255, 255, 255, 0.98) !important;
+  background: #f8fcff !important;
   box-shadow: 0 10px 20px rgba(24, 64, 97, 0.08) !important;
 }
 
@@ -7591,27 +7591,29 @@ html:has(.rkx-staff-shell-v3) {
 }
 
 .site-footer .rkx-footer-grid{
-  gap:10px !important;
+  gap:8px !important;
 }
 
 .site-footer .rkx-footer-card{
-  padding:12px 12px 10px !important;
+  padding:10px 12px 8px !important;
 }
 
 .site-footer .rkx-footer-card h3{
-  margin:0 0 7px !important;
-  font-size:.88rem !important;
-  line-height:1.08 !important;
+  margin:0 0 8px !important;
+  font-size:.96rem !important;
+  line-height:1.1 !important;
+  font-weight:700 !important;
+  color:var(--rkx-theme-ink) !important;
 }
 
 .site-footer .rkx-footer-links{
-  gap:6px !important;
+  gap:5px !important;
 }
 
 .site-footer .rkx-footer-links a,
 .site-footer .rkx-footer-meta p{
-  font-size:.84rem !important;
-  line-height:1.28 !important;
+  font-size:.81rem !important;
+  line-height:1.24 !important;
 }
 
 .site-footer .rkx-footer-links a,
