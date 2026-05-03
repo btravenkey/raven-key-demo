@@ -172,10 +172,10 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
           <div>
             <p class="rkx-kicker">Selected Request</p>
             <h2>Review access request</h2>
-            <p class="rkx-page-copy" id="rk-access-editor-hint">Select a request from the table above to review.</p>
+            <p class="rkx-page-copy" id="rk-access-editor-hint">Select a request from the queue to review.</p>
           </div>
         </div>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rk-staff-card rkx-access-editor-form">
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="rkx-access-editor-form">
           <input type="hidden" name="action" value="rk_staff_access_update">
           <input type="hidden" name="request_id" id="rk-access-request-id" value="">
           <input type="hidden" name="redirect_to" value="<?php echo esc_url($include_resolved ? add_query_arg('include_resolved', '1', home_url('/staff-review-access-requests/')) : home_url('/staff-review-access-requests/')); ?>">

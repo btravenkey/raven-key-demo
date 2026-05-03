@@ -6282,6 +6282,8 @@ html:has(.rkx-staff-shell-v3) {
 #rk-access-editor .rkx-access-editor-form{
   max-height:1200px;
   opacity:1;
+  display:grid;
+  gap:12px;
   overflow:hidden;
   transform:translateY(0);
   transition:max-height .26s ease, opacity .2s ease, transform .2s ease, margin-top .2s ease;
@@ -6298,9 +6300,9 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-access-review-grid{
   display:grid;
-  grid-template-columns:minmax(0, 1fr) minmax(280px, .8fr);
+  grid-template-columns:1fr;
   gap:12px;
-  margin-bottom:12px;
+  margin-bottom:0;
 }
 
 .rkx-access-review-summary,
@@ -6308,7 +6310,7 @@ html:has(.rkx-staff-shell-v3) {
   padding:12px;
   border:1px solid rgba(27,96,158,.14);
   border-radius:12px;
-  background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(242,249,255,.9));
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(244,250,255,.94));
 }
 
 .rkx-access-review-summary h3{
@@ -6349,6 +6351,14 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-access-editor-shell .rkx-access-editor-form{
   margin-top:0;
+}
+
+.rkx-access-editor-shell .rkx-access-editor-form .form-grid{
+  grid-template-columns:1fr;
+}
+
+.rkx-access-editor-shell .rkx-access-editor-form .cta-row{
+  justify-content:flex-start;
 }
 
 @media (max-width: 980px){
