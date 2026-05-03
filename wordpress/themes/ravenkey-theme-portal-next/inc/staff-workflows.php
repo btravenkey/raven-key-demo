@@ -241,7 +241,6 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
     $current = ravenkey_staff_workspace_current_item($active_slug);
     $workspace_title = $title ?: (string) $current['title'];
     $workspace_summary = $summary ?: (string) $current['summary'];
-    $queue_total = (int) $staff_counts['submission_pending'] + (int) $staff_counts['submission_followup'] + (int) $staff_counts['access_pending'] + (int) $staff_counts['access_followup'];
     $toast_kind = 'submissions';
     if (sanitize_key($active_slug) === 'staff-manage-users') {
         $toast_kind = 'users';
@@ -292,7 +291,6 @@ function ravenkey_render_staff_workspace_start(string $active_slug, ?string $tit
               <small><?php echo esc_html($workspace_summary); ?></small>
             </div>
             <div class="rkx-staff-shell-actions">
-              <span class="rkx-chip">Open queue: <?php echo esc_html((string) $queue_total); ?></span>
               <?php foreach ($actions as $action): ?>
               <a class="btn <?php echo !empty($action['primary']) ? 'btn-primary' : 'btn-ghost'; ?>" href="<?php echo esc_url((string) ($action['url'] ?? '#')); ?>"><?php echo esc_html((string) ($action['label'] ?? 'Open')); ?></a>
               <?php endforeach; ?>
