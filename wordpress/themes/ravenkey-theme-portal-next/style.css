@@ -6204,28 +6204,8 @@ html:has(.rkx-staff-shell-v3) {
   align-items:center;
   gap:8px;
   justify-content:flex-end;
-  flex-wrap:wrap;
-  white-space:normal;
-}
-
-.rkx-row-inline-actions{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  flex-wrap:wrap;
-  gap:6px;
-}
-
-.rkx-row-inline-action{
-  min-height:34px;
-  padding:6px 10px;
-  border:1px solid rgba(27, 96, 158, 0.18);
-  border-radius:999px;
-  background:linear-gradient(180deg, #fff, #eef6ff);
-  color:#15395a;
-  font-size:0.78rem;
-  font-weight:800;
-  cursor:pointer;
+  flex-wrap:nowrap;
+  white-space:nowrap;
 }
 
 .rkx-quick-menu{
@@ -6276,6 +6256,18 @@ html:has(.rkx-staff-shell-v3) {
 
 .rkx-quick-menu-panel button:hover{
   background:rgba(231, 243, 255, 0.85);
+}
+
+.rkx-quick-menu[open] summary{
+  border-color:rgba(22, 79, 132, 0.34);
+  background:linear-gradient(180deg, #f7fbff, #e6f2ff);
+  box-shadow:0 8px 16px rgba(21, 74, 126, 0.12);
+}
+
+.rkx-quick-menu-panel button:focus-visible,
+.rkx-quick-menu summary:focus-visible{
+  outline:2px solid rgba(17,126,165,.42);
+  outline-offset:2px;
 }
 
 .rkx-user-grid-footer{
@@ -6388,6 +6380,11 @@ html:has(.rkx-staff-shell-v3) {
 
   .rkx-access-editor-column{
     position:static;
+  }
+
+  .rkx-row-actions{
+    white-space:normal;
+    flex-wrap:wrap;
   }
 }
 

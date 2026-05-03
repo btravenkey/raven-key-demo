@@ -141,13 +141,16 @@ ravenkey_render_staff_workspace_start('staff-review-access-requests', 'Review Ac
             <td>
               <div class="rkx-row-actions">
                 <button type="button" class="btn btn-ghost rkx-access-select-btn">Review</button>
-                <div class="rkx-row-inline-actions" aria-label="Quick actions">
-                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="open">Open</button>
-                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="pending_review">Pending</button>
-                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="needs_followup">Follow-up</button>
-                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="approved">Approve</button>
-                  <button type="button" class="rkx-row-inline-action" data-rk-access-action="rejected">Reject</button>
-                </div>
+                <details class="rkx-quick-menu">
+                  <summary aria-label="Open quick actions">⋯</summary>
+                  <div class="rkx-quick-menu-panel">
+                    <button type="button" data-rk-access-action="open">Open review</button>
+                    <button type="button" data-rk-access-action="pending_review">Mark pending</button>
+                    <button type="button" data-rk-access-action="needs_followup">Needs follow-up</button>
+                    <button type="button" data-rk-access-action="approved">Approve</button>
+                    <button type="button" data-rk-access-action="rejected">Reject</button>
+                  </div>
+                </details>
               </div>
             </td>
           </tr>
