@@ -341,24 +341,19 @@ function ravenkey_logo_url() {
 }
 
 function ravenkey_favicon_url() {
-    $site_icon = get_site_icon_url(192);
-    if (is_string($site_icon) && $site_icon !== '') {
-        return $site_icon;
-    }
-    return get_template_directory_uri() . '/assets/favicon.svg';
+    $favicon_path = get_template_directory() . '/assets/favicon.svg';
+    $favicon_ver = file_exists($favicon_path) ? (string) filemtime($favicon_path) : '1';
+    return get_template_directory_uri() . '/assets/favicon.svg?ver=' . rawurlencode($favicon_ver);
 }
 
 function ravenkey_print_favicon_tags() {
-    if (function_exists('has_site_icon') && has_site_icon()) {
-        echo '<meta name="theme-color" content="#2a6ea9">' . "\n";
-        return;
-    }
     $favicon = esc_url(ravenkey_favicon_url());
     echo '<link rel="icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
     echo '<link rel="shortcut icon" href="' . $favicon . '" type="image/svg+xml">' . "\n";
     echo '<meta name="theme-color" content="#2a6ea9">' . "\n";
 }
 add_action('wp_head', 'ravenkey_print_favicon_tags', 1);
+remove_action('wp_head', 'wp_site_icon', 99);
 
 // #9 Open Graph / Social Sharing Meta Tags
 function ravenkey_print_og_tags() {
