@@ -58,7 +58,6 @@
             <a href="<?php echo esc_url($rk_link_request_access); ?>">Request Access</a>
             <a href="mailto:info@ravenkey.org">info@ravenkey.org</a>
             <a href="<?php echo esc_url($rk_link_contact); ?>">Contact</a>
-            <button type="button" class="rkx-footer-link-button" data-rk-cookie-open>Cookie Settings</button>
           </div>
         </section>
       </div>
