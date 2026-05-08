@@ -6779,16 +6779,24 @@ html:has(.rkx-staff-shell-v3) {
   min-width:70px;
   min-height:38px;
   padding:0 14px;
-  border:0;
+  border:1px solid rgba(14,93,153,.22);
   border-radius:10px;
-  background:#f8fcff;
-  color:#fff;
+  background:linear-gradient(180deg, #1d5c8d, #13476d);
+  color:#f8fcff;
   font-weight:800;
   cursor:pointer;
+  box-shadow:0 10px 18px rgba(13,54,85,.18);
 }
 
 .rk-audio-player.is-playing .rk-audio-play{
-  background:#f8fcff;
+  background:linear-gradient(180deg, #0f7fab, #0b6488);
+}
+
+.rk-audio-play:hover,
+.rk-audio-play:focus-visible{
+  background:linear-gradient(180deg, #236a9f, #16537d);
+  color:#fff;
+  outline:none;
 }
 
 .rk-audio-meter{
