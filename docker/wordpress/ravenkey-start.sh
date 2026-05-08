@@ -154,7 +154,7 @@ wait_for_wordpress() {
 }
 
 ensure_default_theme() {
-  local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-institutional}"
+  local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-next}"
   local active_theme
 
   active_theme="$(wp option get stylesheet --allow-root --path=/var/www/html 2>/dev/null || true)"
