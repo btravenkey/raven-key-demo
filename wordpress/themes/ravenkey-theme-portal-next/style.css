@@ -2275,9 +2275,9 @@ body:not(.wp-admin) {
 .btn.btn-primary,
 button.btn.btn-primary,
 .rab-search-form button {
-  background: #f8fcff;
-  color: var(--rkx-theme-bg-a);
-  border: 1px solid rgba(219, 232, 242, 0.24);
+  background: linear-gradient(180deg, #1d5c8d, #13476d);
+  color: #f8fcff;
+  border: 1px solid rgba(14,93,153,.22);
   box-shadow: 0 16px 34px rgba(16, 33, 54, 0.18);
 }
 
@@ -2285,7 +2285,8 @@ button.btn.btn-primary,
 .btn.btn-primary:hover,
 button.btn.btn-primary:hover,
 .rab-search-form button:hover {
-  color: #133551;
+  background: linear-gradient(180deg, #236a9f, #16537d);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -7828,11 +7829,13 @@ body.rk-cookie-modal-open{
 /* Sitewide canonical button style (single source of truth). */
 .btn-primary, button.btn-primary, a.btn-primary,
 .btn.btn-primary, button.btn.btn-primary, a.btn.btn-primary,
-.rkx-v3-btn-primary, .rk-login-form .btn.btn-primary, .rkx-home-hero-primary{
-  color:#133551 !important;
-  border:1px solid rgba(16,92,154,.16) !important;
-  background:#f8fcff !important;
-  box-shadow:none !important;
+.rkx-v3-btn-primary, .rk-login-form .btn.btn-primary, .rkx-home-hero-primary,
+.rab-search-form button,
+.rk-audio-play{
+  color:#f8fcff !important;
+  border:1px solid rgba(14,93,153,.22) !important;
+  background:linear-gradient(180deg, #1d5c8d, #13476d) !important;
+  box-shadow:0 16px 34px rgba(16, 33, 54, 0.18) !important;
 }
 
 .btn-primary:hover, button.btn-primary:hover, a.btn-primary:hover,
@@ -7841,11 +7844,13 @@ body.rk-cookie-modal-open{
 .btn.btn-primary:focus-visible, button.btn.btn-primary:focus-visible, a.btn.btn-primary:focus-visible,
 .rkx-v3-btn-primary:hover, .rkx-v3-btn-primary:focus-visible,
 .rk-login-form .btn.btn-primary:hover, .rk-login-form .btn.btn-primary:focus-visible,
-.rkx-home-hero-primary:hover, .rkx-home-hero-primary:focus-visible{
-  color:#133551 !important;
-  border-color:rgba(16,92,154,.34) !important;
-  background:#f8fcff !important;
-  box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
+.rkx-home-hero-primary:hover, .rkx-home-hero-primary:focus-visible,
+.rab-search-form button:hover, .rab-search-form button:focus-visible,
+.rk-audio-play:hover, .rk-audio-play:focus-visible{
+  color:#ffffff !important;
+  border-color:rgba(14,93,153,.34) !important;
+  background:linear-gradient(180deg, #236a9f, #16537d) !important;
+  box-shadow:0 18px 36px rgba(16, 33, 54, 0.2) !important;
 }
 
 .btn-ghost, button.btn-ghost, a.btn-ghost,
@@ -7853,8 +7858,8 @@ body.rk-cookie-modal-open{
 .rkx-v3-btn-ghost, .rkx-home-hero-ghost{
   color:#133551 !important;
   border:1px solid rgba(16,92,154,.16) !important;
-  background:#f8fcff !important;
-  box-shadow:none !important;
+  background:rgba(248,252,255,.92) !important;
+  box-shadow:0 8px 18px rgba(20,68,112,.08) !important;
 }
 
 .btn-ghost:hover, button.btn-ghost:hover, a.btn-ghost:hover,
@@ -7866,7 +7871,7 @@ body.rk-cookie-modal-open{
   color:#133551 !important;
   border-color:rgba(16,92,154,.34) !important;
   background:#f8fcff !important;
-  box-shadow:0 8px 16px rgba(20,68,112,.11) !important;
+  box-shadow:0 10px 22px rgba(20,68,112,.12) !important;
 }
 
 /* Flat surface lock: keep public/staff pages flat. */
