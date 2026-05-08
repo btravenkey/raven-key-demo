@@ -193,8 +193,8 @@ check_omeka_admin_surfaces() {
 
 check_public_shell_markers() {
   local checks=(
-    "${WORDPRESS_PUBLIC_URL%/}/|wp-theme-ravenkey-theme-portal-institutional"
-    "${WORDPRESS_PUBLIC_URL%/}/archive/|wp-theme-ravenkey-theme-portal-institutional"
+    "${WORDPRESS_PUBLIC_URL%/}/|wp-theme-ravenkey-theme-portal-next"
+    "${WORDPRESS_PUBLIC_URL%/}/archive/|wp-theme-ravenkey-theme-portal-next"
     "${OMEKA_PUBLIC_URL%/}/s/${OMEKA_SITE_SLUG:-archive}|ravenkey-archive-theme"
   )
 

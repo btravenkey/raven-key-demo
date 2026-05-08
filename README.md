@@ -49,7 +49,7 @@ This check validates:
 - mode value + URL shape
 - loopback proxy setting
 - WordPress PHP version (`>= 8.3`)
-- single-theme baseline (`ravenkey-theme-portal-institutional`)
+- single-theme baseline (`ravenkey-theme-portal-next`)
 
 ## Credentials
 

@@ -16,12 +16,12 @@ set -Eeuo pipefail
 #   ./ravenkey-regression-check.sh --env all
 #
 # Optional overrides:
-#   EXPECT_WP_THEME="ravenkey-theme-portal-institutional" EXPECT_OMEKA_THEME="ravenkey-archive" ./ravenkey-regression-check.sh --env all
+#   EXPECT_WP_THEME="ravenkey-theme-portal-next" EXPECT_OMEKA_THEME="ravenkey-archive" ./ravenkey-regression-check.sh --env all
 
 ENVIRONMENT="all"
 TIMEOUT=20
 
-EXPECT_WP_THEME="${EXPECT_WP_THEME:-ravenkey-theme-portal-institutional}"
+EXPECT_WP_THEME="${EXPECT_WP_THEME:-ravenkey-theme-portal-next}"
 EXPECT_OMEKA_THEME="${EXPECT_OMEKA_THEME:-ravenkey-archive}"
 EXPECT_OMEKA_SLUG="${EXPECT_OMEKA_SLUG:-archive}"
 EXPECT_ARCHIVE_TITLE="${EXPECT_ARCHIVE_TITLE:-Nulato Archive}"

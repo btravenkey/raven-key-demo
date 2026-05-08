@@ -265,7 +265,7 @@ check_wordpress_theme_consistency() {
 
   local route url html marker has_missing
   local markers=(
-    "wp-theme-ravenkey-theme-portal-institutional"
+    "wp-theme-ravenkey-theme-portal-next"
     "<header class=\"site-header\">"
     "footer-title\">RavenKey LLC"
   )

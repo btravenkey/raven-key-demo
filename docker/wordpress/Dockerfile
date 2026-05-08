@@ -29,7 +29,6 @@ RUN find /usr/src/wordpress/wp-content/plugins -mindepth 1 -maxdepth 1 \
       -exec rm -rf {} + \
     && find /usr/src/wordpress/wp-content/themes -mindepth 1 -maxdepth 1 \
       ! -name index.php \
-      ! -name ravenkey-theme-portal-institutional \
       ! -name ravenkey-theme-portal-next \
       -exec rm -rf {} + \
     && chmod +x /usr/local/bin/ravenkey-start.sh

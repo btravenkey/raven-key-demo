@@ -32,7 +32,7 @@ restore_wordpress_files() {
   done
 
   prune_wordpress_content plugins "${WORDPRESS_ALLOWED_PLUGINS:-index.php ravenkey-archive-bridge}"
-  prune_wordpress_content themes "${WORDPRESS_ALLOWED_THEMES:-index.php ravenkey-theme-portal-next ravenkey-theme-portal-institutional}"
+  prune_wordpress_content themes "${WORDPRESS_ALLOWED_THEMES:-index.php ravenkey-theme-portal-next}"
 
   if [[ ! -f /var/www/html/wp-config.php && -f /var/www/html/wp-config-docker.php ]]; then
     cp /var/www/html/wp-config-docker.php /var/www/html/wp-config.php

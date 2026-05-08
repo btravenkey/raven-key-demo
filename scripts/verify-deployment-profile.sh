@@ -124,8 +124,8 @@ if [[ "$theme_count" != "1" ]]; then
   echo "FAIL: expected exactly one installed theme, found ${theme_count}" >&2
   exit 1
 fi
-if [[ "$active_theme" != "ravenkey-theme-portal-institutional" ]]; then
-  echo "FAIL: expected active theme ravenkey-theme-portal-institutional, found ${active_theme:-none}" >&2
+if [[ "$active_theme" != "ravenkey-theme-portal-next" ]]; then
+  echo "FAIL: expected active theme ravenkey-theme-portal-next, found ${active_theme:-none}" >&2
   exit 1
 fi
 echo "PASS: single-theme baseline is intact (${active_theme})"

@@ -12,7 +12,7 @@ $archiveBase = rtrim($archiveBase, '/');
 $archiveInternalBase = getenv('OMEKA_INTERNAL_URL') ?: $archiveBase;
 $archiveInternalBase = rtrim($archiveInternalBase, '/');
 $portalArchiveItems = rtrim((string) home_url('/archive-items/'), '/');
-$portalThemeSlug = getenv('PORTAL_THEME_SLUG') ?: 'ravenkey-theme-portal-institutional';
+$portalThemeSlug = getenv('PORTAL_THEME_SLUG') ?: 'ravenkey-theme-portal-next';
 
 activate_plugin('ravenkey-archive-bridge/ravenkey-archive-bridge.php');
 switch_theme($portalThemeSlug);
