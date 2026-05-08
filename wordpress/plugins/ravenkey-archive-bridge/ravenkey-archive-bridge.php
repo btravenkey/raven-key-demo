@@ -3064,21 +3064,110 @@ final class Ravenkey_Archive_Bridge {
         $thumbMedium = $this->normalize_public_archive_url((string) ($media['thumbnail_display_urls']['medium'] ?? ''));
         $title = trim((string) ($media['o:title'] ?? ''));
         $data = is_array($media['data'] ?? null) ? $media['data'] : [];
+        $normalizedFilename = strtolower((string) ($data['normalized_filename'] ?? ''));
+        $originalFilename = strtolower((string) ($data['original_filename'] ?? ''));
+        $isAudio = $this->archive_media_matches_kind($mediaType, $originalUrl, $normalizedFilename, $originalFilename, 'audio');
+        $isImage = $this->archive_media_matches_kind($mediaType, $originalUrl, $normalizedFilename, $originalFilename, 'image');
+        $isVideo = !$isAudio && $this->archive_media_matches_kind($mediaType, $originalUrl, $normalizedFilename, $originalFilename, 'video');
+        $normalizedMediaType = $this->normalize_archive_media_type($mediaType, $originalUrl, $normalizedFilename, $originalFilename, $isAudio, $isImage, $isVideo);
 
         return [
             'id' => (int) ($media['o:id'] ?? 0),
             'title' => $title !== '' ? $title : 'Media',
-            'media_type' => $mediaType,
+            'media_type' => $normalizedMediaType,
             'original_url' => $originalUrl,
             'thumbnail' => $thumbLarge !== '' ? $thumbLarge : $thumbMedium,
-            'is_audio' => str_starts_with($mediaType, 'audio/'),
-            'is_image' => str_starts_with($mediaType, 'image/'),
-            'is_video' => str_starts_with($mediaType, 'video/'),
+            'is_audio' => $isAudio,
+            'is_image' => $isImage,
+            'is_video' => $isVideo,
             'normalized_filename' => (string) ($data['normalized_filename'] ?? ''),
             'original_filename' => (string) ($data['original_filename'] ?? ''),
             'sha256' => (string) ($data['sha256'] ?? ($media['o:sha256'] ?? '')),
             'category' => (string) ($data['media_category'] ?? ''),
         ];
+    }
+
+    private function archive_media_matches_kind(string $mediaType, string $originalUrl, string $normalizedFilename, string $originalFilename, string $kind): bool {
+        if (str_starts_with($mediaType, $kind . '/')) {
+            return true;
+        }
+
+        $extension = $this->archive_media_extension($originalUrl, $normalizedFilename, $originalFilename);
+        if ($extension === '') {
+            return false;
+        }
+
+        return match ($kind) {
+            'audio' => in_array($extension, ['aac', 'flac', 'm4a', 'm4b', 'mp3', 'oga', 'ogg', 'opus', 'wav', 'weba'], true),
+            'image' => in_array($extension, ['avif', 'gif', 'heic', 'jpeg', 'jpg', 'png', 'svg', 'webp'], true),
+            'video' => in_array($extension, ['avi', 'm4v', 'mov', 'mp4', 'mpeg', 'mpg', 'ogv', 'webm'], true),
+            default => false,
+        };
+    }
+
+    private function archive_media_extension(string $originalUrl, string $normalizedFilename, string $originalFilename): string {
+        $candidates = [$normalizedFilename, $originalFilename];
+        $path = (string) parse_url($originalUrl, PHP_URL_PATH);
+        if ($path !== '') {
+            $candidates[] = $path;
+        }
+
+        foreach ($candidates as $candidate) {
+            $extension = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
+            if ($extension !== '') {
+                return $extension;
+            }
+        }
+
+        return '';
+    }
+
+    private function normalize_archive_media_type(
+        string $mediaType,
+        string $originalUrl,
+        string $normalizedFilename,
+        string $originalFilename,
+        bool $isAudio,
+        bool $isImage,
+        bool $isVideo
+    ): string {
+        if (($isAudio || $isImage || $isVideo) && $mediaType !== '' && !str_starts_with($mediaType, 'application/')) {
+            if (($isAudio && str_starts_with($mediaType, 'audio/'))
+                || ($isImage && str_starts_with($mediaType, 'image/'))
+                || ($isVideo && str_starts_with($mediaType, 'video/'))) {
+                return $mediaType;
+            }
+        }
+
+        $extension = $this->archive_media_extension($originalUrl, $normalizedFilename, $originalFilename);
+        if ($extension === '') {
+            return $mediaType;
+        }
+
+        return match ($extension) {
+            'm4a', 'm4b' => 'audio/mp4',
+            'mp3' => 'audio/mpeg',
+            'wav' => 'audio/wav',
+            'ogg', 'oga' => 'audio/ogg',
+            'opus' => 'audio/opus',
+            'flac' => 'audio/flac',
+            'aac' => 'audio/aac',
+            'weba' => 'audio/webm',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'webp' => 'image/webp',
+            'avif' => 'image/avif',
+            'heic' => 'image/heic',
+            'mp4', 'm4v' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'webm' => 'video/webm',
+            'ogv' => 'video/ogg',
+            'avi' => 'video/x-msvideo',
+            'mpeg', 'mpg' => 'video/mpeg',
+            default => $mediaType,
+        };
     }
 
     private function normalize_public_archive_url(string $url): string {
