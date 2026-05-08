@@ -69,7 +69,7 @@ services:
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_HOME', '${WORDPRESS_PUBLIC_URL}');
         define('WP_SITEURL', '${WORDPRESS_PUBLIC_URL}');
-        define('WP_DEFAULT_THEME', 'ravenkey-theme-portal-next');
+        define('WP_DEFAULT_THEME', 'ravenkey-theme-portal-institutional');
         define('RAVENKEY_DEPLOYMENT_MODE', '${RAVENKEY_DEPLOYMENT_MODE:-local}');
         define('RAVENKEY_BETA_LOCK_ENABLED', '${RAVENKEY_BETA_LOCK_ENABLED}');
         define('WP_DEBUG_DISPLAY', false);

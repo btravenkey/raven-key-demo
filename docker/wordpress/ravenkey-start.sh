@@ -153,11 +153,30 @@ wait_for_wordpress() {
   done
 }
 
+ensure_default_theme() {
+  local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-institutional}"
+  local active_theme
+
+  active_theme="$(wp option get stylesheet --allow-root --path=/var/www/html 2>/dev/null || true)"
+  if [[ -z "${active_theme}" ]]; then
+    active_theme="$(wp option get template --allow-root --path=/var/www/html 2>/dev/null || true)"
+  fi
+
+  if [[ -z "${active_theme}" || ! -d "/var/www/html/wp-content/themes/${active_theme}" ]]; then
+    echo "Activating fallback WordPress theme: ${expected_theme}"
+    wp theme activate "${expected_theme}" --allow-root --path=/var/www/html >/dev/null 2>&1 || {
+      echo "Unable to activate fallback theme ${expected_theme}." >&2
+      return 1
+    }
+  fi
+}
+
 if wait_for_wordpress; then
   echo "Running automatic WordPress database upgrade check..."
   wp core update-db --allow-root --path=/var/www/html >/dev/null 2>&1 || {
     echo "Automatic WordPress database upgrade failed." >&2
   }
+  ensure_default_theme || true
 fi
 
 wait "${apache_pid}"
