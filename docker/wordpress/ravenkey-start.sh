@@ -5,7 +5,18 @@
 # Author: RavenKey LLC
 set -euo pipefail
 
+require_expected_theme_seed() {
+  local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-next}"
+  local bundled_theme_dir="/usr/src/wordpress/wp-content/themes/${expected_theme}"
+
+  if [[ ! -d "${bundled_theme_dir}" ]]; then
+    echo "Expected bundled WordPress theme seed is missing: ${bundled_theme_dir}" >&2
+    exit 1
+  fi
+}
+
 restore_wordpress_files() {
+  require_expected_theme_seed
   mkdir -p /var/www/html/wp-content/plugins /var/www/html/wp-content/themes /var/www/html/wp-content/uploads
 
   if [[ ! -f /var/www/html/index.php || ! -f /var/www/html/wp-includes/version.php ]]; then
@@ -33,6 +44,12 @@ restore_wordpress_files() {
 
   prune_wordpress_content plugins "${WORDPRESS_ALLOWED_PLUGINS:-index.php ravenkey-archive-bridge}"
   prune_wordpress_content themes "${WORDPRESS_ALLOWED_THEMES:-index.php ravenkey-theme-portal-next}"
+
+  local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-next}"
+  if [[ ! -d "/var/www/html/wp-content/themes/${expected_theme}" ]]; then
+    echo "Expected WordPress theme did not restore into the live content directory: ${expected_theme}" >&2
+    exit 1
+  fi
 
   if [[ ! -f /var/www/html/wp-config.php && -f /var/www/html/wp-config-docker.php ]]; then
     cp /var/www/html/wp-config-docker.php /var/www/html/wp-config.php
@@ -156,6 +173,11 @@ wait_for_wordpress() {
 ensure_default_theme() {
   local expected_theme="${WORDPRESS_DEFAULT_THEME:-ravenkey-theme-portal-next}"
   local active_theme
+
+  if [[ ! -d "/var/www/html/wp-content/themes/${expected_theme}" ]]; then
+    echo "Expected default theme is missing from the live WordPress themes directory: ${expected_theme}" >&2
+    return 1
+  fi
 
   active_theme="$(wp option get stylesheet --allow-root --path=/var/www/html 2>/dev/null || true)"
   if [[ -z "${active_theme}" ]]; then

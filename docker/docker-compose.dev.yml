@@ -86,7 +86,7 @@ services:
       wp_db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost/wp-login.php >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "[ -d /var/www/html/wp-content/themes/ravenkey-theme-portal-next ] && curl -fsSL http://localhost/ | grep -q '</html>'"]
       interval: 10s
       timeout: 5s
       retries: 20
